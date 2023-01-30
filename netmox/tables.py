@@ -1,7 +1,7 @@
 import django_tables2 as tables
 
 from netbox.tables import NetBoxTable
-from .models import ProxmoxConnection
+from . import models
 
 
 class ProxmoxConnectionTable(NetBoxTable):
@@ -10,6 +10,6 @@ class ProxmoxConnectionTable(NetBoxTable):
     )
 
     class Meta(NetBoxTable.Meta):
-        model = ProxmoxConnection
-        fields = ('pk', 'id', 'user', 'comments', 'actions')
-        default_columns = ('name',)
+        model = models.ProxmoxConnection
+        fields = ('pk', 'id', 'name', 'url', 'user', 'realm', 'token_name', 'actions')
+        default_columns = ('name', 'url', 'user', 'realm', 'token_name')
