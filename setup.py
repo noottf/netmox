@@ -1,0 +1,11 @@
+from setuptools import find_packages, setup
+
+setup(
+    name='NetMox',
+    version='0.1',
+    description='A plugin for NetBox to synchronise virtualization with Proxmox.',
+    install_requires=[],
+    packages=find_packages(),
+    include_package_data=True,
+    zip_safe=False,
+)
