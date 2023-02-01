@@ -1,8 +1,15 @@
 from django.urls import path
-from . import views
+from netbox.views.generic import ObjectChangeLogView
+from . import views, models
 
 urlpatterns = [
-    path('connections/', views.ProxmoxConnectionListView.as_view(), name='proxmox_connection_list'),
-    path('connections/add/', views.ProxmoxConnectionEditView.as_view(), name='proxmox_connection_add'),
-    path('connections/add/<int:pk>/edit', views.ProxmoxConnectionEditView.as_view(), name='proxmox_connection_edit'),
+    path('connections/', views.ProxmoxConnectionListView.as_view(), name='proxmoxconnection_list'),
+    path('connections/add/', views.ProxmoxConnectionEditView.as_view(), name='proxmoxconnection_add'),
+    path('connections/<int:pk>/', views.ProxmoxConnectionView.as_view(), name='proxmoxconnection'),
+    path('connections/<int:pk>/edit/', views.ProxmoxConnectionEditView.as_view(), name='proxmoxconnection_edit'),
+    path('connections/<int:pk>/delete/', views.ProxmoxConnectionDeleteView.as_view(), name='proxmoxconnection_delete'),
+    path('connections/<int:pk>/changelog/', ObjectChangeLogView.as_view(), name='proxmoxconnection_changelog', kwargs={
+        'model': models.ProxmoxConnection
+    }),
+
 ]

@@ -1,6 +1,7 @@
 from django.db import models
 from virtualization.models import Cluster
 from netbox.models import NetBoxModel
+from django.urls import reverse
 
 
 class ProxmoxConnection(NetBoxModel):
@@ -12,3 +13,5 @@ class ProxmoxConnection(NetBoxModel):
     token_value = models.CharField(max_length=200)
     cluster = models.ForeignKey(Cluster, on_delete=models.CASCADE)
 
+    def get_absolute_url(self):
+        return reverse('plugins:netmox:proxmoxconnection', args=[self.pk])
