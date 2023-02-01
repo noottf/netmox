@@ -5,8 +5,12 @@ from . import models
 
 
 class ProxmoxConnectionTable(NetBoxTable):
-    user = tables.Column(
-        linkify=True
+    name = tables.Column(
+        linkify=True,
+    )
+
+    cluster = tables.Column(
+        linkify=True,
     )
 
     class Meta(NetBoxTable.Meta):
