@@ -1,8 +1,6 @@
 from dataclasses import dataclass
 from enum import Enum
-
 from typing import List
-
 from netmox.models import ProxmoxConnection
 from netmox.proxmox.api import make_get_request, dict_to_class
 
@@ -16,7 +14,7 @@ class ProxmoxNodeStatus(Enum):
 @dataclass()
 class ProxmoxNode:
     node: str
-    status: str
+    status: str #todo make enum
     cpu: float
     level: str
     maxcpu: int
