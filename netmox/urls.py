@@ -12,4 +12,5 @@ urlpatterns = [
         'model': models.ProxmoxConnection
     }),
 
+    path('comparisons/', views.ComparisonView.as_view(), name='comparison'),
 ]
