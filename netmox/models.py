@@ -15,3 +15,6 @@ class ProxmoxConnection(NetBoxModel):
 
     def get_absolute_url(self):
         return reverse('plugins:netmox:proxmoxconnection', args=[self.pk])
+
+    def get_absolute_url_to_comparison(self):
+        return reverse('plugins:netmox:proxmoxconnection_comparison', args=[self.pk])
