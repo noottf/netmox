@@ -1,0 +1,34 @@
+{% extends 'generic/object.html' %}
+
+{% block title %}
+    {{ object.name }}
+{% endblock title %}
+
+{% block extra_tabs %}
+<li class="nav-item" role="presentation">
+    <a class="nav-link active" href="{{ object.get_absolute_url_to_comparison }}">Comparison</a>
+</li>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col col-md-6">
+        <div class="card">
+            <h5 class="card-header">Comparison</h5>
+            <div class="card-body">
+                <table class="table table-hover attr-table">
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col col-md-6">
+        <div class="card">
+            <h5 class="card-header">Comparison</h5>
+            <div class="card-body">
+                {% if tab %}lol{% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}
+
