@@ -1,10 +1,12 @@
 from django.http import JsonResponse
 from django.views import View
+from dcim.models import Device
+from virtualization.models import VirtualMachine
 from netbox.views import generic
 from utilities.views import register_model_view, ViewTab
 
-from . import models, tables, forms
-from .proxmox.api import nodes, version
+from . import models, forms, tables
+from .proxmox import version, nodes
 
 
 class ProxmoxConnectionView(generic.ObjectView):
@@ -34,11 +36,30 @@ class ProxmoxConnectionDeleteView(generic.ObjectDeleteView):
     queryset = models.ProxmoxConnection.objects.all()
 
 
-# @register_model_view(models.ProxmoxConnection, "comparison", "comparison")
+# @register_model_view(ProxmoxConnection, "comparison", "comparison")
 class ProxmoxClusterComparison(generic.ObjectView):
     queryset = models.ProxmoxConnection.objects.all()
     template_name = 'netmox/comparison.html'
     tab = ViewTab("Comparison")
+
+    def get_extra_context(self, request, instance: models.ProxmoxConnection):
+
+        proxmox_nodes = [{
+            "name": proxmox_node.node,
+            "status": proxmox_node.status,
+            "virtual_machines": len(nodes.get_virtual_machines(instance, proxmox_node.node)),
+        } for proxmox_node in nodes.get_nodes(instance)]
+
+        netbox_devices = [{
+            "name": netbox_device.name,
+            "status": netbox_device.status,
+            "virtual_machines": VirtualMachine.objects.filter(cluster=instance.cluster, device=netbox_device.id).count()
+        } for netbox_device in list(Device.objects.filter(cluster=instance.cluster))]
+
+        return {
+            "proxmox_nodes": proxmox_nodes,
+            "netbox_devices": netbox_devices,
+        }
 
 
 class ComparisonView(View):

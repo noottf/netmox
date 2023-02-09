@@ -14,18 +14,43 @@
 <div class="row mb-3">
     <div class="col col-md-6">
         <div class="card">
-            <h5 class="card-header">Comparison</h5>
+            <h5 class="card-header">Netbox Devices</h5>
             <div class="card-body">
                 <table class="table table-hover attr-table">
+                    <tr>
+                        <th scope="col">Name</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Virtual Machines</th>
+                    </tr>
+                    {% for item in netbox_devices %}
+                    <tr>
+                        <td>{{ item.name }}</td>
+                        <td>{{ item.status }}</td>
+                        <td>{{ item.virtual_machines }}</td>
+                    </tr>
+                    {% endfor %}
                 </table>
             </div>
         </div>
     </div>
     <div class="col col-md-6">
         <div class="card">
-            <h5 class="card-header">Comparison</h5>
+            <h5 class="card-header">Proxmox Nodes</h5>
             <div class="card-body">
-                {% if tab %}lol{% endif %}
+                <table class="table table-hover attr-table">
+                    <tr>
+                        <th scope="col">Name</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Virtual Machines</th>
+                    </tr>
+                    {% for item in proxmox_nodes %}
+                    <tr>
+                        <td>{{ item.name }}</td>
+                        <td>{{ item.status }}</td>
+                        <td>{{ item.virtual_machines }}</td>
+                    </tr>
+                    {% endfor %}
+                </table>
             </div>
         </div>
     </div>

@@ -45,6 +45,10 @@ def dict_to_class(dictionary, class_type):
     Returns:
          A new instance of ``class_type``.
     """
+    for parameter in inspect.signature(class_type).parameters:
+        if not parameter in dictionary:
+            dictionary[parameter] = None
+
     return class_type(**{
         key: value for key, value in dictionary.items() if key in inspect.signature(class_type).parameters
     })
