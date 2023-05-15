@@ -5,55 +5,86 @@
 {% endblock title %}
 
 {% block extra_tabs %}
-<li class="nav-item" role="presentation">
-    <a class="nav-link active" href="{{ object.get_absolute_url_to_comparison }}">Comparison</a>
-</li>
+    <li class="nav-item" role="presentation">
+        <a class="nav-link active" href="{{ object.get_absolute_url_to_comparison }}">Comparison</a>
+    </li>
 {% endblock %}
 
 {% block content %}
-<div class="row mb-3">
-    <div class="col col-md-6">
-        <div class="card">
-            <h5 class="card-header">Netbox Devices</h5>
-            <div class="card-body">
-                <table class="table table-hover attr-table">
-                    <tr>
-                        <th scope="col">Name</th>
-                        <th scope="col">Status</th>
-                        <th scope="col">Virtual Machines</th>
-                    </tr>
-                    {% for item in netbox_devices %}
-                    <tr>
-                        <td>{{ item.name }}</td>
-                        <td>{{ item.status }}</td>
-                        <td>{{ item.virtual_machines }}</td>
-                    </tr>
-                    {% endfor %}
-                </table>
+    <div class="row mb-3">
+        <div class="col col-md12">
+            <div class="card">
+                <h5 class="card-header">Comparison</h5>
+                <div class="card-body">
+                    <table class="table table-hover">
+                        <tr>
+                            <th style="width: 45%" scope="col">Netbox</th>
+                            <th style="width: 45%" scope="col">Proxmox</th>
+                            <th style="width: 10%" scope="col"></th>
+                        </tr>
+                        {% for node_comparison in comparison %}
+                            <tr>
+                                <td>{{ node_comparison.netbox_variant.name }}</td>
+                                <td>{{ node_comparison.proxmox_variant.name }}</td>
+                                <td>✓</td>
+                            </tr>
+                            {% for virtual_machine_comparison in node_comparison.virtual_machines %}
+                                <tr>
+                                    <td style="padding-left: 2rem !important;">{{ virtual_machine_comparison.netbox_variant.name }}</td>
+                                    <td style="padding-left: 2rem !important;">{{ virtual_machine_comparison.proxmox_variant.name }}</td>
+                                    <td>✓</td>
+                                </tr>
+                            {% endfor %}
+                        {% endfor %}
+                    </table>
+                </div>
             </div>
         </div>
     </div>
-    <div class="col col-md-6">
-        <div class="card">
-            <h5 class="card-header">Proxmox Nodes</h5>
-            <div class="card-body">
-                <table class="table table-hover attr-table">
-                    <tr>
-                        <th scope="col">Name</th>
-                        <th scope="col">Status</th>
-                        <th scope="col">Virtual Machines</th>
-                    </tr>
-                    {% for item in proxmox_nodes %}
-                    <tr>
-                        <td>{{ item.name }}</td>
-                        <td>{{ item.status }}</td>
-                        <td>{{ item.virtual_machines }}</td>
-                    </tr>
-                    {% endfor %}
-                </table>
+
+    <div class="row mb-3">
+        <div class="col col-md-6">
+            <div class="card">
+                <h5 class="card-header">Netbox Devices</h5>
+                <div class="card-body">
+                    <table class="table table-hover attr-table">
+                        <tr>
+                            <th scope="col">Name</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Virtual Machines</th>
+                        </tr>
+                        {% for item in netbox_devices %}
+                            <tr>
+                                <td>{{ item.name }}</td>
+                                <td>{{ item.status }}</td>
+                                <td>{{ item.virtual_machines }}</td>
+                            </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col col-md-6">
+            <div class="card">
+                <h5 class="card-header">Proxmox Nodes</h5>
+                <div class="card-body">
+                    <table class="table table-hover attr-table">
+                        <tr>
+                            <th scope="col">Name</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Virtual Machines</th>
+                        </tr>
+                        {% for item in proxmox_nodes %}
+                            <tr>
+                                <td>{{ item.name }}</td>
+                                <td>{{ item.status }}</td>
+                                <td>{{ item.virtual_machines }}</td>
+                            </tr>
+                        {% endfor %}
+                    </table>
+                </div>
             </div>
         </div>
     </div>
-</div>
 {% endblock content %}
 
