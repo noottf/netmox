@@ -4,7 +4,9 @@ setup(
     name='NetMox',
     version='0.1',
     description='A plugin for NetBox to synchronise virtualization with Proxmox.',
-    install_requires=[],
+    install_requires=[
+        'requests',
+    ],
     packages=find_packages(),
     include_package_data=True,
     zip_safe=False,
