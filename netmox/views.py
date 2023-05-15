@@ -3,9 +3,10 @@ from django.views import View
 from dcim.models import Device
 from virtualization.models import VirtualMachine
 from netbox.views import generic
-from utilities.views import register_model_view, ViewTab
+from utilities.views import ViewTab
 
 from . import models, forms, tables
+from .comparison import NodeComparison, NodeInfo, Issue, VirtualMachineComparison, VirtualMachineInfo
 from .proxmox import version, nodes
 
 
@@ -36,14 +37,12 @@ class ProxmoxConnectionDeleteView(generic.ObjectDeleteView):
     queryset = models.ProxmoxConnection.objects.all()
 
 
-# @register_model_view(ProxmoxConnection, "comparison", "comparison")
 class ProxmoxClusterComparison(generic.ObjectView):
     queryset = models.ProxmoxConnection.objects.all()
     template_name = 'netmox/comparison.html'
     tab = ViewTab("Comparison")
 
     def get_extra_context(self, request, instance: models.ProxmoxConnection):
-
         proxmox_nodes = [{
             "name": proxmox_node.node,
             "status": proxmox_node.status,
@@ -56,9 +55,25 @@ class ProxmoxClusterComparison(generic.ObjectView):
             "virtual_machines": VirtualMachine.objects.filter(cluster=instance.cluster, device=netbox_device.id).count()
         } for netbox_device in list(Device.objects.filter(cluster=instance.cluster))]
 
+        comparison = [
+            NodeComparison(
+                netbox_variant=NodeInfo(name="shw-0025", status="active"),
+                proxmox_variant=NodeInfo(name="shw-0025", status="online"),
+                issue=Issue.NONE,
+                virtual_machines=[
+                    VirtualMachineComparison(
+                        netbox_variant=VirtualMachineInfo(name="vm1", status=""),
+                        proxmox_variant=VirtualMachineInfo(name="ubuntu2004-templ", status=""),
+                        issue=Issue.MISMATCH
+                    )
+                ]
+            )
+        ]
+
         return {
             "proxmox_nodes": proxmox_nodes,
             "netbox_devices": netbox_devices,
+            "comparison": comparison
         }
 
 
