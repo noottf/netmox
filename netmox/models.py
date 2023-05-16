@@ -1,7 +1,9 @@
 from django.db import models
-from virtualization.models import Cluster
-from netbox.models import NetBoxModel
 from django.urls import reverse
+
+from netbox.models import NetBoxModel
+
+from virtualization.models import Cluster, VirtualMachine
 
 
 class ProxmoxConnection(NetBoxModel):
@@ -51,3 +53,16 @@ class ProxmoxConnection(NetBoxModel):
         ordering = ['name']
         verbose_name = "Proxmox Connection"
         verbose_name_plural = "Proxmox Connections"
+
+
+class ProxmoxVirtualMachineReference(NetBoxModel):
+    netbox_vm = models.OneToOneField(VirtualMachine, on_delete=models.CASCADE, verbose_name="VM on Netbox")
+    proxmox_vmid = models.IntegerField("Proxmox VM ID")
+
+    def __str__(self):
+        return str(self.proxmox_vmid)
+
+    class Meta:
+        ordering = ['proxmox_vmid']
+        verbose_name = "Proxmox VM Reference"
+        verbose_name_plural = "Proxmox VM References"
