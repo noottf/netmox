@@ -61,13 +61,10 @@ class ProxmoxVirtualMachineReference(NetBoxModel):
     A model that represents a reference between a virtual machine on NetBox with a qemu or lxc instance on Proxmox.
 
     Attributes:
-        name (str): A custom name for the connection for identification.
-        url (str): The full path to the Proxmox API. Should not end in a slash.
-        user (str): The name of the user used for authentification.
-        realm (str): The realm of the user used for authentification.
-        token_name (str): The name of the token used for authentification.
-        user_name (str): The value of the token used for authentification.
-        cluster (Cluster): The NetBox cluster to compare the Proxmox cluster to.
+        netbox_vm (VirtualMachine): The related VM on NetBox.
+        proxmox_vmid (int): The ID of the VM on Proxmox.
+        virtualization_type (ProxmoxVirtualMachineTypeChoices): The virtualization technology used on Proxmox.
+            (`qemu` or `lxc`)
     """
 
     netbox_vm = models.OneToOneField(
