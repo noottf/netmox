@@ -1,31 +1,18 @@
-{% comment %}
-{% if object.vpc_set.count > 0 %}
-    <div class="panel panel-default">
-        <div class="panel-heading">
-            <strong>VPCs</strong>
-        </div>
-        <table class="table table-hover panel-body attr-table">
-            {% for vpc in object.vpc_set.all %}
-                <tr>
-                    <td>
-                        <a href="{{ vpc.get_absolute_url }}">{{ vpc.name }}</a>
-                    </td>
-                    <td>
-                        {{ vpc.get_region_display }}
-                    </td>
-                </tr>
-            {% endfor %}
-        </table>
-    </div>
-{% endif %}
-{% endcomment %}
 <div class="card">
-    <h5 class="card-header">Proxmox VM Reference</h5>
+    <h5 class="card-header">Proxmox Reference</h5>
     <div class="card-body">
         <table class="table table-hover attr-table">
             <tr>
                 <th scope="row">ID</th>
-                <td>{{ object.proxmoxvirtualmachinereference }}</td>
+                <td>
+                    {{ object.proxmoxvirtualmachinereference.proxmox_vmid }}
+                </td>
+            </tr>
+            <tr>
+                <th scope="row">Type</th>
+                <td>
+                    {{ object.proxmoxvirtualmachinereference.virtualization_type }}
+                </td>
             </tr>
         </table>
     </div>
