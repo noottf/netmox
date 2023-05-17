@@ -11,7 +11,7 @@ class VirtualMachineExtension(PluginTemplateExtension):
 
     def left_page(self):
        # print(self.context['object'].proxmoxvirtualmachinereference)
-        return self.render('netmox/virtualmachine_right.html')
+        return self.render('netmox/extend_virtualmachine.html')
 
 
 # PluginTemplateExtension subclasses must be packaged into an iterable named

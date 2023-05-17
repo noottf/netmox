@@ -2,8 +2,9 @@ from django.db import models
 from django.urls import reverse
 
 from netbox.models import NetBoxModel
-
 from virtualization.models import Cluster, VirtualMachine
+
+from netmox.choices import ProxmoxVirtualMachineTypeChoices
 
 
 class ProxmoxConnection(NetBoxModel):
@@ -56,8 +57,32 @@ class ProxmoxConnection(NetBoxModel):
 
 
 class ProxmoxVirtualMachineReference(NetBoxModel):
-    netbox_vm = models.OneToOneField(VirtualMachine, on_delete=models.CASCADE, verbose_name="VM on Netbox")
-    proxmox_vmid = models.IntegerField("Proxmox VM ID")
+    """
+    A model that represents a reference between a virtual machine on NetBox with a qemu or lxc instance on Proxmox.
+
+    Attributes:
+        name (str): A custom name for the connection for identification.
+        url (str): The full path to the Proxmox API. Should not end in a slash.
+        user (str): The name of the user used for authentification.
+        realm (str): The realm of the user used for authentification.
+        token_name (str): The name of the token used for authentification.
+        user_name (str): The value of the token used for authentification.
+        cluster (Cluster): The NetBox cluster to compare the Proxmox cluster to.
+    """
+
+    netbox_vm = models.OneToOneField(
+        VirtualMachine,
+        on_delete=models.CASCADE,
+        verbose_name="VM on Netbox")
+    proxmox_vmid = models.IntegerField(
+        verbose_name="Proxmox VM ID"
+    )
+    virtualization_type = models.CharField(
+        max_length=50,
+        choices=ProxmoxVirtualMachineTypeChoices,
+        default=ProxmoxVirtualMachineTypeChoices.TYPE_LXC,
+        verbose_name='Type'
+    )
 
     def __str__(self):
         return str(self.proxmox_vmid)

@@ -5,6 +5,11 @@ from netmox.models import ProxmoxConnection
 from netmox.proxmox import make_get_request, dict_to_class
 
 
+class ProxmoxVirtualMachineStatus(Enum):
+    STATUS_STOPPED = 'stopped'
+    STATUS_RUNNING = 'running'
+
+
 class ProxmoxNodeStatus(Enum):
     ONLINE = 'online'
     OFFLINE = 'offline'

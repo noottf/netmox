@@ -5,9 +5,9 @@ from virtualization.models import VirtualMachine
 from netbox.views import generic
 from utilities.views import ViewTab
 
-from . import models, forms, tables
-from .comparison import NodeComparison, NodeInfo, Issue, VirtualMachineComparison, VirtualMachineInfo
-from .proxmox import version, nodes
+from netmox import models, forms, tables
+from netmox.comparison import NodeComparison, NodeInfo, Issue, VirtualMachineComparison, VirtualMachineInfo
+from netmox.proxmox import version, nodes
 
 
 class ProxmoxConnectionView(generic.ObjectView):
