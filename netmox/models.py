@@ -6,7 +6,6 @@ from virtualization.models import Cluster, VirtualMachine
 
 from netmox.choices import ProxmoxVirtualMachineTypeChoices
 
-
 class ProxmoxConnection(NetBoxModel):
     """
     A model that represents a connection to a single proxmox cluster.
@@ -30,11 +29,11 @@ class ProxmoxConnection(NetBoxModel):
 
     def get_absolute_url(self):
         """
-            Get the absolute URL for this Proxmox connection. This method is required for builtin features such as
-            allowing Tables to use linkify=True.
+        Get the absolute URL for this Proxmox connection. This method is required for builtin features such as
+        allowing Tables to use linkify=True.
 
-            Returns:
-                str: The absolute URL.
+        Returns:
+            str: The absolute URL.
         """
         return reverse('plugins:netmox:proxmoxconnection', args=[self.pk])
 
@@ -66,7 +65,6 @@ class ProxmoxVirtualMachineReference(NetBoxModel):
         virtualization_type (ProxmoxVirtualMachineTypeChoices): The virtualization technology used on Proxmox.
             (`qemu` or `lxc`)
     """
-
     netbox_vm = models.OneToOneField(
         VirtualMachine,
         on_delete=models.CASCADE,

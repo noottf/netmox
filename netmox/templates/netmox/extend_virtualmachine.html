@@ -5,13 +5,13 @@
             <tr>
                 <th scope="row">ID</th>
                 <td>
-                    {{ object.proxmoxvirtualmachinereference.proxmox_vmid }}
+                    {{ object.proxmoxvirtualmachinereference.proxmox_vmid|placeholder }}
                 </td>
             </tr>
             <tr>
                 <th scope="row">Type</th>
                 <td>
-                    {{ object.proxmoxvirtualmachinereference.virtualization_type }}
+                    {{ object.proxmoxvirtualmachinereference.virtualization_type|placeholder }}
                 </td>
             </tr>
         </table>
