@@ -9,6 +9,7 @@ from netmox import models, forms, tables
 from netmox.comparison import NodeComparison, NodeInfo, Issue, VirtualMachineComparison, VirtualMachineInfo
 from netmox.proxmox import version, nodes
 
+# ProxmoxConnection
 
 class ProxmoxConnectionView(generic.ObjectView):
     queryset = models.ProxmoxConnection.objects.all()
@@ -37,7 +38,9 @@ class ProxmoxConnectionDeleteView(generic.ObjectDeleteView):
     queryset = models.ProxmoxConnection.objects.all()
 
 
-class ProxmoxClusterComparison(generic.ObjectView):
+# Comparison
+
+class ProxmoxClusterComparisonView(generic.ObjectView):
     queryset = models.ProxmoxConnection.objects.all()
     template_name = 'netmox/comparison.html'
     tab = ViewTab("Comparison")
@@ -77,8 +80,8 @@ class ProxmoxClusterComparison(generic.ObjectView):
         }
 
 
-class ComparisonView(View):
-    def get(self, request):
-        conn = models.ProxmoxConnection.objects.all().first()
-        proxmox_nodes = nodes.get_nodes(conn)
-        return JsonResponse({'data': proxmox_nodes})
+# ProxmoxVirtualMachineReference
+
+class ProxmoxVirtualMachineReferenceEditView(generic.ObjectEditView):
+    queryset = models.ProxmoxVirtualMachineReference.objects.all()
+    form = forms.ProxmoxVirtualMachineReferenceForm

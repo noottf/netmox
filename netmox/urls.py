@@ -1,6 +1,7 @@
 from django.urls import path
 from netbox.views.generic import ObjectChangeLogView
-from . import views, models
+
+from netmox import views, models
 
 urlpatterns = [
     path('connections/', views.ProxmoxConnectionListView.as_view(),
@@ -18,9 +19,12 @@ urlpatterns = [
          kwargs={
              'model': models.ProxmoxConnection
          }),
-
-    path('connections/<int:pk>/comparison/', views.ProxmoxClusterComparison.as_view(),
+    path('connections/<int:pk>/comparison/', views.ProxmoxClusterComparisonView.as_view(),
          name='proxmoxconnection_comparison'),
 
-    path('comparisons/', views.ComparisonView.as_view(), name='comparison')
+
+    path('virtual-machine-references/add/', views.ProxmoxVirtualMachineReferenceEditView.as_view(),
+         name='proxmoxvirtualmachinereference_add'),
+    path('virtual-machine-references/<int:pk>/edit/', views.ProxmoxVirtualMachineReferenceEditView.as_view(),
+         name='proxmoxvirtualmachinereference_edit'),
 ]

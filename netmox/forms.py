@@ -1,8 +1,14 @@
 from netbox.forms import NetBoxModelForm
-from . import models
+from netmox import models
 
 
 class ProxmoxConnectionForm(NetBoxModelForm):
     class Meta:
         model = models.ProxmoxConnection
         fields = ('name', 'cluster', 'url', 'user', 'realm', 'token_name', 'token_value')
+
+
+class ProxmoxVirtualMachineReferenceForm(NetBoxModelForm):
+    class Meta:
+        model = models.ProxmoxVirtualMachineReference
+        fields = ('netbox_vm', 'proxmox_vmid', 'virtualization_type')
