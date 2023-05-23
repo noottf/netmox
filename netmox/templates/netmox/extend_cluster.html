@@ -4,8 +4,9 @@
         {% if object.proxmoxconnection_set.count > 0 %}
             <table class="table table-hover attr-table">
                 <tr>
-                    <th scope="col">Name</th>
-                    <th scope="col">URL</th>
+                    <th>Name</th>
+                    <th>URL</th>
+                    <th></th>
                 </tr>
                 {% for proxmoxconnection in object.proxmoxconnection_set.all %}
                     <tr>
@@ -15,11 +16,27 @@
                         <td>
                             {{ proxmoxconnection.url|placeholder }}
                         </td>
+                        <td class="text-end noprint">
+                            <a href="{% url 'plugins:netmox:proxmoxconnection_edit' pk=proxmoxconnection.pk %}?return_url={{ object.get_absolute_url }}"
+                               class="btn btn-warning btn-sm lh-1" title="Edit">
+                                <i class="mdi mdi-pencil" aria-hidden="true"></i>
+                            </a>
+                            <a href="{% url 'plugins:netmox:proxmoxconnection_delete' pk=proxmoxconnection.pk %}?return_url={{ object.get_absolute_url }}"
+                               class="btn btn-danger btn-sm lh-1" title="Delete">
+                                <i class="mdi mdi-trash-can-outline" aria-hidden="true"></i>
+                            </a>
+                        </td>
                     </tr>
                 {% endfor %}
             </table>
         {% else %}
-            <p>No proxmox connections yet.</p>
+            <div class="text-muted">None</div>
         {% endif %}
+    </div>
+    <div class="card-footer text-end noprint">
+        <a href="{% url 'plugins:netmox:proxmoxconnection_add' %}?content_type={{ object|content_type_id }}&object_id={{ object.pk }}&return_url={{ object.get_absolute_url }}"
+           class="btn btn-primary btn-sm">
+            <i class="mdi mdi-plus-thick" aria-hidden="true"></i> Add a connection
+        </a>
     </div>
 </div>
