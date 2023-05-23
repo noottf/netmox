@@ -19,27 +19,27 @@
                     <table class="table table-hover attr-table">
                         <tr>
                             <th scope="row">Name</th>
-                            <td>{{ object.name }}</td>
+                            <td>{{ object.name|placeholder }}</td>
                         </tr>
                         <tr>
                             <th scope="row">Cluster</th>
-                            <td>{{ object.cluster }}</td>
+                            <td>{{ object.cluster|linkify|placeholder }}</td>
                         </tr>
                         <tr>
                             <th scope="row">URL</th>
-                            <td>{{ object.url }}</td>
+                            <td>{{ object.url|placeholder }}</td>
                         </tr>
                         <tr>
                             <th scope="row">User</th>
-                            <td>{{ object.user }}</td>
+                            <td>{{ object.user|placeholder }}</td>
                         </tr>
                         <tr>
                             <th scope="row">Realm</th>
-                            <td>{{ object.realm }}</td>
+                            <td>{{ object.realm|placeholder }}</td>
                         </tr>
                         <tr>
                             <th scope="row">Token</th>
-                            <td>{{ object.token_name }}</td>
+                            <td>{{ object.token_name|placeholder }}</td>
                         </tr>
                     </table>
                 </div>
