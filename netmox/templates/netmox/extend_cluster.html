@@ -1,0 +1,25 @@
+<div class="card">
+    <h5 class="card-header">Proxmox Connections</h5>
+    <div class="card-body">
+        {% if object.proxmoxconnection_set.count > 0 %}
+            <table class="table table-hover attr-table">
+                <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">URL</th>
+                </tr>
+                {% for proxmoxconnection in object.proxmoxconnection_set.all %}
+                    <tr>
+                        <td>
+                            {{ proxmoxconnection|linkify|placeholder }}
+                        </td>
+                        <td>
+                            {{ proxmoxconnection.url|placeholder }}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </table>
+        {% else %}
+            <p>No proxmox connections yet.</p>
+        {% endif %}
+    </div>
+</div>
