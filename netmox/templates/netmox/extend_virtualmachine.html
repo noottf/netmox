@@ -18,13 +18,13 @@
             </table>
         </div>
         <div class="card-footer text-end noprint">
-            <a href="{% url 'plugins:netmox:proxmoxvirtualmachinereference_add' %}?content_type={{ object|content_type_id }}&object_id={{ object.pk }}&return_url={{ object.get_absolute_url }}"
+            <a href="{% url 'plugins:netmox:proxmoxvirtualmachinereference_edit' pk=object.proxmoxvirtualmachinereference.pk %}?&return_url={{ object.get_absolute_url }}"
                class="btn btn-warning btn-sm">
                 <i class="mdi mdi-pencil" aria-hidden="true"></i> Edit
             </a>
-            <a href="{% url 'plugins:netmox:proxmoxvirtualmachinereference_add' %}?content_type={{ object|content_type_id }}&object_id={{ object.pk }}&return_url={{ object.get_absolute_url }}"
+            <a href="{% url 'plugins:netmox:proxmoxvirtualmachinereference_delete' pk=object.proxmoxvirtualmachinereference.pk %}?7eturn_url={{ object.get_absolute_url }}"
                class="btn btn-danger btn-sm">
-                <i class="mdi mdi-trash-can-outline" aria-hidden="true"></i> Remove
+                <i class="mdi mdi-trash-can-outline" aria-hidden="true"></i> Delete
             </a>
         </div>
     {% else %}

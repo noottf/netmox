@@ -1,5 +1,3 @@
-from django.http import JsonResponse
-from django.views import View
 from dcim.models import Device
 from virtualization.models import VirtualMachine
 from netbox.views import generic
@@ -8,6 +6,7 @@ from utilities.views import ViewTab
 from netmox import models, forms, tables
 from netmox.comparison import NodeComparison, NodeInfo, Issue, VirtualMachineComparison, VirtualMachineInfo
 from netmox.proxmox import version, nodes
+
 
 # ProxmoxConnection
 
@@ -85,3 +84,7 @@ class ProxmoxClusterComparisonView(generic.ObjectView):
 class ProxmoxVirtualMachineReferenceEditView(generic.ObjectEditView):
     queryset = models.ProxmoxVirtualMachineReference.objects.all()
     form = forms.ProxmoxVirtualMachineReferenceForm
+
+
+class ProxmoxVirtualMachineReferenceDeleteView(generic.ObjectDeleteView):
+    queryset = models.ProxmoxVirtualMachineReference.objects.all()

@@ -27,4 +27,6 @@ urlpatterns = [
          name='proxmoxvirtualmachinereference_add'),
     path('virtual-machine-references/<int:pk>/edit/', views.ProxmoxVirtualMachineReferenceEditView.as_view(),
          name='proxmoxvirtualmachinereference_edit'),
+    path('virtual-machine-references/<int:pk>/delete/', views.ProxmoxVirtualMachineReferenceDeleteView.as_view(),
+         name='proxmoxvirtualmachinereference_delete'),
 ]
