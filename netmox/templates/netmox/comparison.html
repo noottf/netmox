@@ -14,74 +14,53 @@
     <div class="row mb-3">
         <div class="col col-md12">
             <div class="card">
-                <h5 class="card-header">Comparison</h5>
+                <h5 class="card-header">Nodes / Devices</h5>
                 <div class="card-body">
-                    <table class="table table-hover">
-                        <tr>
-                            <th style="width: 45%" scope="col">Netbox</th>
-                            <th style="width: 45%" scope="col">Proxmox</th>
-                            <th style="width: 10%" scope="col"></th>
-                        </tr>
-                        {% for node_comparison in comparison %}
+                    {% for node_comparison in node_comparison_list %}
+                        <table class="table table-hover">
                             <tr>
-                                <td>{{ node_comparison.netbox_variant.name }}</td>
-                                <td>{{ node_comparison.proxmox_variant.name }}</td>
-                                <td>✓</td>
+                                <th style="width: 10%" scope="col">{{ node_comparison.name }}</th>
+                                <th style="width: 45%" scope="col">NetBox</th>
+                                <th style="width: 45%" scope="col">Proxmox</th>
+                                <th style="width: 10%" scope="col"></th>
                             </tr>
-                            {% for virtual_machine_comparison in node_comparison.virtual_machines %}
+                            {% for attribute in node_comparison.attribute_list %}
                                 <tr>
-                                    <td style="padding-left: 2rem !important;">{{ virtual_machine_comparison.netbox_variant.name }}</td>
-                                    <td style="padding-left: 2rem !important;">{{ virtual_machine_comparison.proxmox_variant.name }}</td>
-                                    <td>✓</td>
+                                    <td>{{ attribute.name|placeholder }}</td>
+                                    <td>{{ attribute.netbox_value|placeholder }}</td>
+                                    <td>{{ attribute.proxmox_value|placeholder }}</td>
+                                    <td>{{ attribute.issue|placeholder }}</td>
                                 </tr>
                             {% endfor %}
-                        {% endfor %}
-                    </table>
+                        </table>
+                    {% empty %}
+                        <div class="text-muted">None</div>
+                    {% endfor %}
                 </div>
             </div>
-        </div>
-    </div>
-
-    <div class="row mb-3">
-        <div class="col col-md-6">
             <div class="card">
-                <h5 class="card-header">Netbox Devices</h5>
+                <h5 class="card-header">Virtual Machines</h5>
                 <div class="card-body">
-                    <table class="table table-hover attr-table">
-                        <tr>
-                            <th scope="col">Name</th>
-                            <th scope="col">Status</th>
-                            <th scope="col">Virtual Machines</th>
-                        </tr>
-                        {% for item in netbox_devices %}
+                    {% for vm_comparison in vm_comparison_list %}
+                        <table class="table table-hover">
                             <tr>
-                                <td>{{ item.name }}</td>
-                                <td>{{ item.status }}</td>
-                                <td>{{ item.virtual_machines }}</td>
+                                <th style="width: 10%" scope="col">{{ vm_comparison.vmid }}</th>
+                                <th style="width: 45%" scope="col">NetBox</th>
+                                <th style="width: 45%" scope="col">Proxmox</th>
+                                <th style="width: 10%" scope="col"></th>
                             </tr>
-                        {% endfor %}
-                    </table>
-                </div>
-            </div>
-        </div>
-        <div class="col col-md-6">
-            <div class="card">
-                <h5 class="card-header">Proxmox Nodes</h5>
-                <div class="card-body">
-                    <table class="table table-hover attr-table">
-                        <tr>
-                            <th scope="col">Name</th>
-                            <th scope="col">Status</th>
-                            <th scope="col">Virtual Machines</th>
-                        </tr>
-                        {% for item in proxmox_nodes %}
-                            <tr>
-                                <td>{{ item.name }}</td>
-                                <td>{{ item.status }}</td>
-                                <td>{{ item.virtual_machines }}</td>
-                            </tr>
-                        {% endfor %}
-                    </table>
+                            {% for attribute in vm_comparison.attribute_list %}
+                                <tr>
+                                    <td>attribute.name|placeholder</td>
+                                    <td>attribute.netbox_value|placeholder</td>
+                                    <td>attribute.proxmox_value|placeholder</td>
+                                    <td>attribute.issue|placeholder</td>
+                                </tr>
+                            {% endfor %}
+                        </table>
+                    {% empty %}
+                        <div class="text-muted">None</div>
+                    {% endfor %}
                 </div>
             </div>
         </div>
