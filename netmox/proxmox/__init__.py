@@ -1,3 +1,4 @@
+import dataclasses
 import inspect
 
 import requests
@@ -34,6 +35,23 @@ def make_get_request(conn: ProxmoxConnection, path: str):
     return response.json()["data"]
 
 
+def convert_value(value, parameter_type):
+    """
+    Attempts to convert the value to the specified parameter type. Some values, such as the vmid of a container may be a
+    string instead of a number when receiving a JSON response from the Proxmox VE API.
+    """
+    if value is None or type(value) == parameter_type:
+        return value
+    elif parameter_type is str:
+        return str(value)
+    elif parameter_type is int:
+        return int(value)
+    elif parameter_type is float:
+        return float(value)
+    else:
+        return value
+
+
 def dict_to_class(dictionary, class_type):
     """
     Converts a dictionary to a class type. Keys that are not part of the class' signature are ignored.
@@ -45,9 +63,16 @@ def dict_to_class(dictionary, class_type):
     Returns:
          A new instance of ``class_type``.
     """
-    for parameter in inspect.signature(class_type).parameters:
-        if not parameter in dictionary:
+    fields = dataclasses.fields(class_type)
+
+    for field in fields:
+        parameter = field.name
+        parameter_type = field.type
+
+        if parameter not in dictionary:
             dictionary[parameter] = None
+
+        dictionary[parameter] = convert_value(dictionary[parameter], parameter_type)
 
     return class_type(**{
         key: value for key, value in dictionary.items() if key in inspect.signature(class_type).parameters

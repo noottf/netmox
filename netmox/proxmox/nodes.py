@@ -85,7 +85,7 @@ def get_qemu_list_for_node(conn: ProxmoxConnection, node: str) -> List[ProxmoxQe
 
 def get_lxc_list_for_node(conn: ProxmoxConnection, node: str) -> List[ProxmoxLxc]:
     data = make_get_request(conn, f'nodes/{node}/lxc')
-    vms = [dict_to_class(vm, ProxmoxQemu) for vm in data]
+    vms = [dict_to_class(vm, ProxmoxLxc) for vm in data]
     return vms
 
 

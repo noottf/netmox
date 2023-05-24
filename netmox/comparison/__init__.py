@@ -43,8 +43,8 @@ def compare_node_lists(connection: ProxmoxConnection):
     netbox_node_list: List[Device] = list(Device.objects.filter(cluster=connection.cluster))
     proxmox_node_list: List[ProxmoxNode] = nodes.get_node_list(connection)
 
-    proxmox_names = map(lambda proxmox_node: proxmox_node.node, proxmox_node_list)
-    netbox_names = map(lambda netbox_node: netbox_node.name, netbox_node_list)
+    proxmox_names = list(map(lambda proxmox_node: proxmox_node.node, proxmox_node_list))
+    netbox_names = list(map(lambda netbox_node: netbox_node.name, netbox_node_list))
     all_names = set(proxmox_names).union(set(netbox_names))
 
     node_comparison_list: List[NodeComparison] = []
@@ -52,9 +52,9 @@ def compare_node_lists(connection: ProxmoxConnection):
     for name in all_names:
         node_comparison = NodeComparison(name=name, attribute_list=[], issue=Issue.NONE)
 
-        if not (name in netbox_names):
+        if name not in netbox_names:
             node_comparison.issue = Issue.NETBOX_MISSING
-        elif not (name in proxmox_names):
+        elif name not in proxmox_names:
             node_comparison.issue = Issue.PROXMOX_MISSING
 
         node_comparison_list.append(node_comparison)
@@ -68,18 +68,19 @@ def compare_vms(connection: ProxmoxConnection):
     netbox_vm_list: List[VirtualMachine] = list(VirtualMachine.objects.filter(cluster=connection.cluster))
     proxmox_vm_list: List[ProxmoxVirtualMachine] = nodes.get_vms(connection)
 
-    proxmox_vmids = map(lambda proxmox_vm: proxmox_vm.vmid, proxmox_vm_list)
-    netbox_vmids = map(lambda netbox_vm: netbox_vm.proxmoxvirtualmachinereference.proxmox_vmid, netbox_vm_list)
+    proxmox_vmids = list(map(lambda proxmox_vm: proxmox_vm.vmid, proxmox_vm_list))
+    netbox_vmids = list(map(lambda netbox_vm: netbox_vm.proxmoxvirtualmachinereference.proxmox_vmid, netbox_vm_list))
     all_vmids = set(proxmox_vmids).union(set(netbox_vmids))
 
     vm_comparison_list: List[VirtualMachineComparison] = []
 
     for vmid in all_vmids:
+
         vm_comparison = VirtualMachineComparison(vmid=vmid, attribute_list=[], issue=Issue.NONE)
 
-        if not (vmid in netbox_vmids):
+        if vmid not in netbox_vmids:
             vm_comparison.issue = Issue.NETBOX_MISSING
-        elif not (vmid in proxmox_vmids):
+        elif vmid not in proxmox_vmids:
             vm_comparison.issue = Issue.PROXMOX_MISSING
 
         vm_comparison_list.append(vm_comparison)
