@@ -71,11 +71,12 @@ def compare_name(
     is_mismatch = netbox_value == proxmox_value
 
     return ComparedAttribute(
-        name="name",
+        name="Name",
         netbox_value=netbox_value,
         proxmox_value=proxmox_value,
         is_mismatch=is_mismatch
     )
+
 
 
 def compare_type(
@@ -94,7 +95,7 @@ def compare_type(
     is_mismatch = netbox_value == proxmox_value
 
     return ComparedAttribute(
-        name="name",
+        name="Type",
         netbox_value=netbox_value,
         proxmox_value=proxmox_value,
         is_mismatch=is_mismatch
@@ -120,7 +121,7 @@ def compare_status(
     is_mismatch = netbox_value == proxmox_value
 
     return ComparedAttribute(
-        name="name",
+        name="Status",
         netbox_value=netbox_value,
         proxmox_value=proxmox_value,
         is_mismatch=is_mismatch

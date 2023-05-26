@@ -16,15 +16,16 @@
             <div class="card">
                 <h5 class="card-header">Nodes / Devices</h5>
                 <div class="card-body">
-                    {% for node_comparison in node_comparison_list %}
+                    {% for comparison in node_comparison_list %}
+                        <b>{{ comparison.name }} {{ comparison.issue }}</b>
                         <table class="table table-hover">
                             <tr>
-                                <th style="width: 15%" scope="col">{{ node_comparison.name }}</th>
-                                <th style="width: 35%" scope="col">NetBox</th>
-                                <th style="width: 35%" scope="col">Proxmox</th>
-                                <th style="width: 15%" scope="col">{{ node_comparison.issue }}</th>
+                                <th style="width: 25%" scope="col">Attribute</th>
+                                <th style="width: 25%" scope="col">NetBox</th>
+                                <th style="width: 25%" scope="col">Proxmox</th>
+                                <th style="width: 25%" scope="col">Matching</th>
                             </tr>
-                            {% for attribute in node_comparison.attribute_list %}
+                            {% for attribute in comparison.attribute_list %}
                                 <tr>
                                     <td>{{ attribute.name|placeholder }}</td>
                                     <td>{{ attribute.netbox_value|placeholder }}</td>
@@ -41,15 +42,16 @@
             <div class="card">
                 <h5 class="card-header">Virtual Machines</h5>
                 <div class="card-body">
-                    {% for vm_comparison in vm_comparison_list %}
+                    {% for comparison in vm_comparison_list %}
+                        <b>{{ comparison.vmid }} {{ comparison.issue }}</b>
                         <table class="table table-hover">
                             <tr>
-                                <th style="width: 15%" scope="col">{{ vm_comparison.vmid }}</th>
-                                <th style="width: 35%" scope="col">NetBox</th>
-                                <th style="width: 35%" scope="col">Proxmox</th>
-                                <th style="width: 15%" scope="col">{{ vm_comparison.issue }}</th>
+                                <th style="width: 25%" scope="col">Attribute</th>
+                                <th style="width: 25%" scope="col">NetBox</th>
+                                <th style="width: 25%" scope="col">Proxmox</th>
+                                <th style="width: 25%" scope="col">Matching</th>
                             </tr>
-                            {% for attribute in vm_comparison.attribute_list %}
+                            {% for attribute in comparison.attribute_list %}
                                 <tr>
                                     <td>{{ attribute.name|placeholder }}</td>
                                     <td>{{ attribute.netbox_value|placeholder }}</td>

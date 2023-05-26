@@ -3,7 +3,7 @@ from utilities.views import ViewTab
 
 from netmox import models, forms, tables
 from netmox.proxmox import version
-from netmox.comparison import compare_node_lists
+from netmox.comparison.nodes import compare_node_lists
 from netmox.comparison.virtualmachines import compare_vm_lists
 
 
