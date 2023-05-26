@@ -1,3 +1,4 @@
+from typing import Optional
 from django.db import models
 from django.urls import reverse
 
@@ -78,6 +79,16 @@ class ProxmoxVirtualMachineReference(NetBoxModel):
         default=ProxmoxVirtualMachineTypeChoices.TYPE_LXC,
         verbose_name='Type'
     )
+
+    @classmethod
+    def from_netbox_vm(cls, vm: VirtualMachine):
+        """
+        Get the ProxmoxVirtualMachineReference for a VM on NetBox.
+
+        Returns:
+            Optional[ProxmoxVirtualMachineReference]: The matching instance or None if no match is found.
+        """
+        return cls.objects.filter(netbox_vm=vm).first()
 
     def __str__(self):
         return str(self.proxmox_vmid)

@@ -20,16 +20,16 @@
                         <table class="table table-hover">
                             <tr>
                                 <th style="width: 15%" scope="col">{{ node_comparison.name }}</th>
-                                <th style="width: 30%" scope="col">NetBox</th>
-                                <th style="width: 30%" scope="col">Proxmox</th>
-                                <th style="width: 10%" scope="col">{{ node_comparison.issue }}</th>
+                                <th style="width: 35%" scope="col">NetBox</th>
+                                <th style="width: 35%" scope="col">Proxmox</th>
+                                <th style="width: 15%" scope="col">{{ node_comparison.issue }}</th>
                             </tr>
                             {% for attribute in node_comparison.attribute_list %}
                                 <tr>
                                     <td>{{ attribute.name|placeholder }}</td>
                                     <td>{{ attribute.netbox_value|placeholder }}</td>
                                     <td>{{ attribute.proxmox_value|placeholder }}</td>
-                                    <td>{{ attribute.issue|placeholder }}</td>
+                                    <td>{{ attribute.is_mismatch|placeholder }}</td>
                                 </tr>
                             {% endfor %}
                         </table>
@@ -54,7 +54,7 @@
                                     <td>{{ attribute.name|placeholder }}</td>
                                     <td>{{ attribute.netbox_value|placeholder }}</td>
                                     <td>{{ attribute.proxmox_value|placeholder }}</td>
-                                    <td>{{ attribute.issue|placeholder }}</td>
+                                    <td>{{ attribute.is_mismatch|placeholder }}</td>
                                 </tr>
                             {% endfor %}
                         </table>

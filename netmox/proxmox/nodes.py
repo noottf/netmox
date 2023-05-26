@@ -66,6 +66,7 @@ class ProxmoxLxc:
 class ProxmoxVirtualMachine:
     virtualization_type: ProxmoxVirtualMachineTypeChoices
     node_name: str
+    name: str
     vmid: int
     base_qemu: Union[ProxmoxQemu, None]
     base_lxc: Union[ProxmoxLxc, None]
@@ -100,6 +101,7 @@ def get_vms(conn: ProxmoxConnection) -> List[ProxmoxVirtualMachine]:
                 virtualization_type=ProxmoxVirtualMachineTypeChoices.TYPE_QEMU,
                 node_name=node.node,
                 vmid=qemu.vmid,
+                name=qemu.name,
                 base_qemu=qemu,
                 base_lxc=None
             ))
@@ -108,6 +110,7 @@ def get_vms(conn: ProxmoxConnection) -> List[ProxmoxVirtualMachine]:
                 virtualization_type=ProxmoxVirtualMachineTypeChoices.TYPE_LXC,
                 node_name=node.node,
                 vmid=lxc.vmid,
+                name=lxc.name,
                 base_qemu=None,
                 base_lxc=lxc
             ))
