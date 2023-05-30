@@ -49,6 +49,9 @@ def compare_nodes(
 
     node_comparison.attribute_list.append(compare_status(netbox_node, proxmox_node))
 
+    if node_comparison.issue == Issue.NONE and not all(attr.is_match for attr in node_comparison.attribute_list):
+        node_comparison.issue = Issue.MISMATCH
+
     return node_comparison
 
 
@@ -65,11 +68,11 @@ def compare_status(
     if proxmox_node is not None:
         proxmox_value = proxmox_node.status
 
-    is_mismatch = netbox_value == proxmox_value
+    is_match = netbox_value == proxmox_value
 
     return ComparedAttribute(
         name="Status",
         netbox_value=netbox_value,
         proxmox_value=proxmox_value,
-        is_mismatch=is_mismatch
+        is_match=is_match
     )

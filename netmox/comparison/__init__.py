@@ -14,5 +14,5 @@ class ComparedAttribute:
     name: str
     netbox_value: str
     proxmox_value: str
-    is_mismatch: bool
+    is_match: bool
 
