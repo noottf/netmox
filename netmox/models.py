@@ -90,6 +90,15 @@ class ProxmoxVirtualMachineReference(NetBoxModel):
         """
         return cls.objects.filter(netbox_vm=vm).first()
 
+    def get_device(self):
+        """
+        Get the device of the NetBox VirtualMachine associated with this ProxmoxVirtualMachineReference.
+
+        Returns:
+            Optional[Device]: The corresponding Device or None if it does not exist.
+        """
+        return self.netbox_vm.device
+
     def __str__(self):
         return str(self.proxmox_vmid)
 
