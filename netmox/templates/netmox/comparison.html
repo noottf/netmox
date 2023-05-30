@@ -13,11 +13,11 @@
 {% block content %}
     <div class="row mb-3">
         <div class="col col-md12">
-            <div class="card">
-                <h5 class="card-header">Nodes / Devices</h5>
-                <div class="card-body">
-                    {% for comparison in node_comparison_list %}
-                        <b>{{ comparison.name }} {{ comparison.issue }}</b>
+            {% for node_comparison in node_comparison_list %}
+                <div class="card">
+                    <h5 class="card-header">{{ node_comparison.name }}</h5>
+                    <div class="card-body">
+                        <b>{{ node_comparison.issue }}</b>
                         <table class="table table-hover">
                             <tr>
                                 <th style="width: 25%" scope="col">Attribute</th>
@@ -25,7 +25,7 @@
                                 <th style="width: 25%" scope="col">Proxmox</th>
                                 <th style="width: 25%" scope="col">Matching</th>
                             </tr>
-                            {% for attribute in comparison.attribute_list %}
+                            {% for attribute in node_comparison.attribute_list %}
                                 <tr>
                                     <td>{{ attribute.name|placeholder }}</td>
                                     <td>{{ attribute.netbox_value|placeholder }}</td>
@@ -34,37 +34,32 @@
                                 </tr>
                             {% endfor %}
                         </table>
-                    {% empty %}
-                        <div class="text-muted">None</div>
-                    {% endfor %}
-                </div>
-            </div>
-            <div class="card">
-                <h5 class="card-header">Virtual Machines</h5>
-                <div class="card-body">
-                    {% for comparison in vm_comparison_list %}
-                        <b>{{ comparison.vmid }} {{ comparison.issue }}</b>
-                        <table class="table table-hover">
-                            <tr>
-                                <th style="width: 25%" scope="col">Attribute</th>
-                                <th style="width: 25%" scope="col">NetBox</th>
-                                <th style="width: 25%" scope="col">Proxmox</th>
-                                <th style="width: 25%" scope="col">Matching</th>
-                            </tr>
-                            {% for attribute in comparison.attribute_list %}
+                        {% for vm_comparison in node_comparison.vm_comparison_list %}
+                            <b>{{ vm_comparison.vmid }} {{ vm_comparison.issue }}</b>
+                            <table class="table table-hover">
                                 <tr>
-                                    <td>{{ attribute.name|placeholder }}</td>
-                                    <td>{{ attribute.netbox_value|placeholder }}</td>
-                                    <td>{{ attribute.proxmox_value|placeholder }}</td>
-                                    <td>{{ attribute.is_mismatch|placeholder }}</td>
+                                    <th style="width: 25%" scope="col">Attribute</th>
+                                    <th style="width: 25%" scope="col">NetBox</th>
+                                    <th style="width: 25%" scope="col">Proxmox</th>
+                                    <th style="width: 25%" scope="col">Matching</th>
                                 </tr>
-                            {% endfor %}
-                        </table>
-                    {% empty %}
-                        <div class="text-muted">None</div>
-                    {% endfor %}
+                                {% for attribute in vm_comparison.attribute_list %}
+                                    <tr>
+                                        <td>{{ attribute.name|placeholder }}</td>
+                                        <td>{{ attribute.netbox_value|placeholder }}</td>
+                                        <td>{{ attribute.proxmox_value|placeholder }}</td>
+                                        <td>{{ attribute.is_mismatch|placeholder }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </table>
+                        {% empty %}
+                            <div class="text-muted">None</div>
+                        {% endfor %}
+                    </div>
                 </div>
-            </div>
+            {% empty %}
+                <div class="text-muted">None</div>
+            {% endfor %}
         </div>
     </div>
 {% endblock content %}

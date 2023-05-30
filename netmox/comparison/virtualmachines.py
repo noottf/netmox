@@ -17,10 +17,7 @@ class VirtualMachineComparison:
     issue: Issue
 
 
-def compare_vm_lists(connection: ProxmoxConnection):
-    netbox_vm_list: List[VirtualMachine] = list(VirtualMachine.objects.filter(cluster=connection.cluster))
-    proxmox_vm_list: List[ProxmoxVirtualMachine] = nodes.get_vms(connection)
-
+def compare_vms_of_node(netbox_vm_list: List[VirtualMachine], proxmox_vm_list: List[ProxmoxVirtualMachine]):
     netbox_vm_dict = {ProxmoxVirtualMachineReference.from_netbox_vm(vm).proxmox_vmid: vm for vm in netbox_vm_list}
     proxmox_vm_dict = {vm.vmid: vm for vm in proxmox_vm_list}
 

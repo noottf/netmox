@@ -4,7 +4,7 @@ from utilities.views import ViewTab
 from netmox import models, forms, tables
 from netmox.proxmox import version
 from netmox.comparison.nodes import compare_node_lists
-from netmox.comparison.virtualmachines import compare_vm_lists
+from netmox.comparison.virtualmachines import compare_vms_of_node
 
 
 # ProxmoxConnection
@@ -45,11 +45,9 @@ class ProxmoxClusterComparisonView(generic.ObjectView):
 
     def get_extra_context(self, request, instance: models.ProxmoxConnection):
         node_comparison_list = compare_node_lists(instance)
-        vm_comparison_list = compare_vm_lists(instance)
 
         return {
             "node_comparison_list": node_comparison_list,
-            "vm_comparison_list": vm_comparison_list,
         }
 
 

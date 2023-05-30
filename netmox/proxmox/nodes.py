@@ -90,29 +90,37 @@ def get_lxc_list_for_node(conn: ProxmoxConnection, node: str) -> List[ProxmoxLxc
     return vms
 
 
+def get_vm_list_for_node(conn: ProxmoxConnection, node: str):
+    vms = []
+
+    for qemu in get_qemu_list_for_node(conn, node):
+        vms.append(ProxmoxVirtualMachine(
+            virtualization_type=ProxmoxVirtualMachineTypeChoices.TYPE_QEMU,
+            node_name=node,
+            vmid=qemu.vmid,
+            name=qemu.name,
+            base_qemu=qemu,
+            base_lxc=None
+        ))
+    for lxc in get_lxc_list_for_node(conn, node):
+        vms.append(ProxmoxVirtualMachine(
+            virtualization_type=ProxmoxVirtualMachineTypeChoices.TYPE_LXC,
+            node_name=node,
+            vmid=lxc.vmid,
+            name=lxc.name,
+            base_qemu=None,
+            base_lxc=lxc
+        ))
+
+    return vms
+
+
 def get_vms(conn: ProxmoxConnection) -> List[ProxmoxVirtualMachine]:
 
     nodes = get_node_list(conn)
     vms = []
 
     for node in nodes:
-        for qemu in get_qemu_list_for_node(conn, node.node):
-            vms.append(ProxmoxVirtualMachine(
-                virtualization_type=ProxmoxVirtualMachineTypeChoices.TYPE_QEMU,
-                node_name=node.node,
-                vmid=qemu.vmid,
-                name=qemu.name,
-                base_qemu=qemu,
-                base_lxc=None
-            ))
-        for lxc in get_lxc_list_for_node(conn, node.node):
-            vms.append(ProxmoxVirtualMachine(
-                virtualization_type=ProxmoxVirtualMachineTypeChoices.TYPE_LXC,
-                node_name=node.node,
-                vmid=lxc.vmid,
-                name=lxc.name,
-                base_qemu=None,
-                base_lxc=lxc
-            ))
+        vms.extend(get_vm_list_for_node(conn, node.node))
 
     return vms
