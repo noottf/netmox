@@ -15,9 +15,8 @@
         <div class="col col-md12">
             {% for node_comparison in node_comparison_list %}
                 <div class="card">
-                    <h5 class="card-header">{{ node_comparison.name }}</h5>
+                    <h5 class="card-header">{{ node_comparison.name }} {{ node_comparison.issue }}</h5>
                     <div class="card-body">
-                        <b>{{ node_comparison.issue }}</b>
                         <table class="table table-hover">
                             <tr>
                                 <th style="width: 25%" scope="col">Attribute</th>
@@ -30,12 +29,12 @@
                                     <td>{{ attribute.name|placeholder }}</td>
                                     <td>{{ attribute.netbox_value|placeholder }}</td>
                                     <td>{{ attribute.proxmox_value|placeholder }}</td>
-                                    <td>{{ attribute.is_mismatch|placeholder }}</td>
+                                    <td>{% if attribute.is_match %}True{% else %}False{% endif %}</td>
                                 </tr>
                             {% endfor %}
                         </table>
                         {% for vm_comparison in node_comparison.vm_comparison_list %}
-                            <b>{{ vm_comparison.vmid }} {{ vm_comparison.issue }}</b>
+                            <b>VMID {{ vm_comparison.vmid }} {{ vm_comparison.issue }}</b>
                             <table class="table table-hover">
                                 <tr>
                                     <th style="width: 25%" scope="col">Attribute</th>
@@ -48,12 +47,12 @@
                                         <td>{{ attribute.name|placeholder }}</td>
                                         <td>{{ attribute.netbox_value|placeholder }}</td>
                                         <td>{{ attribute.proxmox_value|placeholder }}</td>
-                                        <td>{{ attribute.is_mismatch|placeholder }}</td>
+                                        <td>{% if attribute.is_match %}True{% else %}False{% endif %}</td>
                                     </tr>
                                 {% endfor %}
                             </table>
                         {% empty %}
-                            <div class="text-muted">None</div>
+                            <div class="text-muted">No Virtual Machines</div>
                         {% endfor %}
                     </div>
                 </div>

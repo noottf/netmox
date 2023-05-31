@@ -46,7 +46,7 @@ def compare_vms(
         vm_comparison.issue = Issue.PROXMOX_MISSING
 
     vm_comparison.attribute_list.append(compare_name(netbox_vm, proxmox_vm))
-    vm_comparison.attribute_list.append(compare_node(netbox_vm, proxmox_vm))
+    #vm_comparison.attribute_list.append(compare_node(netbox_vm, proxmox_vm))
     vm_comparison.attribute_list.append(compare_type(netbox_vm, proxmox_vm))
     vm_comparison.attribute_list.append(compare_status(netbox_vm, proxmox_vm))
 
