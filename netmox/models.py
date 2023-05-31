@@ -80,6 +80,7 @@ class ProxmoxVirtualMachineReference(NetBoxModel):
         verbose_name='Type'
     )
 
+
     @classmethod
     def from_netbox_vm(cls, vm: VirtualMachine):
         """
