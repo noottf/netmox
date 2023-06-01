@@ -17,8 +17,7 @@ def make_get_request(conn: ProxmoxConnection, path: str):
         The field 'data' of the decoded response.
 
     Raises:
-        requests.HTTPError: If one occurs.
-        requests.exceptions.JSONDecodeError: If the response body does not contain valid json.
+        requests.exceptions.RequestException: If one occurs.
     """
     url = conn.url
 

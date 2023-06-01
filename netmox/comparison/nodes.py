@@ -8,7 +8,7 @@ from netmox.models import ProxmoxConnection
 from netmox.proxmox import nodes
 from netmox.proxmox.nodes import ProxmoxNode, get_vm_list_for_node
 from netmox.comparison import ComparedAttribute, Issue
-from netmox.comparison.virtualmachines import VirtualMachineComparison, compare_vms_of_node
+from netmox.comparison.virtualmachines import VirtualMachineComparison, compare_vm_lists
 
 
 @dataclass
@@ -51,17 +51,17 @@ def compare_nodes(
     elif proxmox_node is None:
         node_comparison.issue = Issue.PROXMOX_MISSING
 
-    node_comparison.attribute_list.append(compare_status(netbox_node, proxmox_node))
+    node_comparison.attribute_list.append(compare_node_status(netbox_node, proxmox_node))
 
     if node_comparison.issue == Issue.NONE and not all(attr.is_match for attr in node_comparison.attribute_list):
         node_comparison.issue = Issue.MISMATCH
 
-    node_comparison.vm_comparison_list = compare_vms(netbox_node, proxmox_node, connection)
+    node_comparison.vm_comparison_list = compare_node_vms(netbox_node, proxmox_node, connection)
 
     return node_comparison
 
 
-def compare_vms(
+def compare_node_vms(
         netbox_node: Optional[Device],
         proxmox_node: Optional[ProxmoxNode],
         connection: ProxmoxConnection
@@ -74,12 +74,12 @@ def compare_vms(
     if proxmox_node is not None:
         proxmox_vm_list = get_vm_list_for_node(connection, proxmox_node.node)
 
-    vm_comparison_list = compare_vms_of_node(netbox_vm_list, proxmox_vm_list)
+    vm_comparison_list = compare_vm_lists(netbox_vm_list, proxmox_vm_list)
 
     return vm_comparison_list
 
 
-def compare_status(
+def compare_node_status(
         netbox_node: Optional[Device],
         proxmox_node: Optional[ProxmoxNode]
 ) -> ComparedAttribute:

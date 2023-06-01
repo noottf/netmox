@@ -4,9 +4,8 @@ from dataclasses import dataclass
 from virtualization.models import VirtualMachine
 
 from netmox.comparison import ComparedAttribute, Issue
-from netmox.models import ProxmoxConnection, ProxmoxVirtualMachineReference
+from netmox.models import ProxmoxVirtualMachineReference
 from netmox.choices import ProxmoxVirtualMachineTypeChoices
-from netmox.proxmox import nodes
 from netmox.proxmox.nodes import ProxmoxVirtualMachine
 
 
@@ -17,7 +16,7 @@ class VirtualMachineComparison:
     issue: Issue
 
 
-def compare_vms_of_node(netbox_vm_list: List[VirtualMachine], proxmox_vm_list: List[ProxmoxVirtualMachine]):
+def compare_vm_lists(netbox_vm_list: List[VirtualMachine], proxmox_vm_list: List[ProxmoxVirtualMachine]):
     netbox_vm_dict = {ProxmoxVirtualMachineReference.from_netbox_vm(vm).proxmox_vmid: vm for vm in netbox_vm_list}
     proxmox_vm_dict = {vm.vmid: vm for vm in proxmox_vm_list}
 
@@ -45,10 +44,10 @@ def compare_vms(
     elif proxmox_vm is None:
         vm_comparison.issue = Issue.PROXMOX_MISSING
 
-    vm_comparison.attribute_list.append(compare_name(netbox_vm, proxmox_vm))
-    #vm_comparison.attribute_list.append(compare_node(netbox_vm, proxmox_vm))
-    vm_comparison.attribute_list.append(compare_type(netbox_vm, proxmox_vm))
-    vm_comparison.attribute_list.append(compare_status(netbox_vm, proxmox_vm))
+    vm_comparison.attribute_list.append(compare_vm_name(netbox_vm, proxmox_vm))
+    # vm_comparison.attribute_list.append(compare_vm_node(netbox_vm, proxmox_vm))
+    vm_comparison.attribute_list.append(compare_vm_type(netbox_vm, proxmox_vm))
+    vm_comparison.attribute_list.append(compare_vm_status(netbox_vm, proxmox_vm))
 
     if vm_comparison.issue == Issue.NONE and not all(attr.is_match for attr in vm_comparison.attribute_list):
         vm_comparison.issue = Issue.MISMATCH
@@ -56,7 +55,7 @@ def compare_vms(
     return vm_comparison
 
 
-def compare_name(
+def compare_vm_name(
         netbox_vm: Optional[VirtualMachine],
         proxmox_vm: Optional[ProxmoxVirtualMachine]
 ) -> ComparedAttribute:
@@ -79,7 +78,7 @@ def compare_name(
     )
 
 
-def compare_node(
+def compare_vm_node(
         netbox_vm: Optional[VirtualMachine],
         proxmox_vm: Optional[ProxmoxVirtualMachine]
 ) -> ComparedAttribute:
@@ -103,7 +102,7 @@ def compare_node(
     )
 
 
-def compare_type(
+def compare_vm_type(
         netbox_vm: Optional[VirtualMachine],
         proxmox_vm: Optional[ProxmoxVirtualMachine]
 ) -> ComparedAttribute:
@@ -126,7 +125,7 @@ def compare_type(
     )
 
 
-def compare_status(
+def compare_vm_status(
         netbox_vm: Optional[VirtualMachine],
         proxmox_vm: Optional[ProxmoxVirtualMachine]
 ) -> ComparedAttribute:

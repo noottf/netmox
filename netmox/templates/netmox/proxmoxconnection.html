@@ -50,20 +50,25 @@
             <div class="card">
                 <h5 class="card-header">Proxmox Info</h5>
                 <div class="card-body">
-                    <table class="table table-hover attr-table">
-                        <tr>
-                            <th scope="row">Version</th>
-                            <td>{{ proxmox_version }}</td>
-                        </tr>
-                        <tr>
-                            <th scope="row">Release</th>
-                            <td>{{ proxmox_release }}</td>
-                        </tr>
-                        <tr>
-                            <th scope="row">Revision</th>
-                            <td>{{ proxmox_repoid }}</td>
-                        </tr>
-                    </table>
+                    {% if error_text is not None %}
+                        <div class="text-muted">{{ error_text }}</div>
+                    {% endif %}
+                    {% if version_info is not None %}
+                        <table class="table table-hover attr-table">
+                            <tr>
+                                <th scope="row">Version</th>
+                                <td>{{ versioninfo.version|placeholder }}</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Release</th>
+                                <td>{{ versioninfo.release|placeholder }}}</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Revision</th>
+                                <td>{{ version_info.repoid|placeholder }}</td>
+                            </tr>
+                        </table>
+                    {% endif %}
                 </div>
             </div>
             {% include 'inc/panels/tags.html' %}

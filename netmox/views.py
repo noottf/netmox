@@ -1,10 +1,11 @@
+import requests.exceptions
+
 from netbox.views import generic
 from utilities.views import ViewTab
 
 from netmox import models, forms, tables
 from netmox.proxmox import version
 from netmox.comparison.nodes import compare_node_lists
-from netmox.comparison.virtualmachines import compare_vms_of_node
 
 
 # ProxmoxConnection
@@ -14,11 +15,15 @@ class ProxmoxConnectionView(generic.ObjectView):
     template_name = 'netmox/proxmoxconnection.html'
 
     def get_extra_context(self, request, instance):
-        version_info = version.get_version(instance)
+        error_text = None
+        version_info = None
+        try:
+            version_info = version.get_version(instance)
+        except requests.exceptions.RequestException as error:
+            error_text = f"Failed to connect to Proxmox. ({str(error)})"
         return {
-            "proxmox_version": version_info.version,
-            "proxmox_release": version_info.release,
-            "proxmox_repoid": version_info.repoid,
+            "error_text": error_text,
+            "version_info": version_info,
         }
 
 
