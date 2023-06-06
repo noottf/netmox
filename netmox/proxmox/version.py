@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from netmox.models import ProxmoxConnection
-from netmox.proxmox import make_get_request, dict_to_class
+from netmox.proxmox import make_get_request
 
 
 @dataclass()
@@ -8,7 +8,7 @@ class ProxmoxVersion:
     release: str
     repoid: str
     version: str
-    # console: str #todo
+    console: str
 
 
 def get_version(conn: ProxmoxConnection) -> ProxmoxVersion:
@@ -25,4 +25,9 @@ def get_version(conn: ProxmoxConnection) -> ProxmoxVersion:
         requests.exceptions.RequestException: If one occurs.
     """
     data = make_get_request(conn, 'version/')
-    return dict_to_class(data, ProxmoxVersion)
+    return ProxmoxVersion(
+        release=str(data.get("release", None)),
+        repoid=str(data.get("repoid", None)),
+        version=str(data.get("version", None)),
+        console=str(data.get("version", None)),
+    )

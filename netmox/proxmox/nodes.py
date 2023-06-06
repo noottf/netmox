@@ -4,7 +4,7 @@ from typing import List, Union
 
 from netmox.choices import ProxmoxVirtualMachineTypeChoices
 from netmox.models import ProxmoxConnection
-from netmox.proxmox import make_get_request, dict_to_class
+from netmox.proxmox import make_get_request, get_typed
 
 
 class ProxmoxVirtualMachineStatus(Enum):
@@ -74,19 +74,54 @@ class ProxmoxVirtualMachine:
 
 def get_node_list(conn: ProxmoxConnection) -> List[ProxmoxNode]:
     data = make_get_request(conn, 'nodes/')
-    nodes = [dict_to_class(node, ProxmoxNode) for node in data]
+    nodes = [ProxmoxNode(
+        node=get_typed(node, "node", str),
+        status=get_typed(node, "status", ProxmoxNodeStatus),
+        cpu=get_typed(node, "cpu", float),
+        level=get_typed(node, "level", str),
+        maxcpu=get_typed(node, "maxcpu", int),
+        maxmem=get_typed(node, "maxmem", int),
+        mem=get_typed(node, "mem", int),
+        ssl_fingerprint=get_typed(node, "ssl_fingerprint", str),
+        uptime=get_typed(node, "uptime", int),
+    ) for node in data]
     return nodes
 
 
 def get_qemu_list_for_node(conn: ProxmoxConnection, node: str) -> List[ProxmoxQemu]:
     data = make_get_request(conn, f'nodes/{node}/qemu')
-    vms = [dict_to_class(vm, ProxmoxQemu) for vm in data]
+    vms = [ProxmoxQemu(
+        status=get_typed(vm, "status", ProxmoxVirtualMachineStatus),
+        vmid=get_typed(vm, "vmid", int),
+        cpus=get_typed(vm, "cpus", float),
+        lock=get_typed(vm, "lock", str),
+        maxdisk=get_typed(vm, "maxdisk", int),
+        maxmem=get_typed(vm, "maxmem", int),
+        name=get_typed(vm, "name", str),
+        pid=get_typed(vm, "pid", int),
+        qmpstatus=get_typed(vm, "qmpstatus", str),
+        running_machine=get_typed(vm, "running_machine", str),
+        running_qemu=get_typed(vm, "running_qemu", str),
+        tags=get_typed(vm, "tags", str),
+        uptime=get_typed(vm, "uptime", str),
+    ) for vm in data]
     return vms
 
 
 def get_lxc_list_for_node(conn: ProxmoxConnection, node: str) -> List[ProxmoxLxc]:
     data = make_get_request(conn, f'nodes/{node}/lxc')
-    vms = [dict_to_class(vm, ProxmoxLxc) for vm in data]
+    vms = [ProxmoxLxc(
+        status=get_typed(vm, "status", ProxmoxVirtualMachineStatus),
+        vmid=get_typed(vm, "vmid", int),
+        cpus=get_typed(vm, "cpus", float),
+        lock=get_typed(vm, "lock", str),
+        maxdisk=get_typed(vm, "maxdisk", int),
+        maxmem=get_typed(vm, "maxmem", int),
+        maxswap=get_typed(vm, "maxswap", int),
+        name=get_typed(vm, "name", str),
+        tags=get_typed(vm, "tags", str),
+        uptime=get_typed(vm, "uptime", str),
+    ) for vm in data]
     return vms
 
 
@@ -116,7 +151,6 @@ def get_vm_list_for_node(conn: ProxmoxConnection, node: str):
 
 
 def get_vms(conn: ProxmoxConnection) -> List[ProxmoxVirtualMachine]:
-
     nodes = get_node_list(conn)
     vms = []
 

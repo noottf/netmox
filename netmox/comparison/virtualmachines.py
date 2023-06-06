@@ -67,7 +67,7 @@ class VirtualMachineStatusComparison:
 
     def is_matching(self):
         if self.netbox_value == VirtualMachineStatusChoices.STATUS_ACTIVE:
-            return self.proxmox_value == ProxmoxVirtualMachineStatus.STATUS_RUNNING  # todo
+            return self.proxmox_value == ProxmoxVirtualMachineStatus.STATUS_RUNNING
         elif self.netbox_value == VirtualMachineStatusChoices.STATUS_OFFLINE:
             return self.proxmox_value == ProxmoxVirtualMachineStatus.STATUS_STOPPED
         else:
