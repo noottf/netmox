@@ -21,7 +21,7 @@ class ProxmoxNodeStatus(Enum):
 @dataclass()
 class ProxmoxNode:
     node: str
-    status: str  # todo make enum
+    status: ProxmoxNodeStatus
     cpu: float
     level: str
     maxcpu: int
@@ -33,7 +33,7 @@ class ProxmoxNode:
 
 @dataclass()
 class ProxmoxQemu:
-    status: str
+    status: ProxmoxVirtualMachineStatus
     vmid: int
     cpus: float
     lock: str
@@ -50,7 +50,7 @@ class ProxmoxQemu:
 
 @dataclass()
 class ProxmoxLxc:
-    status: str
+    status: ProxmoxVirtualMachineStatus
     vmid: int
     cpus: float
     lock: str

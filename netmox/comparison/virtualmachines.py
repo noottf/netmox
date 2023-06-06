@@ -1,19 +1,13 @@
 from typing import List, Optional
 from dataclasses import dataclass
 
+from virtualization.choices import VirtualMachineStatusChoices
 from virtualization.models import VirtualMachine
 
-from netmox.comparison import ComparedAttribute, Issue
+from netmox.comparison import Issue
 from netmox.models import ProxmoxVirtualMachineReference
 from netmox.choices import ProxmoxVirtualMachineTypeChoices
-from netmox.proxmox.nodes import ProxmoxVirtualMachine
-
-
-@dataclass
-class VirtualMachineComparison:
-    vmid: int
-    attribute_list: List[ComparedAttribute]
-    issue: Issue
+from netmox.proxmox.nodes import ProxmoxVirtualMachine, ProxmoxVirtualMachineStatus
 
 
 def compare_vm_lists(netbox_vm_list: List[VirtualMachine], proxmox_vm_list: List[ProxmoxVirtualMachine]):
@@ -32,120 +26,115 @@ def compare_vm_lists(netbox_vm_list: List[VirtualMachine], proxmox_vm_list: List
     return comparison_list
 
 
+class VirtualMachineNameComparison:
+    attribute_id = "name"
+    attribute_readable = "Name"
+
+    def __init__(self, netbox_vm: Optional[VirtualMachine], proxmox_vm: Optional[ProxmoxVirtualMachine]):
+        self.netbox_vm = netbox_vm
+        self.proxmox_vm = proxmox_vm
+        self.netbox_value = netbox_vm.name if self.netbox_vm is not None else None
+        self.proxmox_value = proxmox_vm.name if self.proxmox_vm is not None else None
+
+    def is_matching(self):
+        return self.netbox_value == self.proxmox_value
+
+    def update_netbox(self):
+        raise NotImplementedError  # todo
+
+    def update_proxmox(self):
+        raise NotImplementedError  # todo
+
+
+class VirtualMachineStatusComparison:
+    attribute_id = "status"
+    attribute_readable = "Status"
+
+    def __init__(self, netbox_vm: Optional[VirtualMachine], proxmox_vm: Optional[ProxmoxVirtualMachine]):
+        self.netbox_vm = netbox_vm
+        self.proxmox_vm = proxmox_vm
+        self.netbox_value = None
+        self.proxmox_value = None
+
+        if netbox_vm is not None:
+            self.netbox_value = netbox_vm.status
+
+        if proxmox_vm is not None:
+            if proxmox_vm.virtualization_type == ProxmoxVirtualMachineTypeChoices.TYPE_LXC:
+                self.proxmox_value = proxmox_vm.base_lxc.status
+            elif proxmox_vm.virtualization_type == ProxmoxVirtualMachineTypeChoices.TYPE_QEMU:
+                self.proxmox_value = proxmox_vm.base_qemu.status
+
+    def is_matching(self):
+        if self.netbox_value == VirtualMachineStatusChoices.STATUS_ACTIVE:
+            return self.proxmox_value == ProxmoxVirtualMachineStatus.STATUS_RUNNING  # todo
+        elif self.netbox_value == VirtualMachineStatusChoices.STATUS_OFFLINE:
+            return self.proxmox_value == ProxmoxVirtualMachineStatus.STATUS_STOPPED
+        else:
+            return True
+
+    def update_netbox(self):
+        raise NotImplementedError
+
+    def update_proxmox(self):
+        raise NotImplementedError
+
+
+class VirtualMachineTypeComparison:
+    attribute_id = "type"
+    attribute_readable = "Virtualization Type"
+
+    def __init__(self, netbox_vm: Optional[VirtualMachine], proxmox_vm: Optional[ProxmoxVirtualMachine]):
+        self.netbox_vm = netbox_vm
+        self.proxmox_vm = proxmox_vm
+        self.netbox_value = None
+        self.proxmox_value = None
+
+        if netbox_vm is not None:
+            self.netbox_value = str(ProxmoxVirtualMachineReference.from_netbox_vm(netbox_vm).virtualization_type)
+
+        if proxmox_vm is not None:
+            self.proxmox_value = str(proxmox_vm.virtualization_type)
+
+    def is_matching(self):
+        return self.netbox_value == self.proxmox_value
+
+    def update_netbox(self):
+        raise NotImplementedError
+
+    def update_proxmox(self):
+        raise NotImplementedError
+
+
+@dataclass
+class VirtualMachineComparison:
+    vmid: int
+    issue: Issue
+    attributes: dict
+
+    def add_attribute(self, attribute):
+        self.attributes[attribute.attribute_id] = attribute
+        pass
+
+
 def compare_vms(
         vmid: int,
         netbox_vm: Optional[VirtualMachine],
         proxmox_vm: Optional[ProxmoxVirtualMachine]
 ) -> VirtualMachineComparison:
-    vm_comparison = VirtualMachineComparison(vmid=vmid, attribute_list=[], issue=Issue.NONE)
+    vm_comparison = VirtualMachineComparison(vmid=vmid, issue=Issue.NONE, attributes={})
 
     if netbox_vm is None:
         vm_comparison.issue = Issue.NETBOX_MISSING
     elif proxmox_vm is None:
         vm_comparison.issue = Issue.PROXMOX_MISSING
 
-    vm_comparison.attribute_list.append(compare_vm_name(netbox_vm, proxmox_vm))
-    # vm_comparison.attribute_list.append(compare_vm_node(netbox_vm, proxmox_vm))
-    vm_comparison.attribute_list.append(compare_vm_type(netbox_vm, proxmox_vm))
-    vm_comparison.attribute_list.append(compare_vm_status(netbox_vm, proxmox_vm))
+    vm_comparison.add_attribute(VirtualMachineNameComparison(netbox_vm, proxmox_vm))
+    vm_comparison.add_attribute(VirtualMachineTypeComparison(netbox_vm, proxmox_vm))
+    vm_comparison.add_attribute(VirtualMachineStatusComparison(netbox_vm, proxmox_vm))
 
-    if vm_comparison.issue == Issue.NONE and not all(attr.is_match for attr in vm_comparison.attribute_list):
+    all_attributes_are_matching = all(value.is_matching() for key, value in vm_comparison.attributes.items())
+    if vm_comparison.issue == Issue.NONE and not all_attributes_are_matching:
         vm_comparison.issue = Issue.MISMATCH
 
     return vm_comparison
-
-
-def compare_vm_name(
-        netbox_vm: Optional[VirtualMachine],
-        proxmox_vm: Optional[ProxmoxVirtualMachine]
-) -> ComparedAttribute:
-    netbox_value = None
-    proxmox_value = None
-
-    if netbox_vm is not None:
-        netbox_value = netbox_vm.name
-
-    if proxmox_vm is not None:
-        proxmox_value = proxmox_vm.name
-
-    is_match = netbox_value == proxmox_value
-
-    return ComparedAttribute(
-        name="Name",
-        netbox_value=netbox_value,
-        proxmox_value=proxmox_value,
-        is_match=is_match
-    )
-
-
-def compare_vm_node(
-        netbox_vm: Optional[VirtualMachine],
-        proxmox_vm: Optional[ProxmoxVirtualMachine]
-) -> ComparedAttribute:
-    netbox_value = None
-    proxmox_value = None
-
-    if netbox_vm is not None:
-        if netbox_vm.device is not None:
-            netbox_value = str(netbox_vm.device.name)
-
-    if proxmox_vm is not None:
-        proxmox_value = str(proxmox_vm.node_name)
-
-    is_match = netbox_value == proxmox_value
-
-    return ComparedAttribute(
-        name="Node",
-        netbox_value=netbox_value,
-        proxmox_value=proxmox_value,
-        is_match=is_match
-    )
-
-
-def compare_vm_type(
-        netbox_vm: Optional[VirtualMachine],
-        proxmox_vm: Optional[ProxmoxVirtualMachine]
-) -> ComparedAttribute:
-    netbox_value = None
-    proxmox_value = None
-
-    if netbox_vm is not None:
-        netbox_value = str(ProxmoxVirtualMachineReference.from_netbox_vm(netbox_vm).virtualization_type)
-
-    if proxmox_vm is not None:
-        proxmox_value = str(proxmox_vm.virtualization_type)
-
-    is_match = netbox_value == proxmox_value
-
-    return ComparedAttribute(
-        name="Type",
-        netbox_value=netbox_value,
-        proxmox_value=proxmox_value,
-        is_match=is_match
-    )
-
-
-def compare_vm_status(
-        netbox_vm: Optional[VirtualMachine],
-        proxmox_vm: Optional[ProxmoxVirtualMachine]
-) -> ComparedAttribute:
-    netbox_value = None
-    proxmox_value = None
-
-    if netbox_vm is not None:
-        netbox_value = netbox_vm.status
-
-    if proxmox_vm is not None:
-        if proxmox_vm.virtualization_type == ProxmoxVirtualMachineTypeChoices.TYPE_LXC:
-            proxmox_value = proxmox_vm.base_lxc.status
-        elif proxmox_vm.virtualization_type == ProxmoxVirtualMachineTypeChoices.TYPE_QEMU:
-            proxmox_value = proxmox_vm.base_qemu.status
-
-    is_match = netbox_value == proxmox_value
-
-    return ComparedAttribute(
-        name="Status",
-        netbox_value=netbox_value,
-        proxmox_value=proxmox_value,
-        is_match=is_match
-    )
