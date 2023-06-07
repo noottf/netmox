@@ -61,7 +61,7 @@
                                 {% with attribute=vm_comparison.attributes.status %}
                                     <tr>
                                         <td>{{ attribute.attribute_readable|placeholder }}</td>
-                                        <td>{{ attribute.netbox_value|placeholder }}</td>
+                                        <td>{% badge attribute.netbox_vm.get_status_display bg_color=attribute.netbox_vm.get_status_color %}</td>
                                         <td>{{ attribute.proxmox_value|placeholder }}</td>
                                         <td>{% if attribute.is_matching %}True{% else %}False{% endif %}</td>
                                     </tr>

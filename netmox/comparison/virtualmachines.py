@@ -1,4 +1,5 @@
-from typing import List, Optional
+from abc import abstractmethod
+from typing import List, Optional, Dict
 from dataclasses import dataclass
 
 from virtualization.choices import VirtualMachineStatusChoices
@@ -10,23 +11,26 @@ from netmox.choices import ProxmoxVirtualMachineTypeChoices
 from netmox.proxmox.nodes import ProxmoxVirtualMachine, ProxmoxVirtualMachineStatus
 
 
-def compare_vm_lists(netbox_vm_list: List[VirtualMachine], proxmox_vm_list: List[ProxmoxVirtualMachine]):
-    netbox_vm_dict = {ProxmoxVirtualMachineReference.from_netbox_vm(vm).proxmox_vmid: vm for vm in netbox_vm_list}
-    proxmox_vm_dict = {vm.vmid: vm for vm in proxmox_vm_list}
+class VirtualMachineAttributeComparison:
+    attribute_id: str
+    attribute_readable: str
+    netbox_vm: Optional[VirtualMachine]
+    proxmox_vm: Optional[ProxmoxVirtualMachine]
 
-    vmids = list(set(netbox_vm_dict.keys()) | set(proxmox_vm_dict.keys()))
-    vmids.sort()
+    @abstractmethod
+    def is_matching(self):
+        raise NotImplementedError
 
-    comparison_list: List[VirtualMachineComparison] = []
+    @abstractmethod
+    def update_netbox(self):
+        raise NotImplementedError
 
-    for vmid in vmids:
-        new_comparison = compare_vms(vmid, netbox_vm_dict.get(vmid), proxmox_vm_dict.get(vmid))
-        comparison_list.append(new_comparison)
-
-    return comparison_list
+    @abstractmethod
+    def update_proxmox(self):
+        raise NotImplementedError
 
 
-class VirtualMachineNameComparison:
+class VirtualMachineNameComparison(VirtualMachineAttributeComparison):
     attribute_id = "name"
     attribute_readable = "Name"
 
@@ -46,7 +50,7 @@ class VirtualMachineNameComparison:
         raise NotImplementedError  # todo
 
 
-class VirtualMachineStatusComparison:
+class VirtualMachineStatusComparison(VirtualMachineAttributeComparison):
     attribute_id = "status"
     attribute_readable = "Status"
 
@@ -80,7 +84,7 @@ class VirtualMachineStatusComparison:
         raise NotImplementedError
 
 
-class VirtualMachineTypeComparison:
+class VirtualMachineTypeComparison(VirtualMachineAttributeComparison):
     attribute_id = "type"
     attribute_readable = "Virtualization Type"
 
@@ -110,11 +114,27 @@ class VirtualMachineTypeComparison:
 class VirtualMachineComparison:
     vmid: int
     issue: Issue
-    attributes: dict
+    attributes: Dict[str, VirtualMachineAttributeComparison]
 
-    def add_attribute(self, attribute):
+    def add_attribute(self, attribute: VirtualMachineAttributeComparison):
         self.attributes[attribute.attribute_id] = attribute
         pass
+
+
+def compare_vm_lists(netbox_vm_list: List[VirtualMachine], proxmox_vm_list: List[ProxmoxVirtualMachine]):
+    netbox_vm_dict = {ProxmoxVirtualMachineReference.from_netbox_vm(vm).proxmox_vmid: vm for vm in netbox_vm_list}
+    proxmox_vm_dict = {vm.vmid: vm for vm in proxmox_vm_list}
+
+    vmids = list(set(netbox_vm_dict.keys()) | set(proxmox_vm_dict.keys()))
+    vmids.sort()
+
+    comparison_list: List[VirtualMachineComparison] = []
+
+    for vmid in vmids:
+        new_comparison = compare_vms(vmid, netbox_vm_dict.get(vmid), proxmox_vm_dict.get(vmid))
+        comparison_list.append(new_comparison)
+
+    return comparison_list
 
 
 def compare_vms(
