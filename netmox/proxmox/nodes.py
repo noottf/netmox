@@ -13,9 +13,9 @@ class ProxmoxVirtualMachineStatus(Enum):
 
 
 class ProxmoxNodeStatus(Enum):
-    ONLINE = 'online'
-    OFFLINE = 'offline'
-    UNKNOWN = 'unknown'
+    STATUS_ONLINE = 'online'
+    STATUS_OFFLINE = 'offline'
+    STATUS_UNKNOWN = 'unknown'
 
 
 @dataclass()

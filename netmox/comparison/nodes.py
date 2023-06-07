@@ -2,12 +2,13 @@ from abc import abstractmethod
 from typing import List, Optional, Dict
 from dataclasses import dataclass
 
+from dcim.choices import DeviceStatusChoices
 from dcim.models import Device
 from virtualization.models import VirtualMachine
 
 from netmox.models import ProxmoxConnection
 from netmox.proxmox import nodes
-from netmox.proxmox.nodes import ProxmoxNode, get_vm_list_for_node
+from netmox.proxmox.nodes import ProxmoxNode, get_vm_list_for_node, ProxmoxNodeStatus
 from netmox.comparison import Issue
 from netmox.comparison.virtualmachines import VirtualMachineComparison, compare_vm_lists
 
@@ -42,7 +43,12 @@ class NodeStatusComparison(NodeAttributeComparison):
         self.proxmox_value = proxmox_node.status if self.proxmox_node is not None else None
 
     def is_matching(self):
-        return self.netbox_value == self.proxmox_value
+        if self.netbox_value == DeviceStatusChoices.STATUS_ACTIVE:
+            return self.proxmox_value == ProxmoxNodeStatus.STATUS_ONLINE
+        elif self.netbox_value == DeviceStatusChoices.STATUS_OFFLINE:
+            return self.proxmox_value == ProxmoxNodeStatus.STATUS_OFFLINE
+        else:
+            return True
 
     def update_netbox(self):
         raise NotImplementedError  # todo
