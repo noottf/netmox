@@ -1,4 +1,7 @@
+from typing import Callable
+
 import requests
+
 from netmox.models import ProxmoxConnection
 
 
@@ -6,7 +9,7 @@ def make_get_request(conn: ProxmoxConnection, path: str):
     """
     Sends a get request to the Proxmox API.
 
-    Args:
+    Arguments:
         conn (ProxmoxConnection): The API to send the request to. A slash is appended to the URL if missing.
         path (str): The relative path of the endpoint. Should not start with a slash.
 
@@ -31,12 +34,21 @@ def make_get_request(conn: ProxmoxConnection, path: str):
     return response.json()["data"]
 
 
-def get_typed(dictionary: dict, key: str, convert):
-    if dictionary is None:
-        return None
-    if key not in dictionary:
+def get_typed(dictionary: dict, key: str, convert: Callable):
+    """
+    Retrieves an attribute out of a dictionary and convert it to a type.
+
+    Arguments:
+        dictionary (dict): The dictionary to get the attribute from.
+        key (str): The key of the attribute.
+        convert (Callable): A function for converting the value.
+
+    Returns:
+        The type to convert to or None if it fails.
+    """
+    if dictionary is None or key not in dictionary or dictionary[key] is None:
         return None
     try:
         return convert(dictionary[key])
-    except TypeError as error:
+    except TypeError:
         return None

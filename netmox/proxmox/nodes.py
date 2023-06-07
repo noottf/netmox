@@ -148,13 +148,3 @@ def get_vm_list_for_node(conn: ProxmoxConnection, node: str):
         ))
 
     return vms
-
-
-def get_vms(conn: ProxmoxConnection) -> List[ProxmoxVirtualMachine]:
-    nodes = get_node_list(conn)
-    vms = []
-
-    for node in nodes:
-        vms.extend(get_vm_list_for_node(conn, node.node))
-
-    return vms
