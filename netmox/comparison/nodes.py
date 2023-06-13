@@ -8,7 +8,8 @@ from virtualization.models import VirtualMachine
 
 from netmox.models import ProxmoxConnection
 from netmox.proxmox import nodes
-from netmox.proxmox.nodes import ProxmoxNode, get_vm_list_for_node, ProxmoxNodeStatus
+from netmox.proxmox.nodes import ProxmoxNode, get_vm_list_for_node
+from netmox.choices import ProxmoxNodeStatusChoices
 from netmox.comparison import Issue
 from netmox.comparison.virtualmachines import VirtualMachineComparison, compare_vm_lists
 
@@ -44,9 +45,9 @@ class NodeStatusComparison(NodeAttributeComparison):
 
     def is_matching(self):
         if self.netbox_value == DeviceStatusChoices.STATUS_ACTIVE:
-            return self.proxmox_value == ProxmoxNodeStatus.STATUS_ONLINE
+            return self.proxmox_value == ProxmoxNodeStatusChoices.STATUS_ONLINE
         elif self.netbox_value == DeviceStatusChoices.STATUS_OFFLINE:
-            return self.proxmox_value == ProxmoxNodeStatus.STATUS_OFFLINE
+            return self.proxmox_value == ProxmoxNodeStatusChoices.STATUS_OFFLINE
         else:
             return True
 

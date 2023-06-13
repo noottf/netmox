@@ -7,8 +7,8 @@ from virtualization.models import VirtualMachine
 
 from netmox.comparison import Issue
 from netmox.models import ProxmoxVirtualMachineReference
-from netmox.choices import ProxmoxVirtualMachineTypeChoices
-from netmox.proxmox.nodes import ProxmoxVirtualMachine, ProxmoxVirtualMachineStatus
+from netmox.choices import ProxmoxVirtualMachineTypeChoices, ProxmoxVirtualMachineStatusChoices
+from netmox.proxmox.nodes import ProxmoxVirtualMachine
 
 
 class VirtualMachineAttributeComparison:
@@ -71,9 +71,9 @@ class VirtualMachineStatusComparison(VirtualMachineAttributeComparison):
 
     def is_matching(self):
         if self.netbox_value == VirtualMachineStatusChoices.STATUS_ACTIVE:
-            return self.proxmox_value == ProxmoxVirtualMachineStatus.STATUS_RUNNING
+            return self.proxmox_value == ProxmoxVirtualMachineStatusChoices.STATUS_RUNNING
         elif self.netbox_value == VirtualMachineStatusChoices.STATUS_OFFLINE:
-            return self.proxmox_value == ProxmoxVirtualMachineStatus.STATUS_STOPPED
+            return self.proxmox_value == ProxmoxVirtualMachineStatusChoices.STATUS_STOPPED
         else:
             return True
 

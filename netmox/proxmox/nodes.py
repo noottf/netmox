@@ -1,27 +1,15 @@
 from dataclasses import dataclass
-from enum import Enum
 from typing import List, Union
 
-from netmox.choices import ProxmoxVirtualMachineTypeChoices
+from netmox.choices import ProxmoxVirtualMachineTypeChoices, ProxmoxVirtualMachineStatusChoices, ProxmoxNodeStatusChoices
 from netmox.models import ProxmoxConnection
 from netmox.proxmox import make_get_request, get_typed
-
-
-class ProxmoxVirtualMachineStatus(Enum):
-    STATUS_STOPPED = 'stopped'
-    STATUS_RUNNING = 'running'
-
-
-class ProxmoxNodeStatus(Enum):
-    STATUS_ONLINE = 'online'
-    STATUS_OFFLINE = 'offline'
-    STATUS_UNKNOWN = 'unknown'
 
 
 @dataclass()
 class ProxmoxNode:
     node: str
-    status: ProxmoxNodeStatus
+    status: ProxmoxNodeStatusChoices
     cpu: float
     level: str
     maxcpu: int
@@ -33,7 +21,7 @@ class ProxmoxNode:
 
 @dataclass()
 class ProxmoxQemu:
-    status: ProxmoxVirtualMachineStatus
+    status: ProxmoxVirtualMachineStatusChoices
     vmid: int
     cpus: float
     lock: str
@@ -50,7 +38,7 @@ class ProxmoxQemu:
 
 @dataclass()
 class ProxmoxLxc:
-    status: ProxmoxVirtualMachineStatus
+    status: ProxmoxVirtualMachineStatusChoices
     vmid: int
     cpus: float
     lock: str
@@ -76,7 +64,7 @@ def get_node_list(conn: ProxmoxConnection) -> List[ProxmoxNode]:
     data = make_get_request(conn, 'nodes/')
     nodes = [ProxmoxNode(
         node=get_typed(node, "node", str),
-        status=get_typed(node, "status", ProxmoxNodeStatus),
+        status=get_typed(node, "status", str),
         cpu=get_typed(node, "cpu", float),
         level=get_typed(node, "level", str),
         maxcpu=get_typed(node, "maxcpu", int),
@@ -91,7 +79,7 @@ def get_node_list(conn: ProxmoxConnection) -> List[ProxmoxNode]:
 def get_qemu_list_for_node(conn: ProxmoxConnection, node: str) -> List[ProxmoxQemu]:
     data = make_get_request(conn, f'nodes/{node}/qemu')
     vms = [ProxmoxQemu(
-        status=get_typed(vm, "status", ProxmoxVirtualMachineStatus),
+        status=get_typed(vm, "status", str),
         vmid=get_typed(vm, "vmid", int),
         cpus=get_typed(vm, "cpus", float),
         lock=get_typed(vm, "lock", str),
@@ -111,7 +99,7 @@ def get_qemu_list_for_node(conn: ProxmoxConnection, node: str) -> List[ProxmoxQe
 def get_lxc_list_for_node(conn: ProxmoxConnection, node: str) -> List[ProxmoxLxc]:
     data = make_get_request(conn, f'nodes/{node}/lxc')
     vms = [ProxmoxLxc(
-        status=get_typed(vm, "status", ProxmoxVirtualMachineStatus),
+        status=get_typed(vm, "status", str),
         vmid=get_typed(vm, "vmid", int),
         cpus=get_typed(vm, "cpus", float),
         lock=get_typed(vm, "lock", str),
