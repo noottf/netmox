@@ -13,9 +13,19 @@
 {% block content %}
     <div class="row mb-3">
         <div class="col col-md12">
+            <div class="card">
+                <h5 class="card-header">Comparison</h5>
+                <div class="card-body">
+
+                </div>
+            </div>
             {% for node_comparison in node_comparison_list %}
                 <div class="card">
-                    <h5 class="card-header">{{ node_comparison.name }} {{ node_comparison.issue }}</h5>
+                    <h5 class="card-header">
+                        <i class="mdi mdi-server" aria-hidden="true"></i>
+                        <span>{{ node_comparison.name }}</span>
+                        <span>{{ node_comparison.issue }}</span>
+                     </h5>
                     <div class="card-body">
                         <table class="table table-hover">
                             <tr>
@@ -34,43 +44,51 @@
                             {% endwith %}
                         </table>
                         {% for vm_comparison in node_comparison.vm_comparisons %}
-                            <b>VMID {{ vm_comparison.vmid }} {{ vm_comparison.issue }}</b>
-                            <table class="table table-hover">
-                                <tr>
-                                    <th style="width: 25%" scope="col">Attribute</th>
-                                    <th style="width: 25%" scope="col">NetBox</th>
-                                    <th style="width: 25%" scope="col">Proxmox</th>
-                                    <th style="width: 25%" scope="col">Matching</th>
-                                </tr>
-                                {% with attribute=vm_comparison.attributes.name %}
+                            <h6 data-bs-toggle="collapse" data-bs-target="#netmox-vm-{{ vm_comparison.vmid }}">
+                                <i class="mdi mdi-monitor" aria-hidden="true"></i>
+                                <span>{{ vm_comparison.vmid }}</span>
+                                <span>{{ vm_comparison.issue }}</span>
+                            </h6>
+                            <div class="collapse" id="netmox-vm-{{ vm_comparison.vmid }}">
+                                <table class="table table-hover">
                                     <tr>
-                                        <td>{{ attribute.attribute_readable|placeholder }}</td>
-                                        <td>{{ attribute.netbox_value|placeholder }}</td>
-                                        <td>{{ attribute.proxmox_value|placeholder }}</td>
-                                        <td>{% if attribute.is_matching %}True{% else %}False{% endif %}</td>
+                                        <th style="width: 25%" scope="col">Attribute</th>
+                                        <th style="width: 25%" scope="col">NetBox</th>
+                                        <th style="width: 25%" scope="col">Proxmox</th>
+                                        <th style="width: 25%" scope="col">Matching</th>
                                     </tr>
-                                {% endwith %}
-                                {% with attribute=vm_comparison.attributes.type %}
-                                    <tr>
-                                        <td>{{ attribute.attribute_readable|placeholder }}</td>
-                                        <td>{{ attribute.netbox_value|placeholder }}</td>
-                                        <td>{{ attribute.proxmox_value|placeholder }}</td>
-                                        <td>{% if attribute.is_matching %}True{% else %}False{% endif %}</td>
-                                    </tr>
-                                {% endwith %}
-                                {% with attribute=vm_comparison.attributes.status %}
-                                    <tr>
-                                        <td>{{ attribute.attribute_readable|placeholder }}</td>
-                                        <td>{% badge attribute.netbox_vm.get_status_display bg_color=attribute.netbox_vm.get_status_color %}</td>
-                                        <td>{{ attribute.proxmox_value|placeholder }}</td>
-                                        <td>{% if attribute.is_matching %}True{% else %}False{% endif %}</td>
-                                    </tr>
-                                {% endwith %}
-                            </table>
+                                    {% with attribute=vm_comparison.attributes.name %}
+                                        <tr>
+                                            <td>{{ attribute.attribute_readable|placeholder }}</td>
+                                            <td>{{ attribute.netbox_value|placeholder }}</td>
+                                            <td>{{ attribute.proxmox_value|placeholder }}</td>
+                                            <td>{% if attribute.is_matching %}True{% else %}False{% endif %}</td>
+                                        </tr>
+                                    {% endwith %}
+                                    {% with attribute=vm_comparison.attributes.type %}
+                                        <tr>
+                                            <td>{{ attribute.attribute_readable|placeholder }}</td>
+                                            <td>{{ attribute.netbox_value|placeholder }}</td>
+                                            <td>{{ attribute.proxmox_value|placeholder }}</td>
+                                            <td>{% if attribute.is_matching %}True{% else %}False{% endif %}</td>
+                                        </tr>
+                                    {% endwith %}
+                                    {% with attribute=vm_comparison.attributes.status %}
+                                        <tr>
+                                            <td>{{ attribute.attribute_readable|placeholder }}</td>
+                                            <td>{% badge attribute.netbox_vm.get_status_display bg_color=attribute.netbox_vm.get_status_color %}</td>
+                                            <td>{{ attribute.proxmox_value|placeholder }}</td>
+                                            <td>{% if attribute.is_matching %}True{% else %}False{% endif %}</td>
+                                        </tr>
+                                    {% endwith %}
+                                </table>
+                            </div>
                         {% empty %}
-                            <div class="text-muted">No Virtual Machines</div>
+                            <div class="card-footer">
+                                <div class="text-muted">No Virtual Machines</div>
+                            </div>
                         {% endfor %}
-                    </div>
+                    </h6>
                 </div>
             {% empty %}
                 <div class="text-muted">None</div>
@@ -78,4 +96,3 @@
         </div>
     </div>
 {% endblock content %}
-
