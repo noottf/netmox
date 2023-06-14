@@ -64,7 +64,7 @@
                                         <td>{{ property.property_readable|placeholder }}</td>
                                         <td>{{ property.netbox_value|placeholder }}</td>
                                         <td>{{ property.proxmox_value|placeholder }}</td>
-                                        <td>{% if property.is_matching %}True{% else %}False{% endif %}</td>
+                                        <td>{% if property.is_match%}True{% else %}False{% endif %}</td>
                                     </tr>
                                 {% endwith %}
                                 {% with property=vm_comparison.properties.type %}
@@ -72,15 +72,15 @@
                                         <td>{{ property.property_readable|placeholder }}</td>
                                         <td>{{ property.netbox_value|placeholder }}</td>
                                         <td>{{ property.proxmox_value|placeholder }}</td>
-                                        <td>{% if property.is_matching %}True{% else %}False{% endif %}</td>
+                                        <td>{% if property.is_match%}True{% else %}False{% endif %}</td>
                                     </tr>
                                 {% endwith %}
                                 {% with property=vm_comparison.properties.status %}
                                     <tr>
                                         <td>{{ property.property_readable|placeholder }}</td>
-                                        <td>{% badge property.netbox_vm.get_status_display bg_color=property.netbox_vm.get_status_color %}</td>
+                                        <td>{% badge vm_comparison.netbox_vm.get_status_display bg_color=vm_comparison.netbox_vm.get_status_color %}</td>
                                         <td>{{ property.proxmox_value|placeholder }}</td>
-                                        <td>{% if property.is_matching %}True{% else %}False{% endif %}</td>
+                                        <td>{% if property.is_match %}True{% else %}False{% endif %}</td>
                                     </tr>
                                 {% endwith %}
                             </table>
