@@ -1,7 +1,7 @@
 from dcim.models import Device
 from dcim.choices import DeviceStatusChoices
 
-from netmox.choices import ProxmoxNodeStatusChoices, get_badge_display, get_badge_color
+from netmox.choices import ProxmoxNodeStatusChoices, get_choice_badge_info
 from netmox.proxmox.nodes import ProxmoxNode
 from netmox.comparison import ComparedProperty
 from netmox.comparison.nodes.comparer import NodePropertyComparer
@@ -22,17 +22,8 @@ class NodeStatusComparer(NodePropertyComparer):
         elif netbox_status == DeviceStatusChoices.STATUS_OFFLINE:
             is_match = proxmox_status == ProxmoxNodeStatusChoices.STATUS_OFFLINE
 
-        netbox_value = {
-            "choice": netbox_status,
-            "color": get_badge_color(DeviceStatusChoices, netbox_status),
-            "display": get_badge_display(DeviceStatusChoices, netbox_status),
-        }
-
-        proxmox_value = {
-            "choice": proxmox_status,
-            "color": get_badge_color(ProxmoxNodeStatusChoices, proxmox_status),
-            "display": get_badge_display(ProxmoxNodeStatusChoices, proxmox_status),
-        }
+        netbox_value = get_choice_badge_info(DeviceStatusChoices, netbox_status)
+        proxmox_value = get_choice_badge_info(ProxmoxNodeStatusChoices, proxmox_status)
 
         return ComparedProperty(self.name, netbox_value, proxmox_value, is_match)
 

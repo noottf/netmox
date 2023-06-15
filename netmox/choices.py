@@ -1,22 +1,30 @@
+from dataclasses import dataclass
+
 from utilities.choices import ChoiceSet, ColorChoices
 
 
-def get_badge_color(choice_set, choice):
-    if choice is None or choice_set is None:
+def get_choice_badge_info(choice_set, choice):
+    if choice_set is None or choice is None:
         return None
     for choice_tuple in choice_set.CHOICES:
         if choice_tuple[0] == choice:
-            return choice_tuple[2]
-    return ColorChoices.COLOR_GREY
+            return ChoiceBadgeInfo(
+                choice=choice,
+                display=choice_tuple[1],
+                color=choice_tuple[2]
+            )
+    return ChoiceBadgeInfo(
+        choice=choice,
+        display=choice.capitalize(),
+        color=ColorChoices.COLOR_GREY
+    )
 
 
-def get_badge_display(choice_set, choice):
-    if choice is None or choice_set is None:
-        return None
-    for choice_tuple in choice_set.CHOICES:
-        if choice_tuple[0] == choice:
-            return choice_tuple[1]
-    return choice.capitalize()
+@dataclass
+class ChoiceBadgeInfo:
+    choice: str
+    display: str
+    color: str
 
 
 class ProxmoxVirtualMachineTypeChoices(ChoiceSet):
