@@ -1,4 +1,22 @@
-from utilities.choices import ChoiceSet
+from utilities.choices import ChoiceSet, ColorChoices
+
+
+def get_badge_color(choice_set, choice):
+    if choice is None or choice_set is None:
+        return None
+    for choice_tuple in choice_set.CHOICES:
+        if choice_tuple[0] == choice:
+            return choice_tuple[2]
+    return ColorChoices.COLOR_GREY
+
+
+def get_badge_display(choice_set, choice):
+    if choice is None or choice_set is None:
+        return None
+    for choice_tuple in choice_set.CHOICES:
+        if choice_tuple[0] == choice:
+            return choice_tuple[1]
+    return choice.capitalize()
 
 
 class ProxmoxVirtualMachineTypeChoices(ChoiceSet):
