@@ -70,8 +70,8 @@
                                 {% with property=vm_comparison.properties.type %}
                                     <tr>
                                         <td>{{ property.property_readable|placeholder }}</td>
-                                        <td>{{ property.netbox_value|placeholder }}</td>
-                                        <td>{{ property.proxmox_value|placeholder }}</td>
+                                        <td>{% badge property.netbox_value.display bg_color=property.netbox_value.color %}</td>
+                                        <td>{% badge property.proxmox_value.display bg_color=property.proxmox_value.color %}</td>
                                         <td>{% if property.is_match%}True{% else %}False{% endif %}</td>
                                     </tr>
                                 {% endwith %}

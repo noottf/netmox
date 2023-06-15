@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from utilities.choices import ChoiceSet, ColorChoices
 
 
-def get_choice_badge_info(choice_set, choice):
+def get_badge_info(choice_set, choice):
     if choice_set is None or choice is None:
         return None
     for choice_tuple in choice_set.CHOICES:

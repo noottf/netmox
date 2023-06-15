@@ -1,7 +1,7 @@
 from virtualization.choices import VirtualMachineStatusChoices
 from virtualization.models import VirtualMachine
 
-from netmox.choices import ProxmoxVirtualMachineTypeChoices, ProxmoxVirtualMachineStatusChoices, get_choice_badge_info
+from netmox.choices import ProxmoxVirtualMachineTypeChoices, ProxmoxVirtualMachineStatusChoices, get_badge_info
 from netmox.proxmox.nodes import ProxmoxVirtualMachine
 from netmox.comparison import ComparedProperty
 from netmox.comparison.virtualmachines import VirtualMachinePropertyComparer
@@ -30,8 +30,8 @@ class VirtualMachineStatusComparer(VirtualMachinePropertyComparer):
         elif netbox_status == VirtualMachineStatusChoices.STATUS_OFFLINE:
             is_match = proxmox_status == ProxmoxVirtualMachineStatusChoices.STATUS_STOPPED
 
-        netbox_value = get_choice_badge_info(VirtualMachineStatusChoices, netbox_status)
-        proxmox_value = get_choice_badge_info(ProxmoxVirtualMachineStatusChoices, proxmox_status)
+        netbox_value = get_badge_info(VirtualMachineStatusChoices, netbox_status)
+        proxmox_value = get_badge_info(ProxmoxVirtualMachineStatusChoices, proxmox_status)
 
         return ComparedProperty(self.name, netbox_value, proxmox_value, is_match)
 

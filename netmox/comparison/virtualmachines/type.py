@@ -1,3 +1,4 @@
+from netmox.choices import get_badge_info, ProxmoxVirtualMachineTypeChoices
 from netmox.models import ProxmoxVirtualMachineReference
 from virtualization.models import VirtualMachine
 
@@ -11,16 +12,19 @@ class VirtualMachineTypeComparer(VirtualMachinePropertyComparer):
     name = "Virtualization Type"
 
     def compare(self, netbox_vm: VirtualMachine, proxmox_vm: ProxmoxVirtualMachine) -> ComparedProperty:
-        netbox_value = None
-        proxmox_value = None
+        netbox_type = None
+        proxmox_type = None
 
         if netbox_vm is not None:
-            netbox_value = str(ProxmoxVirtualMachineReference.from_netbox_vm(netbox_vm).virtualization_type)
+            netbox_type = str(ProxmoxVirtualMachineReference.from_netbox_vm(netbox_vm).virtualization_type)
 
         if proxmox_vm is not None:
-            proxmox_value = str(proxmox_vm.virtualization_type)
+            proxmox_type = str(proxmox_vm.virtualization_type)
 
-        is_match = netbox_value == proxmox_value
+        is_match = netbox_type == proxmox_type
+
+        netbox_value = get_badge_info(ProxmoxVirtualMachineTypeChoices, netbox_type)
+        proxmox_value = get_badge_info(ProxmoxVirtualMachineTypeChoices, proxmox_type)
 
         return ComparedProperty(self.name, netbox_value, proxmox_value, is_match)
 
