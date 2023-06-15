@@ -34,12 +34,12 @@
                                 <th style="width: 25%" scope="col">Proxmox</th>
                                 <th style="width: 25%" scope="col">Matching</th>
                             </tr>
-                            {% with attribute=node_comparison.attributes.status %}
+                            {% with property=node_comparison.properties.status %}
                                 <tr>
-                                    <td>{{ attribute.attribute_readable|placeholder }}</td>
-                                    <td>{% badge attribute.netbox_node.get_status_display bg_color=attribute.netbox_node.get_status_color %}</td>
-                                    <td>{{ attribute.proxmox_value|placeholder }}</td>
-                                    <td>{% if attribute.is_matching %}True{% else %}False{% endif %}</td>
+                                    <td>{{ property.property_readable|placeholder }}</td>
+                                    <td>{% badge node_comparison.netbox_node.get_status_display bg_color=node_comparison.netbox_node.get_status_color %}</td>
+                                    <td>{{ property.proxmox_value|placeholder }}</td>
+                                    <td>{% if property.is_match %}True{% else %}False{% endif %}</td>
                                 </tr>
                             {% endwith %}
                         </table>
