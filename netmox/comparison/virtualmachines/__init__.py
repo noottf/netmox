@@ -5,7 +5,8 @@ from virtualization.models import VirtualMachine
 
 from netmox.models import ProxmoxVirtualMachineReference
 from netmox.proxmox.nodes import ProxmoxVirtualMachine
-from netmox.comparison import Issue, ComparedProperty
+from netmox.comparison import ComparedProperty
+from netmox.choices import Issue
 from netmox.comparison.virtualmachines.name import VirtualMachineNameComparer
 from netmox.comparison.virtualmachines.status import VirtualMachineStatusComparer
 from netmox.comparison.virtualmachines.type import VirtualMachineTypeComparer
@@ -27,13 +28,13 @@ class VirtualMachineComparison:
         all_properties_are_matches = all(value.is_match for key, value in self.properties.items())
 
         if netbox_vm is None:
-            self.issue = Issue.NETBOX_MISSING
+            self.issue = Issue.ISSUE_NETBOX_MISSING
         elif proxmox_vm is None:
-            self.issue = Issue.PROXMOX_MISSING
+            self.issue = Issue.ISSUE_PROXMOX_MISSING
         elif not all_properties_are_matches:
-            self.issue = Issue.MISMATCH
+            self.issue = Issue.ISSUE_MISMATCH
         else:
-            self.issue = Issue.NONE
+            self.issue = Issue.ISSUE_NONE
 
 
 property_comparers: List[VirtualMachinePropertyComparer] = [

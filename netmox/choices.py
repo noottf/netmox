@@ -32,8 +32,8 @@ class ProxmoxVirtualMachineTypeChoices(ChoiceSet):
     TYPE_LXC = 'lxc'
 
     CHOICES = [
-        (TYPE_QEMU, 'qemu', 'green'),
-        (TYPE_LXC, 'lxc', 'cyan'),
+        (TYPE_QEMU, 'QEMU', 'orange'),
+        (TYPE_LXC, 'LXC', 'yellow'),
     ]
 
 
@@ -56,4 +56,18 @@ class ProxmoxNodeStatusChoices(ChoiceSet):
         (STATUS_ONLINE, 'Online', 'green'),
         (STATUS_OFFLINE, 'Offline', 'gray'),
         (STATUS_UNKNOWN, 'Unknown', 'yellow'),
+    ]
+
+
+class Issue(ChoiceSet):
+    ISSUE_NONE = "none"
+    ISSUE_MISMATCH = "mismatch"
+    ISSUE_PROXMOX_MISSING = "proxmox_missing"
+    ISSUE_NETBOX_MISSING = "netbox_missing"
+
+    CHOICES = [
+        (ISSUE_NONE, 'No Issue', 'green'),
+        (ISSUE_MISMATCH, 'Mismatch', 'orange'),
+        (ISSUE_PROXMOX_MISSING, 'Missing on Proxmox', 'red'),
+        (ISSUE_NETBOX_MISSING, 'Missing on Netbox', 'red'),
     ]

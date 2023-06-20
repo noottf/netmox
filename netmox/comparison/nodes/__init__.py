@@ -7,7 +7,8 @@ from virtualization.models import VirtualMachine
 from netmox.models import ProxmoxConnection
 from netmox.proxmox import nodes
 from netmox.proxmox.nodes import ProxmoxNode, get_vm_list_for_node
-from netmox.comparison import Issue, ComparedProperty
+from netmox.comparison import ComparedProperty
+from netmox.choices import Issue
 from netmox.comparison.nodes.comparer import NodePropertyComparer
 from netmox.comparison.nodes.status import NodeStatusComparer
 from netmox.comparison.virtualmachines import VirtualMachineComparison, compare_vm_lists
@@ -35,17 +36,17 @@ class NodeComparison:
         self.properties = {comp.id: comp.compare(netbox_node, proxmox_node) for comp in property_comparers}
         self.vm_comparisons = vm_comparisons
 
-        all_vms_are_matches = all(comp.issue == Issue.NONE for comp in vm_comparisons)
+        all_vms_are_matches = all(comp.issue == Issue.ISSUE_NONE for comp in vm_comparisons)
         all_properties_are_matches = all(value.is_match for key, value in self.properties.items())
 
         if netbox_node is None:
-            self.issue = Issue.NETBOX_MISSING
+            self.issue = Issue.ISSUE_NETBOX_MISSING
         elif proxmox_node is None:
-            self.issue = Issue.PROXMOX_MISSING
+            self.issue = Issue.ISSUE_PROXMOX_MISSING
         elif not all_vms_are_matches or not all_properties_are_matches:
-            self.issue = Issue.MISMATCH
+            self.issue = Issue.ISSUE_MISMATCH
         else:
-            self.issue = Issue.NONE
+            self.issue = Issue.ISSUE_NONE
 
 
 property_comparers: List[NodePropertyComparer] = [

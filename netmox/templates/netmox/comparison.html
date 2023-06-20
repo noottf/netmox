@@ -16,7 +16,10 @@
             <div class="card">
                 <h5 class="card-header">Comparison</h5>
                 <div class="card-body">
-
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="netmox_hide-ok-tables" checked>
+                        <label class="form-check-label" for="netmox_hide-ok-tables">Hide Virtual Machines without issues.</label>
+                    </div>
                 </div>
             </div>
             {% for node_comparison in node_comparison_list %}
@@ -29,14 +32,14 @@
                     <div class="card-body">
                         <table class="table">
                             <tr>
-                                <th style="width: 25%" scope="col">Attribute</th>
+                                <th style="width: 25%" scope="col">Property</th>
                                 <th style="width: 25%" scope="col">NetBox</th>
                                 <th style="width: 25%" scope="col">Proxmox</th>
                                 <th style="width: 25%" scope="col">Matching</th>
                             </tr>
                             {% with property=node_comparison.properties.status %}
                                 <tr>
-                                    <td>{{ property.property_readable|placeholder }}</td>
+                                    <td>{{ property.name|placeholder }}</td>
                                     <td>{% badge property.netbox_value.display bg_color=property.netbox_value.color %}</td>
                                     <td>{% badge property.proxmox_value.display bg_color=property.proxmox_value.color %}</td>
                                     <td>{% if property.is_match %}True{% else %}False{% endif %}</td>
@@ -45,13 +48,12 @@
                         </table>
                     </div>
                     {% for vm_comparison in node_comparison.vm_comparisons %}
-                        <h6 class="netmox_collapse-header" data-bs-toggle="collapse"
-                            data-bs-target="#netmox-vm-{{ vm_comparison.vmid }}">
+                        <h6 data-bs-toggle="collapse" data-bs-target="#netmox_vm-{{ vm_comparison.vmid }}" class="netmox_collapse-header">
                             <i class="mdi mdi-monitor" aria-hidden="true"></i>
                             <span>{{ vm_comparison.vmid }}</span>
                             <span>{{ vm_comparison.issue }}</span>
                         </h6>
-                        <div class="collapse netmox_collapse-body" id="netmox-vm-{{ vm_comparison.vmid }}">
+                        <div class="collapse netmox_collapse-body" id="netmox_vm-{{ vm_comparison.vmid }}">
                             <table class="table">
                                 <tr>
                                     <th style="width: 25%" scope="col">Property</th>
@@ -61,7 +63,7 @@
                                 </tr>
                                 {% with property=vm_comparison.properties.name %}
                                     <tr>
-                                        <td>{{ property.property_readable|placeholder }}</td>
+                                        <td>{{ property.name|placeholder }}</td>
                                         <td>{{ property.netbox_value|placeholder }}</td>
                                         <td>{{ property.proxmox_value|placeholder }}</td>
                                         <td>{% if property.is_match%}True{% else %}False{% endif %}</td>
@@ -69,7 +71,7 @@
                                 {% endwith %}
                                 {% with property=vm_comparison.properties.type %}
                                     <tr>
-                                        <td>{{ property.property_readable|placeholder }}</td>
+                                        <td>{{ property.name|placeholder }}</td>
                                         <td>{% badge property.netbox_value.display bg_color=property.netbox_value.color %}</td>
                                         <td>{% badge property.proxmox_value.display bg_color=property.proxmox_value.color %}</td>
                                         <td>{% if property.is_match%}True{% else %}False{% endif %}</td>
@@ -77,7 +79,7 @@
                                 {% endwith %}
                                 {% with property=vm_comparison.properties.status %}
                                     <tr>
-                                        <td>{{ property.property_readable|placeholder }}</td>
+                                        <td>{{ property.name|placeholder }}</td>
                                         <td>{% badge property.netbox_value.display bg_color=property.netbox_value.color %}</td>
                                         <td>{% badge property.proxmox_value.display bg_color=property.proxmox_value.color %}</td>
                                         <td>{% if property.is_match %}True{% else %}False{% endif %}</td>
@@ -114,6 +116,10 @@
         .netmox_collapse-body {
             display: block;
             padding-inline: 1rem;
+        }
+
+        body:has(.netmox_hide-control:checked) .netmox_hide-target {
+            display: none;
         }
 
         .netmox_slightly-red {
