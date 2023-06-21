@@ -18,7 +18,7 @@
                 <div class="card-body">
                     <div class="form-check form-switch">
                         <input class="form-check-input" type="checkbox" id="netmox_hide-ok-tables" checked>
-                        <label class="form-check-label" for="netmox_hide-ok-tables">Hide Virtual Machines without issues.</label>
+                        <label class="form-check-label" for="netmox_hide-ok-tables">Only show Virtual Machines with issues to resolve.</label>
                     </div>
                 </div>
             </div>
@@ -38,7 +38,7 @@
                                 <th style="width: 25%" scope="col">Matching</th>
                             </tr>
                             {% with property=node_comparison.properties.status %}
-                                <tr>
+                                <tr class="{% if not property.is_match %}netmox_slightly-red{% endif %}">
                                     <td>{{ property.name|placeholder }}</td>
                                     <td>{% badge property.netbox_value.display bg_color=property.netbox_value.color %}</td>
                                     <td>{% badge property.proxmox_value.display bg_color=property.proxmox_value.color %}</td>
@@ -62,7 +62,7 @@
                                     <th style="width: 25%" scope="col">Matching</th>
                                 </tr>
                                 {% with property=vm_comparison.properties.name %}
-                                    <tr>
+                                    <tr class="{% if not property.is_match %}netmox_slightly-red{% endif %}">
                                         <td>{{ property.name|placeholder }}</td>
                                         <td>{{ property.netbox_value|placeholder }}</td>
                                         <td>{{ property.proxmox_value|placeholder }}</td>
@@ -70,7 +70,7 @@
                                     </tr>
                                 {% endwith %}
                                 {% with property=vm_comparison.properties.type %}
-                                    <tr>
+                                    <tr class="{% if not property.is_match %}netmox_slightly-red{% endif %}">
                                         <td>{{ property.name|placeholder }}</td>
                                         <td>{% badge property.netbox_value.display bg_color=property.netbox_value.color %}</td>
                                         <td>{% badge property.proxmox_value.display bg_color=property.proxmox_value.color %}</td>
@@ -78,7 +78,7 @@
                                     </tr>
                                 {% endwith %}
                                 {% with property=vm_comparison.properties.status %}
-                                    <tr>
+                                    <tr class="{% if not property.is_match %}netmox_slightly-red{% endif %}">
                                         <td>{{ property.name|placeholder }}</td>
                                         <td>{% badge property.netbox_value.display bg_color=property.netbox_value.color %}</td>
                                         <td>{% badge property.proxmox_value.display bg_color=property.proxmox_value.color %}</td>
@@ -123,7 +123,7 @@
         }
 
         .netmox_slightly-red {
-            background-color: hsla(0, 100%, 50%, 25%)
+            background-color: hsla(0, 100%, 50%, 15%)
         }
 
         .netmox_very-red {

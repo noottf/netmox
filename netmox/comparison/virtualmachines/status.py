@@ -25,7 +25,10 @@ class VirtualMachineStatusComparer(VirtualMachinePropertyComparer):
                 proxmox_status = proxmox_vm.base_qemu.status
 
         is_match = True
-        if netbox_status == VirtualMachineStatusChoices.STATUS_ACTIVE:
+
+        if netbox_status is None or proxmox_status is None:
+            is_match = False
+        elif netbox_status == VirtualMachineStatusChoices.STATUS_ACTIVE:
             is_match = proxmox_status == ProxmoxVirtualMachineStatusChoices.STATUS_RUNNING
         elif netbox_status == VirtualMachineStatusChoices.STATUS_OFFLINE:
             is_match = proxmox_status == ProxmoxVirtualMachineStatusChoices.STATUS_STOPPED

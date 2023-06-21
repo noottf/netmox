@@ -17,7 +17,9 @@ class NodeStatusComparer(NodePropertyComparer):
 
         is_match = True
 
-        if netbox_status == DeviceStatusChoices.STATUS_ACTIVE:
+        if netbox_status is None or proxmox_status is None:
+            is_match = False
+        elif netbox_status == DeviceStatusChoices.STATUS_ACTIVE:
             is_match = proxmox_status == ProxmoxNodeStatusChoices.STATUS_ONLINE
         elif netbox_status == DeviceStatusChoices.STATUS_OFFLINE:
             is_match = proxmox_status == ProxmoxNodeStatusChoices.STATUS_OFFLINE
