@@ -9,7 +9,7 @@ class VirtualMachineExtension(PluginTemplateExtension):
 
     def left_page(self):
         # print(self.context['object'].proxmoxvirtualmachinereference)
-        return self.render('netmox/extend_virtualmachine.html')
+        return self.render('netmox/extend/virtualmachine.html')
 
 
 class ClusterExtension(PluginTemplateExtension):
@@ -19,9 +19,9 @@ class ClusterExtension(PluginTemplateExtension):
     model = 'virtualization.cluster'
 
     def left_page(self):
-        return self.render('netmox/extend_cluster.html')
+        return self.render('netmox/extend/cluster.html')
 
 
 # PluginTemplateExtension subclasses must be packaged into an iterable named
-# template_extensions to be imported by NetBox.
+# 'template_extensions' to be imported by NetBox.
 template_extensions = [VirtualMachineExtension, ClusterExtension]
