@@ -1,9 +1,13 @@
-import requests.exceptions
+from requests.exceptions import RequestException
+from django.shortcuts import render
+from django.views.decorators.http import require_GET, require_POST
 
-from netbox.views import generic
 from utilities.views import ViewTab
+from netbox.views import generic
 
-from netmox import models, forms, tables
+from netmox.forms import ProxmoxConnectionForm, ProxmoxVirtualMachineReferenceForm
+from netmox.models import ProxmoxVirtualMachineReference, ProxmoxConnection
+from netmox.tables import ProxmoxConnectionTable
 from netmox.proxmox import version
 from netmox.comparison.nodes import compare_node_lists
 
@@ -11,7 +15,7 @@ from netmox.comparison.nodes import compare_node_lists
 # ProxmoxConnection
 
 class ProxmoxConnectionView(generic.ObjectView):
-    queryset = models.ProxmoxConnection.objects.all()
+    queryset = ProxmoxConnection.objects.all()
     template_name = 'netmox/proxmoxconnection.html'
 
     def get_extra_context(self, request, instance):
@@ -19,7 +23,7 @@ class ProxmoxConnectionView(generic.ObjectView):
         version_info = None
         try:
             version_info = version.get_version(instance)
-        except requests.exceptions.RequestException as error:
+        except RequestException as error:
             error_text = f"Failed to connect to Proxmox. ({str(error)})"
         return {
             "error_text": error_text,
@@ -28,27 +32,27 @@ class ProxmoxConnectionView(generic.ObjectView):
 
 
 class ProxmoxConnectionListView(generic.ObjectListView):
-    queryset = models.ProxmoxConnection.objects.all()
-    table = tables.ProxmoxConnectionTable
+    queryset = ProxmoxConnection.objects.all()
+    table = ProxmoxConnectionTable
 
 
 class ProxmoxConnectionEditView(generic.ObjectEditView):
-    queryset = models.ProxmoxConnection.objects.all()
-    form = forms.ProxmoxConnectionForm
+    queryset = ProxmoxConnection.objects.all()
+    form = ProxmoxConnectionForm
 
 
 class ProxmoxConnectionDeleteView(generic.ObjectDeleteView):
-    queryset = models.ProxmoxConnection.objects.all()
+    queryset = ProxmoxConnection.objects.all()
 
 
 # Comparison
 
 class ProxmoxClusterComparisonView(generic.ObjectView):
-    queryset = models.ProxmoxConnection.objects.all()
+    queryset = ProxmoxConnection.objects.all()
     template_name = 'netmox/comparison.html'
     tab = ViewTab("Comparison")
 
-    def get_extra_context(self, request, instance: models.ProxmoxConnection):
+    def get_extra_context(self, request, instance: ProxmoxConnection):
         node_comparison_list = compare_node_lists(instance)
 
         return {
@@ -56,12 +60,33 @@ class ProxmoxClusterComparisonView(generic.ObjectView):
         }
 
 
+@require_GET
+def node_comparison_display(request, connection_pk: int, node_name: str):
+    connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
+    context = {}  # todo
+    return render(request, 'netmox/htmx/node_comparison.html', context)
+
+
+@require_POST
+def node_comparison_update_netbox(request, connection_pk: int, node_name: str, key: str, value: str):
+    connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
+    context = {}  # todo
+    return render(request, 'netmox/htmx/node_comparison.html', context)
+
+
+@require_POST
+def node_comparison_update_proxmox(request, connection_pk: int, node_name: str, key: str, value: str):
+    connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
+    context = {}  # todo
+    return render(request, 'netmox/htmx/node_comparison.html', context)
+
+
 # ProxmoxVirtualMachineReference
 
 class ProxmoxVirtualMachineReferenceEditView(generic.ObjectEditView):
-    queryset = models.ProxmoxVirtualMachineReference.objects.all()
-    form = forms.ProxmoxVirtualMachineReferenceForm
+    queryset = ProxmoxVirtualMachineReference.objects.all()
+    form = ProxmoxVirtualMachineReferenceForm
 
 
 class ProxmoxVirtualMachineReferenceDeleteView(generic.ObjectDeleteView):
-    queryset = models.ProxmoxVirtualMachineReference.objects.all()
+    queryset = ProxmoxVirtualMachineReference.objects.all()
