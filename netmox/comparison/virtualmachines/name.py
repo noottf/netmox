@@ -2,7 +2,7 @@ from virtualization.models import VirtualMachine
 
 from netmox.comparison import ComparedProperty
 from netmox.comparison.virtualmachines import VirtualMachinePropertyComparer
-from netmox.proxmox.nodes import ProxmoxVirtualMachine
+from netmox.proxmox_api.virtual_machines import ProxmoxVirtualMachine
 
 
 class VirtualMachineNameComparer(VirtualMachinePropertyComparer):

@@ -1,9 +1,10 @@
 from dataclasses import dataclass
-from typing import List, Union
+from typing import List
 
-from netmox.choices import ProxmoxVirtualMachineTypeChoices, ProxmoxVirtualMachineStatusChoices, ProxmoxNodeStatusChoices
+from netmox.choices import ProxmoxNodeStatusChoices, ProxmoxVirtualMachineTypeChoices
 from netmox.models import ProxmoxConnection
-from netmox.proxmox import make_get_request, get_typed
+from netmox.proxmox_api import make_get_request, get_typed
+from netmox.proxmox_api.virtual_machines import ProxmoxQemu, ProxmoxLxc, ProxmoxVirtualMachine
 
 
 @dataclass()
@@ -17,47 +18,6 @@ class ProxmoxNode:
     mem: int
     ssl_fingerprint: str
     uptime: int
-
-
-@dataclass()
-class ProxmoxQemu:
-    status: ProxmoxVirtualMachineStatusChoices
-    vmid: int
-    cpus: float
-    lock: str
-    maxdisk: int
-    maxmem: int
-    name: str
-    pid: int
-    qmpstatus: str
-    running_machine: str
-    running_qemu: str
-    tags: str
-    uptime: str
-
-
-@dataclass()
-class ProxmoxLxc:
-    status: ProxmoxVirtualMachineStatusChoices
-    vmid: int
-    cpus: float
-    lock: str
-    maxdisk: int
-    maxmem: int
-    maxswap: int
-    name: str
-    tags: str
-    uptime: str
-
-
-@dataclass()
-class ProxmoxVirtualMachine:
-    virtualization_type: ProxmoxVirtualMachineTypeChoices
-    node_name: str
-    name: str
-    vmid: int
-    base_qemu: Union[ProxmoxQemu, None]
-    base_lxc: Union[ProxmoxLxc, None]
 
 
 def get_node_list(conn: ProxmoxConnection) -> List[ProxmoxNode]:

@@ -3,7 +3,7 @@ from abc import abstractmethod
 from dcim.models import Device
 
 from netmox.comparison import ComparedProperty
-from netmox.proxmox.nodes import ProxmoxNode
+from netmox.proxmox_api.nodes import ProxmoxNode
 
 
 class NodePropertyComparer:

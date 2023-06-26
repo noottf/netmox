@@ -4,7 +4,7 @@ from netmox.comparison.virtualmachines.comparer import VirtualMachinePropertyCom
 from virtualization.models import VirtualMachine
 
 from netmox.models import ProxmoxVirtualMachineReference
-from netmox.proxmox.nodes import ProxmoxVirtualMachine
+from netmox.proxmox_api.virtual_machines import ProxmoxVirtualMachine
 from netmox.comparison import ComparedProperty
 from netmox.choices import Issue
 from netmox.comparison.virtualmachines.name import VirtualMachineNameComparer

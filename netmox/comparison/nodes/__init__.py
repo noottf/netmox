@@ -5,8 +5,8 @@ from dcim.models import Device
 from virtualization.models import VirtualMachine
 
 from netmox.models import ProxmoxConnection
-from netmox.proxmox import nodes
-from netmox.proxmox.nodes import ProxmoxNode, get_vm_list_for_node
+from netmox.proxmox_api import nodes
+from netmox.proxmox_api.nodes import ProxmoxNode, get_vm_list_for_node
 from netmox.comparison import ComparedProperty
 from netmox.choices import Issue
 from netmox.comparison.nodes.comparer import NodePropertyComparer

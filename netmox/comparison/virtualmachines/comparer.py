@@ -1,7 +1,7 @@
 from abc import abstractmethod
 
 from netmox.comparison import ComparedProperty
-from netmox.proxmox.nodes import ProxmoxVirtualMachine
+from netmox.proxmox_api.virtual_machines import ProxmoxVirtualMachine
 from virtualization.models import VirtualMachine
 
 

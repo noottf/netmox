@@ -2,7 +2,7 @@ from netmox.choices import get_badge_info, ProxmoxVirtualMachineTypeChoices
 from netmox.models import ProxmoxVirtualMachineReference
 from virtualization.models import VirtualMachine
 
-from netmox.proxmox.nodes import ProxmoxVirtualMachine
+from netmox.proxmox_api.virtual_machines import ProxmoxVirtualMachine
 from netmox.comparison import ComparedProperty
 from netmox.comparison.virtualmachines import VirtualMachinePropertyComparer
 

@@ -8,7 +8,7 @@ from netbox.views import generic
 from netmox.forms import ProxmoxConnectionForm, ProxmoxVirtualMachineReferenceForm
 from netmox.models import ProxmoxVirtualMachineReference, ProxmoxConnection
 from netmox.tables import ProxmoxConnectionTable
-from netmox.proxmox import version
+from netmox.proxmox_api import version
 from netmox.comparison.nodes import compare_node_lists
 
 

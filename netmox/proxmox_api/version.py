@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from netmox.models import ProxmoxConnection
-from netmox.proxmox import make_get_request, get_typed
+from netmox.proxmox_api import make_get_request, get_typed
 
 
 @dataclass()
