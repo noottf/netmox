@@ -1,0 +1,87 @@
+<h6 data-bs-toggle="collapse" data-bs-target="#netmox_vm-{{ vm_comparison.vmid }}"
+    class="netmox_collapse-header">
+    <i class="mdi mdi-monitor" aria-hidden="true"></i>
+    <span>{{ vm_comparison.vmid }}</span>
+    <span>{{ vm_comparison.issue }}</span>
+</h6>
+<div class="collapse netmox_collapse-body" id="netmox_vm-{{ vm_comparison.vmid }}">
+    <table class="table">
+        <tr>
+            <th style="width: 25%" scope="col">Property</th>
+            <th style="width: 25%" scope="col">NetBox</th>
+            <th style="width: 25%" scope="col">Proxmox</th>
+            <th style="width: 25%" scope="col">Matching</th>
+        </tr>
+        {% with property=vm_comparison.properties.name %}
+            <tr class="{% if not property.is_match %}netmox_slightly-red{% endif %}">
+                <td>{{ property.name|placeholder }}</td>
+                <td>{{ property.netbox_value|placeholder }}</td>
+                <td>{{ property.proxmox_value|placeholder }}</td>
+                <td>
+                    {% if property.is_match %}
+                        Matching
+                    {% else %}
+                        <button type="submit"
+                                formaction="{% url 'virtualization:virtualmachine_bulk_edit' %}?return_url={% url 'virtualization:cluster_virtualmachines' pk=object.pk %}"
+                                class="btn btn-warning btn-sm">
+                            <i class="mdi mdi-pencil" aria-hidden="true"></i> Update NetBox
+                        </button>
+
+                        <button type="submit"
+                                formaction="{% url 'virtualization:virtualmachine_bulk_edit' %}?return_url={% url 'virtualization:cluster_virtualmachines' pk=object.pk %}"
+                                class="btn btn-warning btn-sm">
+                            <i class="mdi mdi-pencil" aria-hidden="true"></i> Update Proxmox
+                        </button>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endwith %}
+        {% with property=vm_comparison.properties.type %}
+            <tr class="{% if not property.is_match %}netmox_slightly-red{% endif %}">
+                <td>{{ property.name|placeholder }}</td>
+                <td>{% badge property.netbox_value.display bg_color=property.netbox_value.color %}</td>
+                <td>{% badge property.proxmox_value.display bg_color=property.proxmox_value.color %}</td>
+                <td>
+                    {% if property.is_match %}
+                        Matching
+                    {% else %}
+                        <button type="submit"
+                                formaction="{% url 'virtualization:virtualmachine_bulk_edit' %}?return_url={% url 'virtualization:cluster_virtualmachines' pk=object.pk %}"
+                                class="btn btn-warning btn-sm">
+                            <i class="mdi mdi-pencil" aria-hidden="true"></i> Update NetBox
+                        </button>
+
+                        <button type="submit"
+                                formaction="{% url 'virtualization:virtualmachine_bulk_edit' %}?return_url={% url 'virtualization:cluster_virtualmachines' pk=object.pk %}"
+                                class="btn btn-warning btn-sm">
+                            <i class="mdi mdi-pencil" aria-hidden="true"></i> Update Proxmox
+                        </button>
+                    {% endif %}</td>
+            </tr>
+        {% endwith %}
+        {% with property=vm_comparison.properties.status %}
+            <tr class="{% if not property.is_match %}netmox_slightly-red{% endif %}">
+                <td>{{ property.name|placeholder }}</td>
+                <td>{% badge property.netbox_value.display bg_color=property.netbox_value.color %}</td>
+                <td>{% badge property.proxmox_value.display bg_color=property.proxmox_value.color %}</td>
+                <td>
+                    {% if property.is_match %}
+                        Matching
+                    {% else %}
+                        <button type="submit"
+                                formaction="{% url 'virtualization:virtualmachine_bulk_edit' %}?return_url={% url 'virtualization:cluster_virtualmachines' pk=object.pk %}"
+                                class="btn btn-warning btn-sm">
+                            <i class="mdi mdi-pencil" aria-hidden="true"></i> Update NetBox
+                        </button>
+
+                        <button type="submit"
+                                formaction="{% url 'virtualization:virtualmachine_bulk_edit' %}?return_url={% url 'virtualization:cluster_virtualmachines' pk=object.pk %}"
+                                class="btn btn-warning btn-sm">
+                            <i class="mdi mdi-pencil" aria-hidden="true"></i> Update Proxmox
+                        </button>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endwith %}
+    </table>
+</div>

@@ -8,6 +8,14 @@
     <li class="nav-item" role="presentation">
         <a class="nav-link active" href="{{ object.get_absolute_url_to_comparison }}">Comparison</a>
     </li>
+
+    {% comment todo see if htmx works %}
+    <button hx-get="{% url 'plugins:netmox:node_comparison_display' connection_pk=1 node_name="shw-0025" %}"
+            hx-target="#test">LOL</button>
+
+    <div id="test">abcdef</div>
+    {% endcomment %}
+
 {% endblock %}
 
 {% block content %}
@@ -18,7 +26,8 @@
                 <div class="card-body">
                     <div class="form-check form-switch">
                         <input class="form-check-input" type="checkbox" id="netmox_hide-ok-tables" checked>
-                        <label class="form-check-label" for="netmox_hide-ok-tables">Only show Virtual Machines with issues to resolve.</label>
+                        <label class="form-check-label" for="netmox_hide-ok-tables">Only show Virtual Machines with
+                            issues to resolve.</label>
                     </div>
                 </div>
             </div>
@@ -48,45 +57,7 @@
                         </table>
                     </div>
                     {% for vm_comparison in node_comparison.vm_comparisons %}
-                        <h6 data-bs-toggle="collapse" data-bs-target="#netmox_vm-{{ vm_comparison.vmid }}" class="netmox_collapse-header">
-                            <i class="mdi mdi-monitor" aria-hidden="true"></i>
-                            <span>{{ vm_comparison.vmid }}</span>
-                            <span>{{ vm_comparison.issue }}</span>
-                        </h6>
-                        <div class="collapse netmox_collapse-body" id="netmox_vm-{{ vm_comparison.vmid }}">
-                            <table class="table">
-                                <tr>
-                                    <th style="width: 25%" scope="col">Property</th>
-                                    <th style="width: 25%" scope="col">NetBox</th>
-                                    <th style="width: 25%" scope="col">Proxmox</th>
-                                    <th style="width: 25%" scope="col">Matching</th>
-                                </tr>
-                                {% with property=vm_comparison.properties.name %}
-                                    <tr class="{% if not property.is_match %}netmox_slightly-red{% endif %}">
-                                        <td>{{ property.name|placeholder }}</td>
-                                        <td>{{ property.netbox_value|placeholder }}</td>
-                                        <td>{{ property.proxmox_value|placeholder }}</td>
-                                        <td>{% if property.is_match%}True{% else %}False{% endif %}</td>
-                                    </tr>
-                                {% endwith %}
-                                {% with property=vm_comparison.properties.type %}
-                                    <tr class="{% if not property.is_match %}netmox_slightly-red{% endif %}">
-                                        <td>{{ property.name|placeholder }}</td>
-                                        <td>{% badge property.netbox_value.display bg_color=property.netbox_value.color %}</td>
-                                        <td>{% badge property.proxmox_value.display bg_color=property.proxmox_value.color %}</td>
-                                        <td>{% if property.is_match%}True{% else %}False{% endif %}</td>
-                                    </tr>
-                                {% endwith %}
-                                {% with property=vm_comparison.properties.status %}
-                                    <tr class="{% if not property.is_match %}netmox_slightly-red{% endif %}">
-                                        <td>{{ property.name|placeholder }}</td>
-                                        <td>{% badge property.netbox_value.display bg_color=property.netbox_value.color %}</td>
-                                        <td>{% badge property.proxmox_value.display bg_color=property.proxmox_value.color %}</td>
-                                        <td>{% if property.is_match %}True{% else %}False{% endif %}</td>
-                                    </tr>
-                                {% endwith %}
-                            </table>
-                        </div>
+                        {% include "netmox/inc/vm_comparison.html" with vm_comparison=vm_comparison %}
                     {% empty %}
                         <div class="card-footer">
                             <div class="text-muted">No Virtual Machines</div>
