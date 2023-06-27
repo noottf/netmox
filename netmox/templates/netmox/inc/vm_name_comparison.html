@@ -1,3 +1,7 @@
+{% comment variables %}
+    conn_pk (int): ID of the ProxmoxConnection
+    property (ComparedProperty): The property to compare
+{% endcomment %}
 <tr class="{% if not property.is_match %}netmox_slightly-red{% endif %}">
     <td>{{ property.name|placeholder }}</td>
     <td>{{ property.netbox_value|placeholder }}</td>

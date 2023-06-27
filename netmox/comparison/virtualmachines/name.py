@@ -14,7 +14,7 @@ class VirtualMachineNameComparer(VirtualMachinePropertyComparer):
         proxmox_value = proxmox_vm.name if proxmox_vm is not None else None
         is_match = netbox_value == proxmox_value
 
-        return ComparedProperty(self.name, netbox_value, proxmox_value, is_match)
+        return ComparedProperty(self.id, self.name, netbox_value, proxmox_value, is_match)
 
     def update_netbox(self):
         pass

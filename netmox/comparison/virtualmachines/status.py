@@ -36,7 +36,7 @@ class VirtualMachineStatusComparer(VirtualMachinePropertyComparer):
         netbox_value = get_badge_info(VirtualMachineStatusChoices, netbox_status)
         proxmox_value = get_badge_info(ProxmoxVirtualMachineStatusChoices, proxmox_status)
 
-        return ComparedProperty(self.name, netbox_value, proxmox_value, is_match)
+        return ComparedProperty(self.id, self.name, netbox_value, proxmox_value, is_match)
 
     def update_netbox(self):
         pass

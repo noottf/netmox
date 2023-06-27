@@ -1,5 +1,8 @@
-<tr class="{% if not property.is_match %}netmox_slightly-red{% endif %}"
-    id="netmox_node-comparison-{{ node_comparison.name }}">
+{% comment variables %}
+    conn_pk (int): ID of the ProxmoxConnection
+    property (ComparedProperty): The property to compare
+{% endcomment %}
+<tr class="{% if not property.is_match %}netmox_slightly-red{% endif %}">
     <td>{{ property.name|placeholder }}</td>
     <td>{% badge property.netbox_value.display bg_color=property.netbox_value.color %}</td>
     <td>{% badge property.proxmox_value.display bg_color=property.proxmox_value.color %}</td>
@@ -8,13 +11,13 @@
             Matching
         {% elif property.netbox_value is not None and property.proxmox_value is not None %}
             <button type="submit"
-                    data-hx-post="{% url 'plugins:netmox:node_comparison_update_netbox' connection_pk=conn_pk node_name=node_comparison.name key='status' value=node_comparison.proxmox_node.status.choice %}"
+                    data-hx-post="{% url 'plugins:netmox:node_comparison_update_netbox' connection_pk=conn_pk node_name=node_comparison.name key=property.id value=node_comparison.proxmox_node.status.choice %}"
                     data-hx-target="#netmox_node-comparison-{{ node_comparison.name }}"
                     class="btn btn-primary btn-sm">
                 <i class="mdi mdi-pencil" aria-hidden="true"></i> Update NetBox
             </button>
             <button type="submit"
-                    data-hx-post="{% url 'plugins:netmox:node_comparison_update_proxmox' connection_pk=conn_pk node_name=node_comparison.name key='status' value=node_comparison.netbox_node.status.choice %}"
+                    data-hx-post="{% url 'plugins:netmox:node_comparison_update_proxmox' connection_pk=conn_pk node_name=node_comparison.name key=property.id value=node_comparison.netbox_node.status.choice %}"
                     data-hx-target="#netmox_node-comparison-{{ node_comparison.name }}"
                     class="btn btn-warning btn-sm">
                 <i class="mdi mdi-pencil" aria-hidden="true"></i> Update Proxmox

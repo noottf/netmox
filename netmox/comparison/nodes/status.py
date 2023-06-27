@@ -27,7 +27,7 @@ class NodeStatusComparer(NodePropertyComparer):
         netbox_value = get_badge_info(DeviceStatusChoices, netbox_status)
         proxmox_value = get_badge_info(ProxmoxNodeStatusChoices, proxmox_status)
 
-        return ComparedProperty(self.name, netbox_value, proxmox_value, is_match)
+        return ComparedProperty(self.id, self.name, netbox_value, proxmox_value, is_match)
 
     def update_netbox(self):
         pass
