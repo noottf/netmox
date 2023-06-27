@@ -8,17 +8,51 @@ from netmox.proxmox_api.virtual_machines import ProxmoxVirtualMachine
 
 
 class VirtualMachinePropertyComparer:
+    """
+    A base class for comparing and updating properties of virtual machines between NetBox and Proxmox.
+
+    Attributes:
+        id (str): The ID of the property. This must be unique in order to not conflict with other properties. Use this
+            id to access the property in vm_comparison.html.
+        name (str): The name of the virtual machine property to display to the user.
+    """
     id: str
     name: str
 
     @abstractmethod
     def compare(self, netbox_vm: VirtualMachine, proxmox_vm: ProxmoxVirtualMachine) -> ComparedProperty:
+        """
+        Compares the specified property between a NetBox virtual machine and a Proxmox virtual machine.
+
+        Args:
+            netbox_vm (VirtualMachine): The virtual machine from NetBox.
+            proxmox_vm (ProxmoxVirtualMachine): The virtual machine from Proxmox.
+
+        Returns:
+            ComparedProperty: An object representing the comparison result.
+        """
         pass
 
     @abstractmethod
     def update_netbox(self, conn: ProxmoxConnection, vmid: int, proxmox_value: str):
+        """
+        Updates the specified property in NetBox with the value from Proxmox.
+
+        Args:
+            conn (ProxmoxConnection): The Proxmox connection object.
+            vmid (int): The ID of the virtual machine.
+            proxmox_value (str): The value of the property from Proxmox.
+        """
         pass
-        
+
     @abstractmethod
     def update_proxmox(self, conn: ProxmoxConnection, vmid: int, netbox_value: str):
+        """
+        Updates the specified property in Proxmox with the value from NetBox.
+
+        Args:
+            conn (ProxmoxConnection): The Proxmox connection object.
+            vmid (int): The ID of the virtual machine.
+            netbox_value (str): The value of the property from NetBox.
+        """
         pass

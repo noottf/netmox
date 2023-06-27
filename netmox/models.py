@@ -63,8 +63,8 @@ class ProxmoxVirtualMachineReference(NetBoxModel):
     Attributes:
         netbox_vm (VirtualMachine): The related VM on NetBox.
         proxmox_vmid (int): The ID of the VM on Proxmox.
-        virtualization_type (ProxmoxVirtualMachineTypeChoices): The virtualization technology used on Proxmox.
-            (`qemu` or `lxc`)
+        virtualization_type (ProxmoxVirtualMachineTypeChoices): The virtualization technology used on Proxmox. (Either
+            `qemu` or `lxc`)
     """
     netbox_vm = models.OneToOneField(
         VirtualMachine,
@@ -79,7 +79,6 @@ class ProxmoxVirtualMachineReference(NetBoxModel):
         default=ProxmoxVirtualMachineTypeChoices.TYPE_LXC,
         verbose_name='Type'
     )
-
 
     @classmethod
     def from_netbox_vm(cls, vm: VirtualMachine):
