@@ -1,0 +1,22 @@
+<tr class="{% if not property.is_match %}netmox_slightly-red{% endif %}">
+    <td>{{ property.name|placeholder }}</td>
+    <td>{% badge property.netbox_value.display bg_color=property.netbox_value.color %}</td>
+    <td>{% badge property.proxmox_value.display bg_color=property.proxmox_value.color %}</td>
+    <td>
+        {% if property.is_match %}
+            Matching
+        {% else %}
+            <button type="submit"
+                    formaction="{% url 'virtualization:virtualmachine_bulk_edit' %}?return_url={% url 'virtualization:cluster_virtualmachines' pk=object.pk %}"
+                    class="btn btn-primary btn-sm">
+                <i class="mdi mdi-pencil" aria-hidden="true"></i> Update NetBox
+            </button>
+
+            <button type="submit"
+                    formaction="{% url 'virtualization:virtualmachine_bulk_edit' %}?return_url={% url 'virtualization:cluster_virtualmachines' pk=object.pk %}"
+                    class="btn btn-warning btn-sm">
+                <i class="mdi mdi-pencil" aria-hidden="true"></i> Update Proxmox
+            </button>
+        {% endif %}
+    </td>
+</tr>

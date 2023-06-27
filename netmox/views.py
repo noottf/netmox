@@ -56,6 +56,7 @@ class ProxmoxClusterComparisonView(generic.ObjectView):
         node_comparison_list = compare_node_lists(instance)
 
         return {
+            "conn_pk": instance.pk,
             "node_comparison_list": node_comparison_list,
         }
 

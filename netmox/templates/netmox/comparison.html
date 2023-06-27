@@ -33,29 +33,7 @@
             </div>
             {% for node_comparison in node_comparison_list %}
                 <div class="card">
-                    <h5 class="card-header">
-                        <i class="mdi mdi-server" aria-hidden="true"></i>
-                        <span>{{ node_comparison.name }}</span>
-                        <span>{{ node_comparison.issue }}</span>
-                    </h5>
-                    <div class="card-body">
-                        <table class="table">
-                            <tr>
-                                <th style="width: 25%" scope="col">Property</th>
-                                <th style="width: 25%" scope="col">NetBox</th>
-                                <th style="width: 25%" scope="col">Proxmox</th>
-                                <th style="width: 25%" scope="col">Matching</th>
-                            </tr>
-                            {% with property=node_comparison.properties.status %}
-                                <tr class="{% if not property.is_match %}netmox_slightly-red{% endif %}">
-                                    <td>{{ property.name|placeholder }}</td>
-                                    <td>{% badge property.netbox_value.display bg_color=property.netbox_value.color %}</td>
-                                    <td>{% badge property.proxmox_value.display bg_color=property.proxmox_value.color %}</td>
-                                    <td>{% if property.is_match %}True{% else %}False{% endif %}</td>
-                                </tr>
-                            {% endwith %}
-                        </table>
-                    </div>
+                    {% include "netmox/inc/node_comparison.html" with conn_pk=conn_pk node_comparison=node_comparison %}
                     {% for vm_comparison in node_comparison.vm_comparisons %}
                         {% include "netmox/inc/vm_comparison.html" with vm_comparison=vm_comparison %}
                     {% empty %}
