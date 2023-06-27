@@ -23,7 +23,7 @@ class VirtualMachineComparison:
         self.vmid = vmid
         self.netbox_vm = netbox_vm
         self.proxmox_vm = proxmox_vm
-        self.properties = {comp.id: comp.compare(netbox_vm, proxmox_vm) for comp in property_comparers}
+        self.properties = {comp.id: comp.compare(netbox_vm, proxmox_vm) for comp in vm_property_comparers}
 
         all_properties_are_matches = all(value.is_match for key, value in self.properties.items())
 
@@ -37,7 +37,7 @@ class VirtualMachineComparison:
             self.issue = Issue.ISSUE_NONE
 
 
-property_comparers: List[VirtualMachinePropertyComparer] = [
+vm_property_comparers: List[VirtualMachinePropertyComparer] = [
     VirtualMachineNameComparer(),
     VirtualMachineTypeComparer(),
     VirtualMachineStatusComparer(),

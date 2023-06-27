@@ -2,6 +2,7 @@ from dcim.models import Device
 from dcim.choices import DeviceStatusChoices
 
 from netmox.choices import ProxmoxNodeStatusChoices, get_badge_info
+from netmox.models import ProxmoxConnection
 from netmox.proxmox_api.nodes import ProxmoxNode
 from netmox.comparison import ComparedProperty
 from netmox.comparison.nodes.comparer import NodePropertyComparer
@@ -29,8 +30,19 @@ class NodeStatusComparer(NodePropertyComparer):
 
         return ComparedProperty(self.id, self.name, netbox_value, proxmox_value, is_match)
 
-    def update_netbox(self):
-        pass
+    def update_netbox(self, connection: ProxmoxConnection, node_name: str, proxmox_value: str):
+        node = Device.objects.get(pk=node_name)
 
-    def update_proxmox(self):
+        if proxmox_value == ProxmoxNodeStatusChoices.STATUS_ONLINE:
+            node.status = DeviceStatusChoices.STATUS_ACTIVE
+        elif proxmox_value == ProxmoxNodeStatusChoices.STATUS_OFFLINE:
+            node.status = DeviceStatusChoices.STATUS_OFFLINE
+        elif proxmox_value == ProxmoxNodeStatusChoices.STATUS_UNKNOWN:
+            raise ValueError(f"Proxmox node status '{proxmox_value}' has no netbox equivalent.")
+        else:
+            raise ValueError(f"The value '{proxmox_value}' is not a valid Proxmox node status.")
+
+        node.save()
+
+    def update_proxmox(self, connection: ProxmoxConnection, node_name: str, netbox_value: str):
         pass

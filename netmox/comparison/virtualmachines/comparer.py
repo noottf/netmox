@@ -1,8 +1,10 @@
 from abc import abstractmethod
 
-from netmox.comparison import ComparedProperty
-from netmox.proxmox_api.virtual_machines import ProxmoxVirtualMachine
 from virtualization.models import VirtualMachine
+
+from netmox.comparison import ComparedProperty
+from netmox.models import ProxmoxConnection
+from netmox.proxmox_api.virtual_machines import ProxmoxVirtualMachine
 
 
 class VirtualMachinePropertyComparer:
@@ -14,9 +16,9 @@ class VirtualMachinePropertyComparer:
         pass
 
     @abstractmethod
-    def update_netbox(self):
+    def update_netbox(self, conn: ProxmoxConnection, vmid: int, proxmox_value: str):
         pass
-
+        
     @abstractmethod
-    def update_proxmox(self):
+    def update_proxmox(self, conn: ProxmoxConnection, vmid: int, netbox_value: str):
         pass

@@ -2,6 +2,7 @@ from requests.exceptions import RequestException
 from django.shortcuts import render
 from django.views.decorators.http import require_GET, require_POST
 
+from netmox.comparison.virtualmachines import VirtualMachinePropertyComparer, vm_property_comparers
 from utilities.views import ViewTab
 from netbox.views import generic
 
@@ -120,6 +121,10 @@ def vm_comparison_create_proxmox(request, connection_pk: int, vmid: int):
 @require_POST
 def vm_comparison_update_netbox(request, connection_pk: int, vmid: int, key: str, value: str):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
+    comparer: VirtualMachinePropertyComparer = next((comp for comp in vm_property_comparers if comp.id == key), None)
+    if comparer is None:
+        pass  # todo error
+    comparer.update_netbox(connection, vmid, value)
     context = {}  # todo
     return render(request, 'netmox/inc/vm_comparison.html', context)
 

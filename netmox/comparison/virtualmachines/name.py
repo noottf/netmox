@@ -1,3 +1,4 @@
+from netmox.models import ProxmoxConnection, ProxmoxVirtualMachineReference
 from virtualization.models import VirtualMachine
 
 from netmox.comparison import ComparedProperty
@@ -16,8 +17,10 @@ class VirtualMachineNameComparer(VirtualMachinePropertyComparer):
 
         return ComparedProperty(self.id, self.name, netbox_value, proxmox_value, is_match)
 
-    def update_netbox(self):
-        pass
+    def update_netbox(self, connection: ProxmoxConnection, vmid: int, proxmox_value: str):
+        vm = ProxmoxVirtualMachineReference.objects.get(proxmox_vmid=vmid).netbox_vm
+        vm.name = proxmox_value
+        vm.save()
 
-    def update_proxmox(self):
+    def update_proxmox(self, connection: ProxmoxConnection, vmid: int, netbox_value: str):
         pass

@@ -1,5 +1,5 @@
 from netmox.choices import get_badge_info, ProxmoxVirtualMachineTypeChoices
-from netmox.models import ProxmoxVirtualMachineReference
+from netmox.models import ProxmoxVirtualMachineReference, ProxmoxConnection
 from virtualization.models import VirtualMachine
 
 from netmox.proxmox_api.virtual_machines import ProxmoxVirtualMachine
@@ -28,8 +28,10 @@ class VirtualMachineTypeComparer(VirtualMachinePropertyComparer):
 
         return ComparedProperty(self.id, self.name, netbox_value, proxmox_value, is_match)
 
-    def update_netbox(self):
-        pass
+    def update_netbox(self, connection: ProxmoxConnection, vmid: int, proxmox_value: str):
+        vm_reference = ProxmoxVirtualMachineReference.objects.get(proxmox_vmid=vmid)
+        vm_reference.virtualization_type = proxmox_value
+        vm_reference.save()
 
-    def update_proxmox(self):
+    def update_proxmox(self, connection: ProxmoxConnection, vmid: int, netbox_value: str):
         pass
