@@ -1,5 +1,6 @@
 {% comment variables %}
-    conn_pk (int): ID of the ProxmoxConnection
+    connection_pk (int): ID of the ProxmoxConnection
+    node_name (str): The name of the nodes
     property (ComparedProperty): The property to compare
 {% endcomment %}
 <tr class="{% if not property.is_match %}netmox_slightly-red{% endif %}">
@@ -11,14 +12,14 @@
             Matching
         {% elif property.netbox_value is not None and property.proxmox_value is not None %}
             <button type="submit"
-                    data-hx-post="{% url 'plugins:netmox:node_comparison_update_netbox' connection_pk=conn_pk node_name=node_comparison.name key=property.id value=node_comparison.proxmox_node.status.choice %}"
-                    data-hx-target="#netmox_node-comparison-{{ node_comparison.name }}"
+                    data-hx-post="{% url 'plugins:netmox:node_comparison_update_netbox' connection_pk=connection_pk node_name=node_name key=property.id value=property.proxmox_value.choice %}"
+                    data-hx-target="#netmox_node-comparison-{{ node_name }}"
                     class="btn btn-primary btn-sm">
                 <i class="mdi mdi-pencil" aria-hidden="true"></i> Update NetBox
             </button>
             <button type="submit"
-                    data-hx-post="{% url 'plugins:netmox:node_comparison_update_proxmox' connection_pk=conn_pk node_name=node_comparison.name key=property.id value=node_comparison.netbox_node.status.choice %}"
-                    data-hx-target="#netmox_node-comparison-{{ node_comparison.name }}"
+                    data-hx-post="{% url 'plugins:netmox:node_comparison_update_proxmox' connection_pk=connection_pk node_name=node_name key=property.id value=property.netbox_value.choice %}"
+                    data-hx-target="#netmox_node-comparison-{{ node_name }}"
                     class="btn btn-warning btn-sm">
                 <i class="mdi mdi-pencil" aria-hidden="true"></i> Update Proxmox
             </button>

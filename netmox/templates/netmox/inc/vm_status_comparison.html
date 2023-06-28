@@ -1,5 +1,6 @@
 {% comment variables %}
-    conn_pk (int): ID of the ProxmoxConnection
+    connection_pk (int): ID of the ProxmoxConnection
+    vmid (int): The ID of the VMs
     property (ComparedProperty): The property to compare
 {% endcomment %}
 <tr class="{% if not property.is_match %}netmox_slightly-red{% endif %}">
@@ -9,15 +10,17 @@
     <td>
         {% if property.is_match %}
             Matching
-        {% else %}
+        {% elif property.netbox_value is not None and property.proxmox_value is not None %}
             <button type="submit"
-                    formaction="{% url 'virtualization:virtualmachine_bulk_edit' %}?return_url={% url 'virtualization:cluster_virtualmachines' pk=object.pk %}"
+                    data-hx-post="{% url 'plugins:netmox:vm_comparison_update_netbox' connection_pk=connection_pk vmid=vmid key=property.id value=property.proxmox_value.choice %}"
+                    data-hx-target="#netmox_node-comparison-{{ vmid }}"
                     class="btn btn-primary btn-sm">
                 <i class="mdi mdi-pencil" aria-hidden="true"></i> Update NetBox
             </button>
 
             <button type="submit"
-                    formaction="{% url 'virtualization:virtualmachine_bulk_edit' %}?return_url={% url 'virtualization:cluster_virtualmachines' pk=object.pk %}"
+                    data-hx-post="{% url 'plugins:netmox:vm_comparison_update_proxmox' connection_pk=connection_pk vmid=vmid key=property.id value=property.netbox_value.choice %}"
+                    data-hx-target="#netmox_node-comparison-{{ vmid }}"
                     class="btn btn-warning btn-sm">
                 <i class="mdi mdi-pencil" aria-hidden="true"></i> Update Proxmox
             </button>

@@ -1,3 +1,7 @@
+{% comment variables %}
+    connection_pk (int): ID of the ProxmoxConnection
+    node_comparison (NodeComparison): The comparison between the two nodes
+{% endcomment %}
 <h5 class="card-header">
     <i class="mdi mdi-server" aria-hidden="true"></i>
     <span>{{ node_comparison.name }}</span>
@@ -11,6 +15,6 @@
             <th style="width: 25%" scope="col">Proxmox</th>
             <th style="width: 25%" scope="col">Matching</th>
         </tr>
-       {% include "netmox/inc/node_status_comparison.html" with property=node_comparison.properties.status conn_pq=conn_pq %}
+       {% include "netmox/inc/node_status_comparison.html" with connection_pk=connection_pk node_name=node_comparison.name property=node_comparison.properties.status %}
     </table>
 </div>

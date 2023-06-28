@@ -9,8 +9,7 @@ from netmox.forms import ProxmoxConnectionForm, ProxmoxVirtualMachineReferenceFo
 from netmox.models import ProxmoxVirtualMachineReference, ProxmoxConnection
 from netmox.tables import ProxmoxConnectionTable
 from netmox.proxmox_api import version
-from netmox.comparison.nodes import compare_node_lists, NodePropertyComparer, node_property_comparers, \
-    get_node_property_comparer_by_id
+from netmox.comparison.nodes import compare_node_lists, NodePropertyComparer, get_node_property_comparer_by_id
 from netmox.comparison.virtualmachines import VirtualMachinePropertyComparer, get_vm_property_comparer_by_id
 
 
@@ -58,7 +57,6 @@ class ProxmoxClusterComparisonView(generic.ObjectView):
         node_comparison_list = compare_node_lists(instance)
 
         return {
-            "conn_pk": instance.pk,
             "node_comparison_list": node_comparison_list,
         }
 

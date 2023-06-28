@@ -33,9 +33,9 @@
             </div>
             {% for node_comparison in node_comparison_list %}
                 <div class="card">
-                    {% include "netmox/inc/node_comparison.html" with conn_pk=conn_pk node_comparison=node_comparison %}
+                    {% include "netmox/inc/node_comparison.html" with connection_pk=object.id node_comparison=node_comparison %}
                     {% for vm_comparison in node_comparison.vm_comparisons %}
-                        {% include "netmox/inc/vm_comparison.html" with vm_comparison=vm_comparison %}
+                        {% include "netmox/inc/vm_comparison.html" with connection_pk=object.id vm_comparison=vm_comparison %}
                     {% empty %}
                         <div class="card-footer">
                             <div class="text-muted">No Virtual Machines</div>
