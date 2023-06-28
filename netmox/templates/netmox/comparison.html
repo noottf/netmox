@@ -31,20 +31,9 @@
                     </div>
                 </div>
             </div>
-            {% for node_comparison in node_comparison_list %}
-                <div class="card">
-                    {% include "netmox/inc/node_comparison.html" with connection_pk=object.id node_comparison=node_comparison %}
-                    {% for vm_comparison in node_comparison.vm_comparisons %}
-                        {% include "netmox/inc/vm_comparison.html" with connection_pk=object.id vm_comparison=vm_comparison %}
-                    {% empty %}
-                        <div class="card-footer">
-                            <div class="text-muted">No Virtual Machines</div>
-                        </div>
-                    {% endfor %}
-                </div>
-            {% empty %}
-                <div class="text-muted">None</div>
-            {% endfor %}
+            <div id="netmox_comparison-root" data-hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+                {% include "netmox/inc/comparison.html" with connection_pk=object.pk node_comparison_list=node_comparison_list %}
+            </div>
         </div>
     </div>
 {% endblock content %}

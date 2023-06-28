@@ -13,14 +13,14 @@
         {% elif property.netbox_value is not None and property.proxmox_value is not None %}
             <button type="submit"
                     data-hx-post="{% url 'plugins:netmox:vm_comparison_update_netbox' connection_pk=connection_pk vmid=vmid key=property.id value=property.proxmox_value %}"
-                    data-hx-target="#netmox_node-comparison-{{ vmid }}"
+                    data-hx-target="#netmox_comparison-root"
                     class="btn btn-primary btn-sm">
                 <i class="mdi mdi-pencil" aria-hidden="true"></i> Update NetBox
             </button>
 
             <button type="submit"
                     data-hx-post="{% url 'plugins:netmox:vm_comparison_update_proxmox' connection_pk=connection_pk vmid=vmid key=property.id value=property.netbox_value %}"
-                    data-hx-target="#netmox_node-comparison-{{ vmid }}"
+                    data-hx-target="#netmox_comparison-root"
                     class="btn btn-warning btn-sm">
                 <i class="mdi mdi-pencil" aria-hidden="true"></i> Update Proxmox
             </button>
