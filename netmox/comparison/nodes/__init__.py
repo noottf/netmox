@@ -33,7 +33,7 @@ class NodeComparison:
         self.name = name
         self.netbox_node = netbox_node
         self.proxmox_node = proxmox_node
-        self.properties = {comp.id: comp.compare(netbox_node, proxmox_node) for comp in property_comparers}
+        self.properties = {comp.id: comp.compare(netbox_node, proxmox_node) for comp in node_property_comparers}
         self.vm_comparisons = vm_comparisons
 
         all_vms_are_matches = all(comp.issue == Issue.ISSUE_NONE for comp in vm_comparisons)
@@ -49,9 +49,13 @@ class NodeComparison:
             self.issue = Issue.ISSUE_NONE
 
 
-property_comparers: List[NodePropertyComparer] = [
+node_property_comparers: List[NodePropertyComparer] = [
     NodeStatusComparer(),
 ]
+
+
+def get_node_property_comparer_by_id(comp_id: str) -> NodePropertyComparer:
+    return next((comp for comp in node_property_comparers if comp.id == comp_id))
 
 
 def compare_node_lists(connection: ProxmoxConnection):

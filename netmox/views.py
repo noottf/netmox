@@ -2,7 +2,6 @@ from requests.exceptions import RequestException
 from django.shortcuts import render
 from django.views.decorators.http import require_GET, require_POST
 
-from netmox.comparison.virtualmachines import VirtualMachinePropertyComparer, vm_property_comparers
 from utilities.views import ViewTab
 from netbox.views import generic
 
@@ -10,7 +9,9 @@ from netmox.forms import ProxmoxConnectionForm, ProxmoxVirtualMachineReferenceFo
 from netmox.models import ProxmoxVirtualMachineReference, ProxmoxConnection
 from netmox.tables import ProxmoxConnectionTable
 from netmox.proxmox_api import version
-from netmox.comparison.nodes import compare_node_lists
+from netmox.comparison.nodes import compare_node_lists, NodePropertyComparer, node_property_comparers, \
+    get_node_property_comparer_by_id
+from netmox.comparison.virtualmachines import VirtualMachinePropertyComparer, get_vm_property_comparer_by_id
 
 
 # ProxmoxConnection
@@ -86,6 +87,8 @@ def node_comparison_create_proxmox(request, connection_pk: int, node_name: str):
 @require_POST
 def node_comparison_update_netbox(request, connection_pk: int, node_name: str, key: str, value: str):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
+    comparer: NodePropertyComparer = get_node_property_comparer_by_id(key)
+    comparer.update_netbox(connection, node_name, value)
     context = {}  # todo
     return render(request, 'netmox/inc/node_comparison.html', context)
 
@@ -93,6 +96,8 @@ def node_comparison_update_netbox(request, connection_pk: int, node_name: str, k
 @require_POST
 def node_comparison_update_proxmox(request, connection_pk: int, node_name: str, key: str, value: str):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
+    comparer: NodePropertyComparer = get_node_property_comparer_by_id(key)
+    comparer.update_proxmox(connection, node_name, value)
     context = {}  # todo
     return render(request, 'netmox/inc/node_comparison.html', context)
 
@@ -121,9 +126,7 @@ def vm_comparison_create_proxmox(request, connection_pk: int, vmid: int):
 @require_POST
 def vm_comparison_update_netbox(request, connection_pk: int, vmid: int, key: str, value: str):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
-    comparer: VirtualMachinePropertyComparer = next((comp for comp in vm_property_comparers if comp.id == key), None)
-    if comparer is None:
-        pass  # todo error
+    comparer: VirtualMachinePropertyComparer = get_vm_property_comparer_by_id(key)
     comparer.update_netbox(connection, vmid, value)
     context = {}  # todo
     return render(request, 'netmox/inc/vm_comparison.html', context)
@@ -132,6 +135,8 @@ def vm_comparison_update_netbox(request, connection_pk: int, vmid: int, key: str
 @require_POST
 def vm_comparison_update_proxmox(request, connection_pk: int, vmid: int, key: str, value: str):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
+    comparer: VirtualMachinePropertyComparer = get_vm_property_comparer_by_id(key)
+    comparer.update_proxmox(connection, vmid, value)
     context = {}  # todo
     return render(request, 'netmox/inc/vm_comparison.html', context)
 
