@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import List, Optional
 
-from netmox.choices import ProxmoxNodeStatusChoices, ProxmoxVirtualMachineTypeChoices
+from netmox.choices import ProxmoxNodeStatusChoices
 from netmox.models import ProxmoxConnection
 from netmox.proxmox_api import make_get_request, get_typed
 from netmox.proxmox_api.virtual_machines import ProxmoxQemu, ProxmoxLxc, ProxmoxVirtualMachine
@@ -9,6 +9,19 @@ from netmox.proxmox_api.virtual_machines import ProxmoxQemu, ProxmoxLxc, Proxmox
 
 @dataclass()
 class ProxmoxNode:
+    """Represents a Proxmox node.
+
+    Attributes:
+        node (str): The name of the node.
+        status (ProxmoxNodeStatusChoices): The status of the node.
+        cpu (float): The current CPU usage of the node.
+        level (str): The level of the node.
+        maxcpu (int): The maximum CPU limit of the node.
+        maxmem (int): The maximum memory limit of the node.
+        mem (int): The current memory usage of the node.
+        ssl_fingerprint (str): The SSL fingerprint of the node.
+        uptime (int): The uptime of the node.
+    """
     node: str
     status: ProxmoxNodeStatusChoices
     cpu: float
@@ -21,6 +34,14 @@ class ProxmoxNode:
 
 
 def get_node_list(conn: ProxmoxConnection) -> List[ProxmoxNode]:
+    """Get a list of all nodes on a Proxmox cluster.
+
+    Args:
+        conn (ProxmoxConnection): The Proxmox VE API to communicate with.
+
+    Returns:
+        List[ProxmoxNode]: A list of nodes.
+    """
     data = make_get_request(conn, 'nodes/')
     nodes = [ProxmoxNode(
         node=get_typed(node, "node", str),
@@ -37,6 +58,16 @@ def get_node_list(conn: ProxmoxConnection) -> List[ProxmoxNode]:
 
 
 def get_qemu_list_for_node(conn: ProxmoxConnection, node: str) -> List[ProxmoxQemu]:
+    """
+    Get the list of QEMU virtual machines of a specific node.
+
+    Args:
+        conn (ProxmoxConnection): The Proxmox VE API to communicate with.
+        node (str): The name of the node.
+
+    Returns:
+        List[ProxmoxQemu]: A list of QEMU virtual machines.
+    """
     data = make_get_request(conn, f'nodes/{node}/qemu')
     vms = [ProxmoxQemu(
         status=get_typed(vm, "status", str),
@@ -57,6 +88,16 @@ def get_qemu_list_for_node(conn: ProxmoxConnection, node: str) -> List[ProxmoxQe
 
 
 def get_lxc_list_for_node(conn: ProxmoxConnection, node: str) -> List[ProxmoxLxc]:
+    """
+    Get the list of LXC containers of a specific node.
+
+    Args:
+        conn (ProxmoxConnection): The Proxmox VE API to communicate with.
+        node (str): The name of the node.
+
+    Returns:
+        List[ProxmoxLxc]: A list of LXC containers.
+    """
     data = make_get_request(conn, f'nodes/{node}/lxc')
     vms = [ProxmoxLxc(
         status=get_typed(vm, "status", str),
@@ -74,6 +115,16 @@ def get_lxc_list_for_node(conn: ProxmoxConnection, node: str) -> List[ProxmoxLxc
 
 
 def get_vm_list_for_node(conn: ProxmoxConnection, node: str):
+    """
+    Get the list of LXC containers and QEMU virtual machines of a specific node.
+
+    Args:
+        conn (ProxmoxConnection): The Proxmox VE API to communicate with.
+        node (str): The name of the node.
+
+    Returns:
+        List[ProxmoxVirtualMachine]: A list of virtual machines (and containers).
+    """
     vms = []
 
     for qemu in get_qemu_list_for_node(conn, node):
@@ -85,6 +136,17 @@ def get_vm_list_for_node(conn: ProxmoxConnection, node: str):
 
 
 def find_virtual_machine(conn: ProxmoxConnection, vmid: str) -> Optional[ProxmoxVirtualMachine]:
+    """
+    Search across all nodes of a Proxmox VE cluster to find a virtual machine by its id.
+
+    Args:
+        conn (ProxmoxConnection): The Proxmox VE API to communicate with.
+        vmid (str): The ID of the virtual machine to find.
+
+    Returns:
+        Optional[ProxmoxVirtualMachine]: A ProxmoxVirtualMachine object representing the QEMU virtual machine or LXC
+        container if found, or None if not found.
+    """
     nodes = get_node_list(conn)
     for node in nodes:
         vms = get_vm_list_for_node(conn, node.node)
@@ -92,4 +154,3 @@ def find_virtual_machine(conn: ProxmoxConnection, vmid: str) -> Optional[Proxmox
             if vm.vmid == vmid:
                 return vm
     return None
-    
