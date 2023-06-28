@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import List
+from typing import List, Optional
 
 from netmox.choices import ProxmoxNodeStatusChoices, ProxmoxVirtualMachineTypeChoices
 from netmox.models import ProxmoxConnection
@@ -77,22 +77,19 @@ def get_vm_list_for_node(conn: ProxmoxConnection, node: str):
     vms = []
 
     for qemu in get_qemu_list_for_node(conn, node):
-        vms.append(ProxmoxVirtualMachine(
-            virtualization_type=ProxmoxVirtualMachineTypeChoices.TYPE_QEMU,
-            node_name=node,
-            vmid=qemu.vmid,
-            name=qemu.name,
-            base_qemu=qemu,
-            base_lxc=None
-        ))
+        vms.append(ProxmoxVirtualMachine.from_qemu(qemu, node))
     for lxc in get_lxc_list_for_node(conn, node):
-        vms.append(ProxmoxVirtualMachine(
-            virtualization_type=ProxmoxVirtualMachineTypeChoices.TYPE_LXC,
-            node_name=node,
-            vmid=lxc.vmid,
-            name=lxc.name,
-            base_qemu=None,
-            base_lxc=lxc
-        ))
+        vms.append(ProxmoxVirtualMachine.from_lxc(lxc, node))
 
     return vms
+
+
+def find_virtual_machine(conn: ProxmoxConnection, vmid: str) -> Optional[ProxmoxVirtualMachine]:
+    nodes = get_node_list(conn)
+    for node in nodes:
+        vms = get_vm_list_for_node(conn, node.node)
+        for vm in vms:
+            if vm.vmid == vmid:
+                return vm
+    return None
+    

@@ -87,7 +87,8 @@ def compare_node_vms(
 ) -> List[VirtualMachineComparison]:
     netbox_vm_list = []
     if netbox_node is not None:
-        netbox_vm_list = list(VirtualMachine.objects.filter(device=netbox_node))
+        netbox_vm_list = list(VirtualMachine.objects.filter(device=netbox_node)
+                              .exclude(proxmoxvirtualmachinereference=None))
 
     proxmox_vm_list = []
     if proxmox_node is not None:
