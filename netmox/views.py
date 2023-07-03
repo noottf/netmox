@@ -101,40 +101,45 @@ def node_comparison_update_proxmox(request, connection_pk: int, node_name: str, 
 
 
 @require_GET
-def vm_comparison_display(request, connection_pk: int, vmid: int):
+def vm_comparison_display(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
     context = {}  # todo
     return render(request, 'netmox/inc/vm_comparison.html', context)
 
 
 @require_POST
-def vm_comparison_create_netbox(request, connection_pk: int, vmid: int):
+def vm_comparison_create_netbox(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
     context = {}  # todo
     return render(request, 'netmox/inc/vm_comparison.html', context)
 
 
 @require_POST
-def vm_comparison_create_proxmox(request, connection_pk: int, vmid: int):
+def vm_comparison_create_proxmox(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
     context = {}  # todo
     return render(request, 'netmox/inc/vm_comparison.html', context)
 
 
 @require_POST
-def vm_comparison_update_netbox(request, connection_pk: int, vmid: int, key: str, value: str):
+def vm_comparison_update_netbox(request, connection_pk: int, node_name: str, vmid: int, key: str, value: str):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
     comparer: VirtualMachinePropertyComparer = get_vm_property_comparer_by_id(key)
-    comparer.update_netbox(connection, vmid, value)
-    context = {}  # todo
-    return render(request, 'netmox/inc/vm_comparison.html', context)
+    comparer.update_netbox(connection, node_name, vmid, value)
+
+    context = {
+        "connection_pk": connection_pk,
+        "node_comparison_list": compare_node_lists(connection)
+    }
+
+    return render(request, 'netmox/inc/comparison.html', context)
 
 
 @require_POST
-def vm_comparison_update_proxmox(request, connection_pk: int, vmid: int, key: str, value: str):
+def vm_comparison_update_proxmox(request, connection_pk: int, node_name: str, vmid: int, key: str, value: str):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
     comparer: VirtualMachinePropertyComparer = get_vm_property_comparer_by_id(key)
-    comparer.update_proxmox(connection, vmid, value)
+    comparer.update_proxmox(connection, node_name, vmid, value)
     context = {}  # todo
     return render(request, 'netmox/inc/vm_comparison.html', context)
 

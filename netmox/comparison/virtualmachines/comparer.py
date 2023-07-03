@@ -24,7 +24,7 @@ class VirtualMachinePropertyComparer:
         """
         Compares the specified property between a NetBox virtual machine and a Proxmox virtual machine.
 
-        Args:
+        Parameters:
             netbox_vm (VirtualMachine): The virtual machine from NetBox.
             proxmox_vm (ProxmoxVirtualMachine): The virtual machine from Proxmox.
 
@@ -34,24 +34,26 @@ class VirtualMachinePropertyComparer:
         pass
 
     @abstractmethod
-    def update_netbox(self, conn: ProxmoxConnection, vmid: int, proxmox_value: str):
+    def update_netbox(self, conn: ProxmoxConnection, node_name: str, vmid: int, proxmox_value: str):
         """
         Updates the specified property in NetBox with the value from Proxmox.
 
-        Args:
+        Parameters:
             conn (ProxmoxConnection): The Proxmox connection object.
+            node_name (str): The name of the node (device).
             vmid (int): The ID of the virtual machine.
             proxmox_value (str): The value of the property from Proxmox.
         """
         pass
 
     @abstractmethod
-    def update_proxmox(self, conn: ProxmoxConnection, vmid: int, netbox_value: str):
+    def update_proxmox(self, conn: ProxmoxConnection, node_name: str, vmid: int, netbox_value: str):
         """
         Updates the specified property in Proxmox with the value from NetBox.
 
-        Args:
+        Parameters:
             conn (ProxmoxConnection): The Proxmox connection object.
+            node_name (str): The name of the node (device).
             vmid (int): The ID of the virtual machine.
             netbox_value (str): The value of the property from NetBox.
         """

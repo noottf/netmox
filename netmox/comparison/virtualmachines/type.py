@@ -28,10 +28,10 @@ class VirtualMachineTypeComparer(VirtualMachinePropertyComparer):
 
         return ComparedProperty(self.id, self.name, netbox_value, proxmox_value, is_match)
 
-    def update_netbox(self, connection: ProxmoxConnection, vmid: int, proxmox_value: str):
-        vm_reference = ProxmoxVirtualMachineReference.objects.get(proxmox_vmid=vmid)
+    def update_netbox(self, connection: ProxmoxConnection, node_name: str, vmid: int, proxmox_value: str):
+        vm_reference = ProxmoxVirtualMachineReference.from_node_name_and_vmid(node_name, vmid)
         vm_reference.virtualization_type = proxmox_value
         vm_reference.save()
 
-    def update_proxmox(self, connection: ProxmoxConnection, vmid: int, netbox_value: str):
+    def update_proxmox(self, connection: ProxmoxConnection, node_name: str, vmid: int, netbox_value: str):
         pass

@@ -81,9 +81,29 @@ class ProxmoxVirtualMachineReference(NetBoxModel):
     )
 
     @classmethod
+    def from_node_name_and_vmid(cls, node_name: str, vmid: int):
+        """
+        Get the ProxmoxVirtualMachineReference with a given vmid and node (device) name.
+
+        Parameters:
+            node_name (str): The name of the node.
+            vmid (int): The Proxmox vmid of the vm.
+
+        Returns:
+            Optional[ProxmoxVirtualMachineReference]: The matching instance or None if no match is found.
+        """
+        instance = cls.objects.filter(proxmox_vmid=vmid).first()
+        if instance is not None and instance.netbox_vm.device.name == node_name:
+            return instance
+        return None
+
+    @classmethod
     def from_netbox_vm(cls, vm: VirtualMachine):
         """
-        Get the ProxmoxVirtualMachineReference for a VM on NetBox.
+        Get the ProxmoxVirtualMachineReference for a VirtualMachine on NetBox.
+
+        Parameters:
+            vm (VirtualMachine): The virtual machine on NetBox.
 
         Returns:
             Optional[ProxmoxVirtualMachineReference]: The matching instance or None if no match is found.
