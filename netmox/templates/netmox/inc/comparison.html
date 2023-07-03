@@ -9,10 +9,10 @@
             {% include "netmox/inc/vm_comparison.html" with connection_pk=connection_pk vm_comparison=vm_comparison %}
         {% empty %}
             <div class="card-footer">
-                <div class="text-muted">No Virtual Machines</div>
+                <div class="text-muted">No virtual machines found.</div>
             </div>
         {% endfor %}
     </div>
 {% empty %}
-    <div class="text-muted">None</div>
+    <div class="text-muted">No nodes found.</div>
 {% endfor %}

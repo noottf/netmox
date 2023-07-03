@@ -2,22 +2,24 @@
     connection_pk (int): ID of the ProxmoxConnection
     vm_comparison (VirtualMachineComparison): The comparison between the two vms
 {% endcomment %}
-<h6 data-bs-toggle="collapse" data-bs-target="#netmox_vm-{{ vm_comparison.vmid }}"
-    class="netmox_collapse-header">
-    <i class="mdi mdi-monitor" aria-hidden="true"></i>
-    <span>{{ vm_comparison.vmid }}</span>
-    <span>{{ vm_comparison.issue }}</span>
-</h6>
-<div class="collapse netmox_collapse-body" id="netmox_vm-{{ vm_comparison.vmid }}">
-    <table class="table">
-        <tr>
-            <th style="width: 25%" scope="col">Property</th>
-            <th style="width: 25%" scope="col">NetBox</th>
-            <th style="width: 25%" scope="col">Proxmox</th>
-            <th style="width: 25%" scope="col">Matching</th>
-        </tr>
-        {% include "netmox/inc/vm_name_comparison.html" with connection_pk=connection_pk vmid=vm_comparison.vmid property=vm_comparison.properties.name %}
-        {% include "netmox/inc/vm_type_comparison.html" with connection_pk=connection_pk vmid=vm_comparison.vmid property=vm_comparison.properties.type %}
-        {% include "netmox/inc/vm_status_comparison.html" with connection_pk=connection_pk vmid=vm_comparison.vmid property=vm_comparison.properties.status %}
-    </table>
+<div>
+    <h6 data-bs-toggle="collapse" data-bs-target="#netmox_vm-{{ vm_comparison.vmid }}"
+        class="netmox_collapse-header">
+        <i class="mdi mdi-monitor" aria-hidden="true"></i>
+        <span>{{ vm_comparison.vmid }}</span>
+        <span>{{ vm_comparison.issue }}</span>
+    </h6>
+    <div class="collapse netmox_collapse-body" id="netmox_vm-{{ vm_comparison.vmid }}">
+        <table class="table">
+            <tr>
+                <th style="width: 25%" scope="col">Property</th>
+                <th style="width: 25%" scope="col">NetBox</th>
+                <th style="width: 25%" scope="col">Proxmox</th>
+                <th style="width: 25%" scope="col">Matching</th>
+            </tr>
+            {% include "netmox/inc/vm_name_comparison.html" with connection_pk=connection_pk vmid=vm_comparison.vmid property=vm_comparison.properties.name %}
+            {% include "netmox/inc/vm_type_comparison.html" with connection_pk=connection_pk vmid=vm_comparison.vmid property=vm_comparison.properties.type %}
+            {% include "netmox/inc/vm_status_comparison.html" with connection_pk=connection_pk vmid=vm_comparison.vmid property=vm_comparison.properties.status %}
+        </table>
+    </div>
 </div>
