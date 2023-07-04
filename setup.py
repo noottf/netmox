@@ -3,7 +3,7 @@ from setuptools import find_packages, setup
 setup(
     name='NetMox',
     version='0.1',
-    description='A plugin for NetBox to synchronise virtualization with Proxmox.',
+    description='A plugin for NetBox to synchronise virtualization documentation with Proxmox VE.',
     install_requires=[
         'requests',
     ],

@@ -2,15 +2,16 @@
     connection_pk (int): ID of the ProxmoxConnection
     node_name (str): Name of the node
     vm_comparison (VirtualMachineComparison): The comparison between the two vms
+    collapsed (bool): Should the table start collapsed
 {% endcomment %}
-<div>
+<div data-hx-target="this" data-hx-swap="outerHTML">
     <h6 data-bs-toggle="collapse" data-bs-target="#netmox_vm-{{ vm_comparison.vmid }}"
         class="netmox_collapse-header">
         <i class="mdi mdi-monitor" aria-hidden="true"></i>
         <span>{{ vm_comparison.vmid }}</span>
         <span>{{ vm_comparison.issue }}</span>
     </h6>
-    <div class="collapse netmox_collapse-body" id="netmox_vm-{{ vm_comparison.vmid }}">
+    <div class="{% if collapsed %}collapse {% endif %}netmox_collapse-body" id="netmox_vm-{{ vm_comparison.vmid }}">
         <table class="table">
             <tr>
                 <th style="width: 25%" scope="col">Property</th>
