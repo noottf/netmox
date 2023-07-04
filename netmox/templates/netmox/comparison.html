@@ -41,9 +41,12 @@
 {% block javascript %}
     <style>
         .netmox_collapse-header {
-            display: block;
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            align-items: center;
             padding-block: 0.5rem;
             padding-inline: 1rem;
+            margin-bottom: 0.5rem;
             cursor: pointer;
         }
 

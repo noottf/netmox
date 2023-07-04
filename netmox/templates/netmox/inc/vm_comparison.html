@@ -5,12 +5,44 @@
     collapsed (bool): Should the table start collapsed
 {% endcomment %}
 <div data-hx-target="this" data-hx-swap="outerHTML">
-    <h6 data-bs-toggle="collapse" data-bs-target="#netmox_vm-{{ vm_comparison.vmid }}"
-        class="netmox_collapse-header">
-        <i class="mdi mdi-monitor" aria-hidden="true"></i>
-        <span>{{ vm_comparison.vmid }}</span>
-        <span>{{ vm_comparison.issue }}</span>
-    </h6>
+    <div data-bs-toggle="collapse" data-bs-target="#netmox_vm-{{ vm_comparison.vmid }}"
+         class="netmox_collapse-header{% if vm_comparison.issue != "none" %} netmox_slightly-red{% endif %}">
+        <h6 style="margin: 0; padding-block: 0.25rem">
+            <i class="mdi mdi-monitor" aria-hidden="true" style="padding-right: 0.5rem"></i>
+            <span>{{ vm_comparison.vmid }}</span>
+        </h6>
+        {% if vm_comparison.issue == "mismatch" %}
+            <span>Mismatching properties</span>
+            <div>
+                <button type="submit" class="btn btn-primary btn-sm">
+                    <i class="mdi mdi-pencil" aria-hidden="true"></i> Update NetBox
+                </button>
+                <button type="submit" class="btn btn-warning btn-sm">
+                    <i class="mdi mdi-pencil" aria-hidden="true"></i> Update Proxmox
+                </button>
+            </div>
+        {% elif vm_comparison.issue == "netbox_missing" %}
+            <span>Missing on NetBox</span>
+            <div>
+                <button type="submit" class="btn btn-primary btn-sm">
+                    <i class="mdi mdi-pencil" aria-hidden="true"></i> Update NetBox
+                </button>
+                <button type="submit" class="btn btn-warning btn-sm">
+                    <i class="mdi mdi-pencil" aria-hidden="true"></i> Update Proxmox
+                </button>
+            </div>
+        {% elif vm_comparison.issue == "proxmox_missing" %}
+            <span>Missing on Proxmox</span>
+            <div>
+                <button type="submit" class="btn btn-primary btn-sm">
+                    <i class="mdi mdi-pencil" aria-hidden="true"></i> Update NetBox
+                </button>
+                <button type="submit" class="btn btn-warning btn-sm">
+                    <i class="mdi mdi-pencil" aria-hidden="true"></i> Update Proxmox
+                </button>
+            </div>
+        {% endif %}
+    </div>
     <div class="{% if collapsed %}collapse {% endif %}netmox_collapse-body" id="netmox_vm-{{ vm_comparison.vmid }}">
         <table class="table">
             <tr>
