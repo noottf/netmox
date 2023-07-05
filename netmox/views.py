@@ -64,42 +64,42 @@ class ProxmoxClusterComparisonView(generic.ObjectView):
 
 
 @require_GET
-def node_comparison_display(request, connection_pk: int, node_name: str):
+def node_comparison_display_view(request, connection_pk: int, node_name: str):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
     context = {}  # todo
     return render(request, 'netmox/inc/node_comparison.html', context)
 
 
 @require_POST
-def node_comparison_create_netbox(request, connection_pk: int, node_name: str):
+def node_comparison_create_netbox_view(request, connection_pk: int, node_name: str):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
     context = {}  # todo
     return render(request, 'netmox/inc/node_comparison.html', context)
 
 
 @require_POST
-def node_comparison_create_proxmox(request, connection_pk: int, node_name: str):
+def node_comparison_create_proxmox_view(request, connection_pk: int, node_name: str):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
     context = {}  # todo
     return render(request, 'netmox/inc/node_comparison.html', context)
 
 
 @require_POST
-def node_comparison_bulk_update_netbox(request, connection_pk: int, node_name: str):
+def node_comparison_bulk_update_netbox_view(request, connection_pk: int, node_name: str):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
     context = {}  # todo
     return render(request, 'netmox/inc/node_comparison.html', context)
 
 
 @require_POST
-def node_comparison_bulk_update_proxmox(request, connection_pk: int, node_name: str):
+def node_comparison_bulk_update_proxmox_view(request, connection_pk: int, node_name: str):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
     context = {}  # todo
     return render(request, 'netmox/inc/node_comparison.html', context)
 
 
 @require_POST
-def node_comparison_update_netbox(request, connection_pk: int, node_name: str, key: str, value: str):
+def node_comparison_update_netbox_view(request, connection_pk: int, node_name: str, key: str, value: str):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
     comparer: NodePropertyComparer = get_node_property_comparer_by_id(key)
     comparer.update_netbox(connection, node_name, value)
@@ -108,7 +108,7 @@ def node_comparison_update_netbox(request, connection_pk: int, node_name: str, k
 
 
 @require_POST
-def node_comparison_update_proxmox(request, connection_pk: int, node_name: str, key: str, value: str):
+def node_comparison_update_proxmox_view(request, connection_pk: int, node_name: str, key: str, value: str):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
     comparer: NodePropertyComparer = get_node_property_comparer_by_id(key)
     comparer.update_proxmox(connection, node_name, value)
@@ -117,28 +117,28 @@ def node_comparison_update_proxmox(request, connection_pk: int, node_name: str, 
 
 
 @require_GET
-def vm_comparison_display(request, connection_pk: int, node_name: str, vmid: int):
+def vm_comparison_display_view(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
     context = {}  # todo
     return render(request, 'netmox/inc/vm_comparison.html', context)
 
 
 @require_POST
-def vm_comparison_create_netbox(request, connection_pk: int, node_name: str, vmid: int):
+def vm_comparison_create_netbox_view(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
     context = {}  # todo
     return render(request, 'netmox/inc/vm_comparison.html', context)
 
 
 @require_POST
-def vm_comparison_create_proxmox(request, connection_pk: int, node_name: str, vmid: int):
+def vm_comparison_create_proxmox_view(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
     context = {}  # todo
     return render(request, 'netmox/inc/vm_comparison.html', context)
 
 
 @require_POST
-def vm_comparison_bulk_update_netbox(request, connection_pk: int, node_name: str, vmid: int):
+def vm_comparison_bulk_update_netbox_view(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
 
     for comparer in vm_property_comparers:
@@ -160,7 +160,7 @@ def vm_comparison_bulk_update_netbox(request, connection_pk: int, node_name: str
 
 
 @require_POST
-def vm_comparison_bulk_update_proxmox(request, connection_pk: int, node_name: str, vmid: int):
+def vm_comparison_bulk_update_proxmox_view(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
     context = {}  # todo
 
@@ -168,7 +168,7 @@ def vm_comparison_bulk_update_proxmox(request, connection_pk: int, node_name: st
 
 
 @require_POST
-def vm_comparison_update_netbox(request, connection_pk: int, node_name: str, vmid: int, key: str, value: str):
+def vm_comparison_update_netbox_view(request, connection_pk: int, node_name: str, vmid: int, key: str, value: str):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
     comparer: VirtualMachinePropertyComparer = get_vm_property_comparer_by_id(key)
     comparer.update_netbox_value(connection, node_name, vmid, value)
@@ -188,7 +188,7 @@ def vm_comparison_update_netbox(request, connection_pk: int, node_name: str, vmi
 
 
 @require_POST
-def vm_comparison_update_proxmox(request, connection_pk: int, node_name: str, vmid: int, key: str, value: str):
+def vm_comparison_update_proxmox_view(request, connection_pk: int, node_name: str, vmid: int, key: str, value: str):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
     comparer: VirtualMachinePropertyComparer = get_vm_property_comparer_by_id(key)
     comparer.update_proxmox_value(connection, node_name, vmid, value)
