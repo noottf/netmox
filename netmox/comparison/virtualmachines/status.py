@@ -1,4 +1,5 @@
 from netmox.models import ProxmoxConnection, ProxmoxVirtualMachineReference
+from netmox.proxmox_api.nodes import get_virtual_machine
 from virtualization.choices import VirtualMachineStatusChoices
 from virtualization.models import VirtualMachine
 
@@ -20,10 +21,7 @@ class VirtualMachineStatusComparer(VirtualMachinePropertyComparer):
             netbox_status = netbox_vm.status
 
         if proxmox_vm is not None:
-            if proxmox_vm.virtualization_type == ProxmoxVirtualMachineTypeChoices.TYPE_LXC:
-                proxmox_status = proxmox_vm.base_lxc.status
-            elif proxmox_vm.virtualization_type == ProxmoxVirtualMachineTypeChoices.TYPE_QEMU:
-                proxmox_status = proxmox_vm.base_qemu.status
+            proxmox_status = proxmox_vm.status
 
         is_match = True
 
@@ -39,7 +37,15 @@ class VirtualMachineStatusComparer(VirtualMachinePropertyComparer):
 
         return ComparedProperty(self.id, self.name, netbox_value, proxmox_value, is_match)
 
-    def update_netbox(self, connection: ProxmoxConnection, node_name: str, vmid: int, proxmox_value: str):
+    def get_proxmox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int) -> str:
+        vm = get_virtual_machine(conn, node_name, vmid)
+        return str(vm.status)
+
+    def get_netbox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int) -> str:
+        vm = ProxmoxVirtualMachineReference.from_node_name_and_vmid(node_name, vmid).netbox_vm
+        return vm.status
+
+    def update_netbox_value(self, connection: ProxmoxConnection, node_name: str, vmid: int, proxmox_value: str):
         vm = ProxmoxVirtualMachineReference.from_node_name_and_vmid(node_name, vmid).netbox_vm
        
         if proxmox_value == ProxmoxVirtualMachineStatusChoices.STATUS_RUNNING:
@@ -51,5 +57,5 @@ class VirtualMachineStatusComparer(VirtualMachinePropertyComparer):
         
         vm.save()
 
-    def update_proxmox(self, connection: ProxmoxConnection, node_name: str, vmid: int, netbox_value: str):
+    def update_proxmox_value(self, connection: ProxmoxConnection, node_name: str, vmid: int, netbox_value: str):
         pass

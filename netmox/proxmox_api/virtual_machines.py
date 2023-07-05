@@ -39,8 +39,17 @@ class ProxmoxLxc:
 class ProxmoxVirtualMachine:
     virtualization_type: ProxmoxVirtualMachineTypeChoices
     node_name: str
+
     name: str
     vmid: int
+    status: ProxmoxVirtualMachineStatusChoices
+    cpus: float
+    lock: str
+    maxdisk: int
+    maxmem: int
+    tags: str
+    uptime: str
+
     base_qemu: Optional[ProxmoxQemu]
     base_lxc: Optional[ProxmoxLxc]
 
@@ -51,6 +60,13 @@ class ProxmoxVirtualMachine:
             node_name=node_name,
             vmid=qemu.vmid,
             name=qemu.name,
+            status=qemu.status,
+            cpus=qemu.cpus,
+            lock=qemu.lock,
+            maxdisk=qemu.maxdisk,
+            maxmem=qemu.maxmem,
+            tags=qemu.tags,
+            uptime=qemu.uptime,
             base_qemu=qemu,
             base_lxc=None
         )
@@ -62,6 +78,13 @@ class ProxmoxVirtualMachine:
             node_name=node_name,
             vmid=lxc.vmid,
             name=lxc.name,
+            status=lxc.status,
+            cpus=lxc.cpus,
+            lock=lxc.lock,
+            maxdisk=lxc.maxdisk,
+            maxmem=lxc.maxmem,
+            tags=lxc.tags,
+            uptime=lxc.uptime,
             base_qemu=None,
             base_lxc=lxc
         )

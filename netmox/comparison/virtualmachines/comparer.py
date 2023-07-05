@@ -34,7 +34,37 @@ class VirtualMachinePropertyComparer:
         pass
 
     @abstractmethod
-    def update_netbox(self, conn: ProxmoxConnection, node_name: str, vmid: int, proxmox_value: str):
+    def get_netbox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int) -> str:
+        """
+        Retrieves the value of the specified property from NetBox.
+
+        Parameters:
+            conn (ProxmoxConnection): The Proxmox connection object.
+            node_name (str): The name of the node (device).
+            vmid (int): The ID of the virtual machine.
+
+        Returns:
+            str: The value of the property from NetBox.
+        """
+        pass
+
+    @abstractmethod
+    def get_proxmox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int) -> str:
+        """
+        Retrieves the value of the specified property from Proxmox.
+
+        Parameters:
+            conn (ProxmoxConnection): The Proxmox connection object.
+            node_name (str): The name of the node (device).
+            vmid (int): The ID of the virtual machine.
+
+        Returns:
+            str: The value of the property from Proxmox.
+        """
+        pass
+
+    @abstractmethod
+    def update_netbox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int, proxmox_value: str):
         """
         Updates the specified property in NetBox with the value from Proxmox.
 
@@ -47,7 +77,7 @@ class VirtualMachinePropertyComparer:
         pass
 
     @abstractmethod
-    def update_proxmox(self, conn: ProxmoxConnection, node_name: str, vmid: int, netbox_value: str):
+    def update_proxmox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int, netbox_value: str):
         """
         Updates the specified property in Proxmox with the value from NetBox.
 
