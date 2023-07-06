@@ -2,8 +2,8 @@ from netmox.models import ProxmoxConnection, ProxmoxVirtualMachineReference
 from netmox.proxmox_api.nodes import get_virtual_machine
 from virtualization.models import VirtualMachine
 
-from netmox.comparison import ComparedProperty
-from netmox.comparison.virtualmachines import VirtualMachinePropertyComparer
+from netmox.synchronization import ComparedProperty
+from netmox.synchronization.virtualmachines import VirtualMachinePropertyComparer
 from netmox.proxmox_api.virtual_machines import ProxmoxVirtualMachine
 
 

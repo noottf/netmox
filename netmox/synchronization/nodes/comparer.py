@@ -2,7 +2,7 @@ from abc import abstractmethod
 
 from dcim.models import Device
 
-from netmox.comparison import ComparedProperty
+from netmox.synchronization import ComparedProperty
 from netmox.models import ProxmoxConnection
 from netmox.proxmox_api.nodes import ProxmoxNode
 

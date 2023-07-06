@@ -4,8 +4,8 @@ from dcim.choices import DeviceStatusChoices
 from netmox.choices import ProxmoxNodeStatusChoices, get_badge_info
 from netmox.models import ProxmoxConnection
 from netmox.proxmox_api.nodes import ProxmoxNode
-from netmox.comparison import ComparedProperty
-from netmox.comparison.nodes.comparer import NodePropertyComparer
+from netmox.synchronization import ComparedProperty
+from netmox.synchronization.nodes.comparer import NodePropertyComparer
 
 
 class NodeStatusComparer(NodePropertyComparer):

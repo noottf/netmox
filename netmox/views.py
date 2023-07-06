@@ -2,6 +2,7 @@ from requests.exceptions import RequestException
 from django.shortcuts import render
 from django.views.decorators.http import require_GET, require_POST
 
+from dcim.models import Device
 from netmox.proxmox_api.nodes import get_virtual_machine
 from utilities.views import ViewTab
 from netbox.views import generic
@@ -10,9 +11,10 @@ from netmox.forms import ProxmoxConnectionForm, ProxmoxVirtualMachineReferenceFo
 from netmox.models import ProxmoxVirtualMachineReference, ProxmoxConnection
 from netmox.tables import ProxmoxConnectionTable
 from netmox.proxmox_api import version
-from netmox.comparison.nodes import compare_node_lists, NodePropertyComparer, get_node_property_comparer_by_id
-from netmox.comparison.virtualmachines import VirtualMachinePropertyComparer, get_vm_property_comparer_by_id, \
+from netmox.synchronization.nodes import compare_node_lists, NodePropertyComparer, get_node_property_comparer_by_id
+from netmox.synchronization.virtualmachines import VirtualMachinePropertyComparer, get_vm_property_comparer_by_id, \
     VirtualMachineComparison, vm_property_comparers
+from virtualization.models import VirtualMachine
 
 
 # ProxmoxConnection
@@ -119,22 +121,33 @@ def node_comparison_update_proxmox_view(request, connection_pk: int, node_name: 
 @require_GET
 def vm_comparison_display_view(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
-    context = {}  # todo
-    return render(request, 'netmox/inc/vm_comparison.html', context)
+
+    return render_vm_comparison(request, connection, node_name, vmid)
 
 
 @require_POST
 def vm_comparison_create_netbox_view(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
-    context = {}  # todo
-    return render(request, 'netmox/inc/vm_comparison.html', context)
+
+    device = Device.objects.get(name=node_name)
+    vm = VirtualMachine(device=device)
+    vm.save()
+    ref = ProxmoxVirtualMachineReference(netbox_vm=vm, proxmox_vmid=vmid)
+    ref.save()
+
+    for comparer in vm_property_comparers:
+        value = comparer.get_proxmox_value(connection, node_name, vmid)
+        comparer.update_netbox_value(connection, node_name, vmid, value)
+
+    return render_vm_comparison(request, connection, node_name, vmid)
 
 
 @require_POST
 def vm_comparison_create_proxmox_view(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
     context = {}  # todo
-    return render(request, 'netmox/inc/vm_comparison.html', context)
+
+    return render_vm_comparison(request, connection, node_name, vmid)
 
 
 @require_POST
@@ -145,18 +158,7 @@ def vm_comparison_bulk_update_netbox_view(request, connection_pk: int, node_name
         value = comparer.get_proxmox_value(connection, node_name, vmid)
         comparer.update_netbox_value(connection, node_name, vmid, value)
 
-    netbox_vm = ProxmoxVirtualMachineReference.from_node_name_and_vmid(node_name, vmid).netbox_vm
-    proxmox_vm = get_virtual_machine(connection, node_name, vmid)
-    vm_comparison = VirtualMachineComparison(vmid, netbox_vm, proxmox_vm)
-
-    context = {
-        "connection_pk": connection_pk,
-        "node_name": node_name,
-        "vm_comparison": vm_comparison,
-        "collapsed": False,
-    }
-
-    return render(request, 'netmox/inc/vm_comparison.html', context)
+    return render_vm_comparison(request, connection, node_name, vmid)
 
 
 @require_POST
@@ -164,7 +166,7 @@ def vm_comparison_bulk_update_proxmox_view(request, connection_pk: int, node_nam
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
     context = {}  # todo
 
-    return render(request, 'netmox/inc/vm_comparison.html', context)
+    return render_vm_comparison(request, connection, node_name, vmid)
 
 
 @require_POST
@@ -173,18 +175,7 @@ def vm_comparison_update_netbox_view(request, connection_pk: int, node_name: str
     comparer: VirtualMachinePropertyComparer = get_vm_property_comparer_by_id(key)
     comparer.update_netbox_value(connection, node_name, vmid, value)
 
-    netbox_vm = ProxmoxVirtualMachineReference.from_node_name_and_vmid(node_name, vmid).netbox_vm
-    proxmox_vm = get_virtual_machine(connection, node_name, vmid)
-    vm_comparison = VirtualMachineComparison(vmid, netbox_vm, proxmox_vm)
-
-    context = {
-        "connection_pk": connection_pk,
-        "node_name": node_name,
-        "vm_comparison": vm_comparison,
-        "collapsed": False,
-    }
-
-    return render(request, 'netmox/inc/vm_comparison.html', context)
+    return render_vm_comparison(request, connection, node_name, vmid)
 
 
 @require_POST
@@ -193,6 +184,22 @@ def vm_comparison_update_proxmox_view(request, connection_pk: int, node_name: st
     comparer: VirtualMachinePropertyComparer = get_vm_property_comparer_by_id(key)
     comparer.update_proxmox_value(connection, node_name, vmid, value)
     context = {}  # todo
+
+    return render_vm_comparison(request, connection, node_name, vmid)
+
+
+def render_vm_comparison(request, connection, node_name, vmid):
+    netbox_vm = ProxmoxVirtualMachineReference.from_node_name_and_vmid(node_name, vmid).netbox_vm
+    proxmox_vm = get_virtual_machine(connection, node_name, vmid)
+    vm_comparison = VirtualMachineComparison(vmid, netbox_vm, proxmox_vm)
+
+    context = {
+        "connection_pk": connection.pk,
+        "node_name": node_name,
+        "vm_comparison": vm_comparison,
+        "collapsed": False,
+    }
+
     return render(request, 'netmox/inc/vm_comparison.html', context)
 
 

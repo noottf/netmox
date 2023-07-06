@@ -27,7 +27,10 @@
         {% elif vm_comparison.issue == "netbox_missing" %}
             <span>Missing on NetBox</span>
             <div>
-                <button type="submit" class="btn btn-primary btn-sm">
+                <button type="submit"
+                        data-hx-post="{% url 'plugins:netmox:vm_comparison_create_netbox' connection_pk=connection_pk node_name=node_name vmid=vm_comparison.vmid %}"
+                        class="btn btn-primary btn-sm"
+                >
                     <i class="mdi mdi-pencil" aria-hidden="true"></i> Update NetBox
                 </button>
                 <button type="submit" class="btn btn-warning btn-sm">

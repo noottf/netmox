@@ -3,10 +3,10 @@ from netmox.proxmox_api.nodes import get_virtual_machine
 from virtualization.choices import VirtualMachineStatusChoices
 from virtualization.models import VirtualMachine
 
-from netmox.choices import ProxmoxVirtualMachineTypeChoices, ProxmoxVirtualMachineStatusChoices, get_badge_info
+from netmox.choices import ProxmoxVirtualMachineStatusChoices, get_badge_info
 from netmox.proxmox_api.virtual_machines import ProxmoxVirtualMachine
-from netmox.comparison import ComparedProperty
-from netmox.comparison.virtualmachines import VirtualMachinePropertyComparer
+from netmox.synchronization import ComparedProperty
+from netmox.synchronization.virtualmachines import VirtualMachinePropertyComparer
 
 
 class VirtualMachineStatusComparer(VirtualMachinePropertyComparer):
