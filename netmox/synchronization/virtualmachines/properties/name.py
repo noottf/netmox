@@ -3,7 +3,7 @@ from netmox.proxmox_api.nodes import get_virtual_machine
 from virtualization.models import VirtualMachine
 
 from netmox.synchronization import ComparedProperty
-from netmox.synchronization.virtualmachines import VirtualMachinePropertyComparer
+from netmox.synchronization.virtualmachines.properties import VirtualMachinePropertyComparer
 from netmox.proxmox_api.virtual_machines import ProxmoxVirtualMachine
 
 
@@ -26,10 +26,10 @@ class VirtualMachineNameComparer(VirtualMachinePropertyComparer):
         vm = ProxmoxVirtualMachineReference.from_node_name_and_vmid(node_name, vmid).netbox_vm
         return vm.name
 
-    def update_netbox_value(self, connection: ProxmoxConnection, node_name: str, vmid: int, proxmox_value: str):
+    def update_netbox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int, proxmox_value: str):
         vm = ProxmoxVirtualMachineReference.from_node_name_and_vmid(node_name, vmid).netbox_vm
         vm.name = proxmox_value
         vm.save()
 
-    def update_proxmox_value(self, connection: ProxmoxConnection, node_name: str, vmid: int, netbox_value: str):
+    def update_proxmox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int, netbox_value: str):
         pass

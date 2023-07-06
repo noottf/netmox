@@ -3,18 +3,20 @@ from django.shortcuts import render
 from django.views.decorators.http import require_GET, require_POST
 
 from dcim.models import Device
-from netmox.proxmox_api.nodes import get_virtual_machine
 from utilities.views import ViewTab
+from virtualization.models import VirtualMachine
 from netbox.views import generic
 
 from netmox.forms import ProxmoxConnectionForm, ProxmoxVirtualMachineReferenceForm
 from netmox.models import ProxmoxVirtualMachineReference, ProxmoxConnection
 from netmox.tables import ProxmoxConnectionTable
 from netmox.proxmox_api import version
-from netmox.synchronization.nodes import compare_node_lists, NodePropertyComparer, get_node_property_comparer_by_id
-from netmox.synchronization.virtualmachines import VirtualMachinePropertyComparer, get_vm_property_comparer_by_id, \
-    VirtualMachineComparison, vm_property_comparers
-from virtualization.models import VirtualMachine
+from netmox.proxmox_api.nodes import get_virtual_machine
+from netmox.synchronization.nodes import compare_node_lists, get_node_property_comparer_by_id
+from netmox.synchronization.virtualmachines.properties import VirtualMachinePropertyComparer
+from netmox.synchronization.nodes.properties import NodePropertyComparer
+from netmox.synchronization.virtualmachines import vm_property_comparers, get_vm_property_comparer_by_id, \
+    VirtualMachineComparison
 
 
 # ProxmoxConnection

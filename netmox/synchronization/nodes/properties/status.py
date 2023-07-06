@@ -5,7 +5,7 @@ from netmox.choices import ProxmoxNodeStatusChoices, get_badge_info
 from netmox.models import ProxmoxConnection
 from netmox.proxmox_api.nodes import ProxmoxNode
 from netmox.synchronization import ComparedProperty
-from netmox.synchronization.nodes.comparer import NodePropertyComparer
+from netmox.synchronization.nodes.properties import NodePropertyComparer
 
 
 class NodeStatusComparer(NodePropertyComparer):

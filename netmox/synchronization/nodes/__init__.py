@@ -9,8 +9,8 @@ from netmox.proxmox_api import nodes
 from netmox.proxmox_api.nodes import ProxmoxNode, get_vm_list_for_node
 from netmox.synchronization import ComparedProperty
 from netmox.choices import Issue
-from netmox.synchronization.nodes.comparer import NodePropertyComparer
-from netmox.synchronization.nodes.status import NodeStatusComparer
+from netmox.synchronization.nodes.properties import NodePropertyComparer
+from netmox.synchronization.nodes.properties.status import NodeStatusComparer
 from netmox.synchronization.virtualmachines import VirtualMachineComparison, compare_vm_lists
 
 

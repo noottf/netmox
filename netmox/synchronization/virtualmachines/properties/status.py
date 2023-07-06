@@ -6,7 +6,7 @@ from virtualization.models import VirtualMachine
 from netmox.choices import ProxmoxVirtualMachineStatusChoices, get_badge_info
 from netmox.proxmox_api.virtual_machines import ProxmoxVirtualMachine
 from netmox.synchronization import ComparedProperty
-from netmox.synchronization.virtualmachines import VirtualMachinePropertyComparer
+from netmox.synchronization.virtualmachines.properties import VirtualMachinePropertyComparer
 
 
 class VirtualMachineStatusComparer(VirtualMachinePropertyComparer):
@@ -43,9 +43,9 @@ class VirtualMachineStatusComparer(VirtualMachinePropertyComparer):
 
     def get_netbox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int) -> str:
         vm = ProxmoxVirtualMachineReference.from_node_name_and_vmid(node_name, vmid).netbox_vm
-        return vm.status
+        return str(vm.status)
 
-    def update_netbox_value(self, connection: ProxmoxConnection, node_name: str, vmid: int, proxmox_value: str):
+    def update_netbox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int, proxmox_value: str):
         vm = ProxmoxVirtualMachineReference.from_node_name_and_vmid(node_name, vmid).netbox_vm
        
         if proxmox_value == ProxmoxVirtualMachineStatusChoices.STATUS_RUNNING:
@@ -57,5 +57,5 @@ class VirtualMachineStatusComparer(VirtualMachinePropertyComparer):
         
         vm.save()
 
-    def update_proxmox_value(self, connection: ProxmoxConnection, node_name: str, vmid: int, netbox_value: str):
+    def update_proxmox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int, netbox_value: str):
         pass

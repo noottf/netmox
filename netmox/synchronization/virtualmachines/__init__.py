@@ -1,15 +1,15 @@
 from typing import List, Optional, Dict
 
-from netmox.synchronization.virtualmachines.comparer import VirtualMachinePropertyComparer
 from virtualization.models import VirtualMachine
 
 from netmox.models import ProxmoxVirtualMachineReference
 from netmox.proxmox_api.virtual_machines import ProxmoxVirtualMachine
-from netmox.synchronization import ComparedProperty
 from netmox.choices import Issue
-from netmox.synchronization.virtualmachines.name import VirtualMachineNameComparer
-from netmox.synchronization.virtualmachines.status import VirtualMachineStatusComparer
-from netmox.synchronization.virtualmachines.type import VirtualMachineTypeComparer
+from netmox.synchronization import ComparedProperty
+from netmox.synchronization.virtualmachines.properties import VirtualMachinePropertyComparer
+from netmox.synchronization.virtualmachines.properties.name import VirtualMachineNameComparer
+from netmox.synchronization.virtualmachines.properties.status import VirtualMachineStatusComparer
+from netmox.synchronization.virtualmachines.properties.type import VirtualMachineTypeComparer
 
 
 class VirtualMachineComparison:
