@@ -8,14 +8,6 @@
     <li class="nav-item" role="presentation">
         <a class="nav-link active" href="{{ object.get_absolute_url_to_comparison }}">Comparison</a>
     </li>
-
-    {% comment todo see if htmx works %}
-    <button hx-get="{% url 'plugins:netmox:node_comparison_display' connection_pk=1 node_name="shw-0025" %}"
-            hx-target="#test">LOL</button>
-
-    <div id="test">abcdef</div>
-    {% endcomment %}
-
 {% endblock %}
 
 {% block content %}

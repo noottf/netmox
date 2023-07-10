@@ -27,6 +27,20 @@ def node_comparison_create_proxmox_view(request, connection_pk: int, node_name: 
 
 
 @require_POST
+def node_comparison_remove_netbox_view(request, connection_pk: int, node_name: str):
+    connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
+    context = {}  # todo
+    return render(request, 'netmox/inc/node_comparison.html', context)
+
+
+@require_POST
+def node_comparison_remove_proxmox_view(request, connection_pk: int, node_name: str):
+    connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
+    context = {}  # todo
+    return render(request, 'netmox/inc/node_comparison.html', context)
+
+
+@require_POST
 def node_comparison_bulk_update_netbox_view(request, connection_pk: int, node_name: str):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
     context = {}  # todo

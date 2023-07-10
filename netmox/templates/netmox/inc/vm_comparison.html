@@ -20,7 +20,9 @@
                 >
                     <i class="mdi mdi-pencil" aria-hidden="true"></i> Update NetBox
                 </button>
-                <button type="submit" class="btn btn-warning btn-sm">
+                <button type="submit"
+                        data-hx-post="{% url 'plugins:netmox:vm_comparison_bulk_update_proxmox' connection_pk=connection_pk node_name=node_name vmid=vm_comparison.vmid %}"
+                        class="btn btn-warning btn-sm"
                     <i class="mdi mdi-pencil" aria-hidden="true"></i> Update Proxmox
                 </button>
             </div>
@@ -33,17 +35,26 @@
                 >
                     <i class="mdi mdi-pencil" aria-hidden="true"></i> Update NetBox
                 </button>
-                <button type="submit" class="btn btn-warning btn-sm">
+                <button type="submit"
+                        data-hx-post="{% url 'plugins:netmox:vm_comparison_remove_proxmox' connection_pk=connection_pk node_name=node_name vmid=vm_comparison.vmid %}"
+                        class="btn btn-warning btn-sm"
+                >
                     <i class="mdi mdi-pencil" aria-hidden="true"></i> Update Proxmox
                 </button>
             </div>
         {% elif vm_comparison.issue == "proxmox_missing" %}
             <span>Missing on Proxmox</span>
             <div>
-                <button type="submit" class="btn btn-primary btn-sm">
+                <button type="submit"
+                        data-hx-post="{% url 'plugins:netmox:vm_comparison_remove_netbox' connection_pk=connection_pk node_name=node_name vmid=vm_comparison.vmid %}"
+                        class="btn btn-primary btn-sm"
+                >
                     <i class="mdi mdi-pencil" aria-hidden="true"></i> Update NetBox
                 </button>
-                <button type="submit" class="btn btn-warning btn-sm">
+                <button type="submit"
+                        data-hx-post="{% url 'plugins:netmox:vm_comparison_create_proxmox' connection_pk=connection_pk node_name=node_name vmid=vm_comparison.vmid %}"
+                        class="btn btn-warning btn-sm"
+                >
                     <i class="mdi mdi-pencil" aria-hidden="true"></i> Update Proxmox
                 </button>
             </div>

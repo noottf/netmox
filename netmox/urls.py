@@ -7,10 +7,12 @@ from netmox.views import ProxmoxConnectionListView, ProxmoxConnectionEditView, P
     ProxmoxVirtualMachineReferenceDeleteView
 from netmox.views.node_comparison import node_comparison_display_view, node_comparison_create_netbox_view, \
     node_comparison_create_proxmox_view, node_comparison_bulk_update_netbox_view, \
-    node_comparison_bulk_update_proxmox_view, node_comparison_update_netbox_view, node_comparison_update_proxmox_view
+    node_comparison_bulk_update_proxmox_view, node_comparison_update_netbox_view, node_comparison_update_proxmox_view, \
+    node_comparison_remove_netbox_view, node_comparison_remove_proxmox_view
 from netmox.views.vm_comparison import vm_comparison_create_netbox_view, vm_comparison_bulk_update_proxmox_view, \
     vm_comparison_bulk_update_netbox_view, vm_comparison_create_proxmox_view, vm_comparison_display_view, \
-    vm_comparison_update_netbox_view, vm_comparison_update_proxmox_view
+    vm_comparison_update_netbox_view, vm_comparison_update_proxmox_view, vm_comparison_remove_netbox_view, \
+    vm_comparison_remove_proxmox_view
 
 urlpatterns = [
     # Proxmox connection
@@ -47,6 +49,12 @@ urlpatterns = [
     path('htmx/connection/<int:connection_pk>/node/<str:node_name>/create-proxmox/',
          node_comparison_create_proxmox_view,
          name='node_comparison_create_proxmox'),
+    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/remove-netbox/',
+         node_comparison_remove_netbox_view,
+         name='node_comparison_remove_netbox'),
+    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/remove-proxmox/',
+         node_comparison_remove_proxmox_view,
+         name='node_comparison_remove_proxmox'),
     path('htmx/connection/<int:connection_pk>/node/<str:node_name>/bulk-update-netbox/',
          node_comparison_bulk_update_netbox_view,
          name='node_comparison_bulk_update_netbox'),
@@ -70,6 +78,12 @@ urlpatterns = [
     path('htmx/connection/<int:connection_pk>/node/<str:node_name>/vm/<int:vmid>/create-proxmox/',
          vm_comparison_create_proxmox_view,
          name='vm_comparison_create_proxmox'),
+    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/vm/<int:vmid>/remove-netbox/',
+         vm_comparison_remove_netbox_view,
+         name='vm_comparison_remove_netbox'),
+    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/vm/<int:vmid>/remove-proxmox/',
+         vm_comparison_remove_proxmox_view,
+         name='vm_comparison_remove_proxmox'),
     path('htmx/connection/<int:connection_pk>/node/<str:node_name>/vm/<int:vmid>/bulk-update-netbox/',
          vm_comparison_bulk_update_netbox_view,
          name='vm_comparison_bulk_update_netbox'),
