@@ -94,9 +94,9 @@ class ProxmoxVirtualMachineReference(NetBoxModel):
         Returns:
             Optional[ProxmoxVirtualMachineReference]: The matching instance or None if no match is found.
         """
-        instance = cls.objects.filter(vmid=vmid, netbox_vm__device__name=node_name, netbox_vm__cluster=cluster)
+        queryset = cls.objects.filter(proxmox_vmid=vmid, netbox_vm__device__name=node_name, netbox_vm__cluster=cluster)
 
-        return instance
+        return queryset.first() # should never be multiple
 
     @classmethod
     def from_netbox_vm(cls, vm: VirtualMachine):

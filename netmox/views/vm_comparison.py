@@ -23,7 +23,7 @@ def vm_comparison_create_netbox_view(request, connection_pk: int, node_name: str
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
 
     device = Device.objects.get(cluster=connection.cluster, name=node_name)
-    vm = VirtualMachine(device=device, cluster=connection.cluster, site=device.site)
+    vm = VirtualMachine(device=device, cluster=device.cluster, site=device.site)
     vm.save()
     ref = ProxmoxVirtualMachineReference(netbox_vm=vm, proxmox_vmid=vmid)
     ref.save()
