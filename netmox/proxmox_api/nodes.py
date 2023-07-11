@@ -128,9 +128,9 @@ def get_vm_list_for_node(conn: ProxmoxConnection, node: str):
     vms = []
 
     for qemu in get_qemu_list_for_node(conn, node):
-        vms.append(ProxmoxVirtualMachine.from_qemu(qemu, node))
+        vms.append(ProxmoxVirtualMachine.from_qemu(qemu, node, conn))
     for lxc in get_lxc_list_for_node(conn, node):
-        vms.append(ProxmoxVirtualMachine.from_lxc(lxc, node))
+        vms.append(ProxmoxVirtualMachine.from_lxc(lxc, node, conn))
 
     return vms
 

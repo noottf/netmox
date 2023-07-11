@@ -23,6 +23,7 @@
                 <button type="submit"
                         data-hx-post="{% url 'plugins:netmox:vm_comparison_bulk_update_proxmox' connection_pk=connection_pk node_name=node_name vmid=vm_comparison.vmid %}"
                         class="btn btn-warning btn-sm"
+                >
                     <i class="mdi mdi-pencil" aria-hidden="true"></i> Update Proxmox
                 </button>
             </div>
@@ -63,10 +64,26 @@
     <div class="{% if collapsed %}collapse {% endif %}netmox_collapse-body" id="netmox_vm-{{ vm_comparison.vmid }}">
         <table class="table">
             <tr>
-                <th style="width: 25%" scope="col">Property</th>
-                <th style="width: 25%" scope="col">NetBox</th>
-                <th style="width: 25%" scope="col">Proxmox</th>
-                <th style="width: 25%" scope="col">Matching</th>
+                <th style="width: 25%">
+                    Property
+                </th>
+                <td style="width: 25%">
+                    {% if vm_comparison.netbox_vm is not None %}
+                        <a href="{{ vm_comparison.netbox_vm.get_absolute_url }}"> NetBox </a>
+                    {% else %}
+                        NetBox
+                    {% endif %}
+                </td>
+                <td style="width: 25%">
+                    {% if vm_comparison.proxmox_vm is not None %}
+                        <a href="{{ vm_comparison.proxmox_vm.get_absolute_url }}"> Proxmox </a>
+                    {% else %}
+                        Proxmox
+                    {% endif %}
+                </td>
+                <td style="width: 25%">
+
+                </td>
             </tr>
             {% include "netmox/inc/vm_name_comparison.html" with connection_pk=connection_pk node_name=node_name vmid=vm_comparison.vmid property=vm_comparison.properties.name %}
             {% include "netmox/inc/vm_type_comparison.html" with connection_pk=connection_pk node_name=node_name vmid=vm_comparison.vmid property=vm_comparison.properties.type %}

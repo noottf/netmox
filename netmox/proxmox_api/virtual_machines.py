@@ -2,6 +2,8 @@ from dataclasses import dataclass
 from typing import Optional
 
 from netmox.choices import ProxmoxVirtualMachineStatusChoices, ProxmoxVirtualMachineTypeChoices
+from netmox.models import ProxmoxConnection
+from netmox.proxmox_api import url_to_vm_ui
 
 
 @dataclass()
@@ -37,11 +39,12 @@ class ProxmoxLxc:
 
 @dataclass()
 class ProxmoxVirtualMachine:
-    virtualization_type: ProxmoxVirtualMachineTypeChoices
+    conn: ProxmoxConnection
     node_name: str
+    vmid: int
+    virtualization_type: ProxmoxVirtualMachineTypeChoices
 
     name: str
-    vmid: int
     status: ProxmoxVirtualMachineStatusChoices
     cpus: float
     lock: str
@@ -54,11 +57,12 @@ class ProxmoxVirtualMachine:
     base_lxc: Optional[ProxmoxLxc]
 
     @staticmethod
-    def from_qemu(qemu: ProxmoxQemu, node_name: str):
+    def from_qemu(qemu: ProxmoxQemu, node_name: str, conn: ProxmoxConnection):
         return ProxmoxVirtualMachine(
-            virtualization_type=ProxmoxVirtualMachineTypeChoices.TYPE_QEMU,
+            conn=conn,
             node_name=node_name,
             vmid=qemu.vmid,
+            virtualization_type=ProxmoxVirtualMachineTypeChoices.TYPE_QEMU,
             name=qemu.name,
             status=qemu.status,
             cpus=qemu.cpus,
@@ -72,11 +76,12 @@ class ProxmoxVirtualMachine:
         )
 
     @staticmethod
-    def from_lxc(lxc, node_name):
+    def from_lxc(lxc: ProxmoxLxc, node_name: str, conn: ProxmoxConnection):
         return ProxmoxVirtualMachine(
-            virtualization_type=ProxmoxVirtualMachineTypeChoices.TYPE_LXC,
+            conn=conn,
             node_name=node_name,
             vmid=lxc.vmid,
+            virtualization_type=ProxmoxVirtualMachineTypeChoices.TYPE_LXC,
             name=lxc.name,
             status=lxc.status,
             cpus=lxc.cpus,
@@ -88,3 +93,6 @@ class ProxmoxVirtualMachine:
             base_qemu=None,
             base_lxc=lxc
         )
+
+    def get_absolute_url(self):
+        return url_to_vm_ui(self.conn.url, str(self.virtualization_type), self.vmid)
