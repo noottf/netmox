@@ -23,11 +23,11 @@ class VirtualMachineNameComparer(VirtualMachinePropertyComparer):
         return vm.name
 
     def get_netbox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int) -> str:
-        vm = ProxmoxVirtualMachineReference.from_node_name_and_vmid(node_name, vmid).netbox_vm
+        vm = ProxmoxVirtualMachineReference.find(conn.cluster, node_name, vmid).netbox_vm
         return vm.name
 
     def update_netbox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int, proxmox_value: str):
-        vm = ProxmoxVirtualMachineReference.from_node_name_and_vmid(node_name, vmid).netbox_vm
+        vm = ProxmoxVirtualMachineReference.find(conn.cluster, node_name, vmid).netbox_vm
         vm.name = proxmox_value
         vm.save()
 

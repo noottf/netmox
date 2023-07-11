@@ -22,8 +22,8 @@ def vm_comparison_display_view(request, connection_pk: int, node_name: str, vmid
 def vm_comparison_create_netbox_view(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
 
-    device = Device.objects.get(name=node_name)
-    vm = VirtualMachine(device=device, cluster=device.cluster, site=device.site)
+    device = Device.objects.get(cluster=connection.cluster, name=node_name)
+    vm = VirtualMachine(device=device, cluster=connection.cluster, site=device.site)
     vm.save()
     ref = ProxmoxVirtualMachineReference(netbox_vm=vm, proxmox_vmid=vmid)
     ref.save()
@@ -47,7 +47,7 @@ def vm_comparison_create_proxmox_view(request, connection_pk: int, node_name: st
 def vm_comparison_remove_netbox_view(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
 
-    ref = ProxmoxVirtualMachineReference.from_node_name_and_vmid(node_name, vmid)
+    ref = ProxmoxVirtualMachineReference.find(connection.cluster, node_name, vmid)
     vm = ref.netbox_vm
     ref.delete()
     vm.delete()
@@ -102,7 +102,7 @@ def vm_comparison_update_proxmox_view(request, connection_pk: int, node_name: st
 
 
 def render_vm_comparison(request, connection, node_name, vmid):
-    netbox_vm = ProxmoxVirtualMachineReference.from_node_name_and_vmid(node_name, vmid).netbox_vm
+    netbox_vm = ProxmoxVirtualMachineReference.find(connection.cluster, node_name, vmid).netbox_vm
     proxmox_vm = get_virtual_machine(connection, node_name, vmid)
     vm_comparison = VirtualMachineComparison(vmid, netbox_vm, proxmox_vm)
 

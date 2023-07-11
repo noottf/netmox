@@ -11,10 +11,26 @@
     <div class="card-body">
         <table class="table">
             <tr>
-                <th style="width: 25%" scope="col">Property</th>
-                <th style="width: 25%" scope="col">NetBox</th>
-                <th style="width: 25%" scope="col">Proxmox</th>
-                <th style="width: 25%" scope="col">Matching</th>
+                <th style="width: 28%">
+                    Property
+                </th>
+                <td style="width: 28%">
+                    {% if node_comparison.netbox_node is not None %}
+                        <a href="{{ node_comparison.netbox_node.get_absolute_url }}"> NetBox </a>
+                    {% else %}
+                        NetBox
+                    {% endif %}
+                </td>
+                <td style="width: 28%">
+                    {% if node_comparison.proxmox_node is not None %}
+                        <a href="{{ node_comparison.proxmox_node.get_absolute_url }}"> Proxmox </a>
+                    {% else %}
+                        Proxmox
+                    {% endif %}
+                </td>
+                <td style="width: 16%">
+
+                </td>
             </tr>
             {% include "netmox/inc/node_status_comparison.html" with connection_pk=connection_pk node_name=node_comparison.name property=node_comparison.properties.status %}
         </table>

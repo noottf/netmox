@@ -21,6 +21,14 @@ def url_to_vm_ui(host: str, virtualization_type: str, vmid: int) -> str:
     return f'{host}#v1:0:={virtualization_type}%2F{vmid}'
 
 
+def url_to_node_ui(host: str, node_name: str) -> str:
+
+    if not host.endswith('/'):
+        host += '/'
+
+    return f'{host}#v1:0:=node%2F{node_name}'
+
+
 def make_get_request(conn: ProxmoxConnection, path: str):
     """
     Sends a get request to the Proxmox API.

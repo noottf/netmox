@@ -3,15 +3,17 @@ from typing import List
 
 from netmox.choices import ProxmoxNodeStatusChoices
 from netmox.models import ProxmoxConnection
-from netmox.proxmox_api import make_get_request, get_typed
+from netmox.proxmox_api import make_get_request, get_typed, url_to_node_ui
 from netmox.proxmox_api.virtual_machines import ProxmoxQemu, ProxmoxLxc, ProxmoxVirtualMachine
 
 
 @dataclass()
 class ProxmoxNode:
-    """Represents a Proxmox node.
+    """
+    Represents a Proxmox node.
 
     Attributes:
+        conn (ProxmoxConnection): The Proxmox VE instance this node is on.
         node (str): The name of the node.
         status (ProxmoxNodeStatusChoices): The status of the node.
         cpu (float): The current CPU usage of the node.
@@ -22,6 +24,7 @@ class ProxmoxNode:
         ssl_fingerprint (str): The SSL fingerprint of the node.
         uptime (int): The uptime of the node.
     """
+    conn: ProxmoxConnection
     node: str
     status: ProxmoxNodeStatusChoices
     cpu: float
@@ -31,6 +34,9 @@ class ProxmoxNode:
     mem: int
     ssl_fingerprint: str
     uptime: int
+
+    def get_absolute_url(self) -> str:
+        return url_to_node_ui(self.conn.url, self.node)
 
 
 def get_node_list(conn: ProxmoxConnection) -> List[ProxmoxNode]:
@@ -44,6 +50,7 @@ def get_node_list(conn: ProxmoxConnection) -> List[ProxmoxNode]:
     """
     data = make_get_request(conn, 'nodes/')
     nodes = [ProxmoxNode(
+        conn=conn,
         node=get_typed(node, "node", str),
         status=get_typed(node, "status", str),
         cpu=get_typed(node, "cpu", float),

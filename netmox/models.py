@@ -7,6 +7,7 @@ from virtualization.models import Cluster, VirtualMachine
 
 from netmox.choices import ProxmoxVirtualMachineTypeChoices
 
+
 class ProxmoxConnection(NetBoxModel):
     """
     A model that represents a connection to a single proxmox cluster.
@@ -81,21 +82,21 @@ class ProxmoxVirtualMachineReference(NetBoxModel):
     )
 
     @classmethod
-    def from_node_name_and_vmid(cls, node_name: str, vmid: int):
+    def find(cls, cluster: Cluster, node_name: str, vmid: int):
         """
         Get the ProxmoxVirtualMachineReference with a given vmid and node (device) name.
 
         Parameters:
+            cluster (Cluster): The cluster to find this vm for.
             node_name (str): The name of the node.
             vmid (int): The Proxmox vmid of the vm.
 
         Returns:
             Optional[ProxmoxVirtualMachineReference]: The matching instance or None if no match is found.
         """
-        instance = cls.objects.filter(proxmox_vmid=vmid).first()
-        if instance is not None and instance.netbox_vm.device.name == node_name:
-            return instance
-        return None
+        instance = cls.objects.filter(vmid=vmid, netbox_vm__device__name=node_name, netbox_vm__cluster=cluster)
+
+        return instance
 
     @classmethod
     def from_netbox_vm(cls, vm: VirtualMachine):
