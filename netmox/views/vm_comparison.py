@@ -1,3 +1,4 @@
+from django.http import HttpResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_GET, require_POST
 
@@ -45,9 +46,13 @@ def vm_comparison_create_proxmox_view(request, connection_pk: int, node_name: st
 @require_POST
 def vm_comparison_remove_netbox_view(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
-    context = {}  # todo
 
-    return render_vm_comparison(request, connection, node_name, vmid)
+    ref = ProxmoxVirtualMachineReference.from_node_name_and_vmid(node_name, vmid)
+    vm = ref.netbox_vm
+    ref.delete()
+    vm.delete()
+
+    return HttpResponse("")
 
 
 @require_POST
@@ -55,7 +60,7 @@ def vm_comparison_remove_proxmox_view(request, connection_pk: int, node_name: st
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
     context = {}  # todo
 
-    return render_vm_comparison(request, connection, node_name, vmid)
+    return HttpResponse("")
 
 
 @require_POST

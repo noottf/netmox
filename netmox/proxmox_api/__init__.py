@@ -5,6 +5,22 @@ import requests
 from netmox.models import ProxmoxConnection
 
 
+def api_url(host: str, api_path: str) -> str:
+
+    if not host.endswith('/'):
+        host += '/'
+
+    return f'{host}api2/json/{api_path}'
+
+
+def url_to_vm_ui(host: str, virtualization_type: str, vmid: int) -> str:
+
+    if not host.endswith('/'):
+        host += '/'
+
+    return f'{host}#v1:0:={virtualization_type}%2F{vmid}'
+
+
 def make_get_request(conn: ProxmoxConnection, path: str):
     """
     Sends a get request to the Proxmox API.
@@ -21,11 +37,8 @@ def make_get_request(conn: ProxmoxConnection, path: str):
     """
     url = conn.url
 
-    if not url.endswith('/'):
-        url += '/'
-
     response = requests.get(
-        url=f'{url}{path}',
+        url=api_url(url, path),
         headers={'Authorization': f'PVEAPIToken={conn.user}@{conn.realm}!{conn.token_name}={conn.token_value}'},
         verify=False
     )
