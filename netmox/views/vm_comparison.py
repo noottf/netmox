@@ -96,7 +96,6 @@ def vm_comparison_update_proxmox_view(request, connection_pk: int, node_name: st
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
     comparer: VirtualMachinePropertyComparer = get_vm_property_comparer_by_id(key)
     comparer.update_proxmox_value(connection, node_name, vmid, value)
-    context = {}  # todo
 
     return render_vm_comparison(request, connection, node_name, vmid)
 

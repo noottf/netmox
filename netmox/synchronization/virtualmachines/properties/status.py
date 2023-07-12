@@ -3,8 +3,8 @@ from netmox.proxmox_api.nodes import get_virtual_machine
 from virtualization.choices import VirtualMachineStatusChoices
 from virtualization.models import VirtualMachine
 
-from netmox.choices import ProxmoxVirtualMachineStatusChoices, get_badge_info
-from netmox.proxmox_api.virtual_machines import ProxmoxVirtualMachine
+from netmox.choices import ProxmoxVirtualMachineStatusChoices, get_badge_info, ProxmoxVirtualMachineTypeChoices
+from netmox.proxmox_api.virtual_machines import ProxmoxVirtualMachine, start_lxc, stop_lxc, start_qemu, stop_qemu
 from netmox.synchronization import ComparedProperty
 from netmox.synchronization.virtualmachines.properties import VirtualMachinePropertyComparer
 
@@ -58,4 +58,21 @@ class VirtualMachineStatusComparer(VirtualMachinePropertyComparer):
         vm.save()
 
     def update_proxmox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int, netbox_value: str):
-        pass
+        proxmox_vm = get_virtual_machine(conn, node_name, vmid)
+
+        if proxmox_vm.virtualization_type == ProxmoxVirtualMachineTypeChoices.TYPE_LXC:
+            if netbox_value == VirtualMachineStatusChoices.STATUS_ACTIVE:
+                start_lxc(conn, node_name, vmid)
+            elif netbox_value == VirtualMachineStatusChoices.STATUS_OFFLINE:
+                stop_lxc(conn, node_name, vmid)
+            else:
+                raise ValueError(f"Cannot update LXC status to '{netbox_value}'.")
+        elif proxmox_vm.virtualization_type == ProxmoxVirtualMachineTypeChoices.TYPE_QEMU:
+            if netbox_value == VirtualMachineStatusChoices.STATUS_ACTIVE:
+                start_qemu(conn, node_name, vmid)
+            elif netbox_value == VirtualMachineStatusChoices.STATUS_OFFLINE:
+                stop_qemu(conn, node_name, vmid)
+            else:
+                raise ValueError(f"Cannot update QEMU status to '{netbox_value}'.")
+        else:
+            raise ValueError(f"The value '{proxmox_vm.virtualization_type}' is not a known virtual machine type.")

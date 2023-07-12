@@ -55,6 +55,32 @@ def make_get_request(conn: ProxmoxConnection, path: str):
     return response.json()["data"]
 
 
+def make_post_request(conn: ProxmoxConnection, path: str):
+    """
+    Sends a post request to the Proxmox API.
+
+    Arguments:
+        conn (ProxmoxConnection): The API to send the request to. A slash is appended to the URL if missing.
+        path (str): The relative path of the endpoint. Should not start with a slash.
+
+    Returns:
+        The field 'data' of the decoded response.
+
+    Raises:
+        requests.exceptions.RequestException: If one occurs.
+    """
+    host = conn.host
+
+    response = requests.post(
+        url=api_url(host, path),
+        headers={'Authorization': f'PVEAPIToken={conn.user}@{conn.realm}!{conn.token_name}={conn.token_value}'},
+        verify=conn.verify_ssl
+    )
+
+    response.raise_for_status()
+    return response.json()["data"]
+
+
 def get_typed(dictionary: dict, key: str, convert: Callable):
     """
     Retrieves an attribute out of a dictionary and convert it to a type.

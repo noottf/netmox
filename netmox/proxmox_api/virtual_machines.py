@@ -3,7 +3,7 @@ from typing import Optional
 
 from netmox.choices import ProxmoxVirtualMachineStatusChoices, ProxmoxVirtualMachineTypeChoices
 from netmox.models import ProxmoxConnection
-from netmox.proxmox_api import url_to_vm_ui
+from netmox.proxmox_api import url_to_vm_ui, make_post_request
 
 
 @dataclass()
@@ -96,3 +96,19 @@ class ProxmoxVirtualMachine:
 
     def get_absolute_url(self):
         return url_to_vm_ui(self.conn.host, str(self.virtualization_type), self.vmid)
+
+
+def start_lxc(conn: ProxmoxConnection, node: str, vmid: int):
+    return make_post_request(conn, f"nodes/{node}/lxc/{vmid}/status/start")
+
+
+def stop_lxc(conn: ProxmoxConnection, node: str, vmid: int):
+    return make_post_request(conn, f"nodes/{node}/lxc/{vmid}/status/stop")
+
+
+def start_qemu(conn: ProxmoxConnection, node: str, vmid: int):
+    return make_post_request(conn, f"nodes/{node}/qemu/{vmid}/status/start")
+
+
+def stop_qemu(conn: ProxmoxConnection, node: str, vmid: int):
+    return make_post_request(conn, f"nodes/{node}/qemu/{vmid}/status/stop")
