@@ -26,8 +26,8 @@
                             <td>{{ object.cluster|linkify|placeholder }}</td>
                         </tr>
                         <tr>
-                            <th scope="row">URL</th>
-                            <td><a href="{{ object.url }}">{{ object.url|placeholder }}</a></td>
+                            <th scope="row">Host</th>
+                            <td><a href="{{ object.host }}">{{ object.host|placeholder }}</a></td>
                         </tr>
                         <tr>
                             <th scope="row">User</th>
@@ -40,6 +40,10 @@
                         <tr>
                             <th scope="row">Token</th>
                             <td>{{ object.token_name|placeholder }}</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Verify SSL</th>
+                            <td>{{ object.verify_ssl|placeholder }}</td>
                         </tr>
                     </table>
                 </div>
