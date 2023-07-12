@@ -48,7 +48,7 @@ def make_get_request(conn: ProxmoxConnection, path: str):
     response = requests.get(
         url=api_url(host, path),
         headers={'Authorization': f'PVEAPIToken={conn.user}@{conn.realm}!{conn.token_name}={conn.token_value}'},
-        verify=False
+        verify=conn.verify_ssl
     )
 
     response.raise_for_status()
