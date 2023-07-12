@@ -14,20 +14,45 @@ class ProxmoxConnection(NetBoxModel):
 
     Attributes:
         name (str): A custom name for the connection for identification.
-        url (str): The full path to the Proxmox API. Should not end in a slash.
+        host (str): The full path to the Proxmox API webinterface.
         user (str): The name of the user used for authentification.
         realm (str): The realm of the user used for authentification.
         token_name (str): The name of the token used for authentification.
         user_name (str): The value of the token used for authentification.
         cluster (Cluster): The NetBox cluster to compare the Proxmox cluster to.
     """
-    name = models.CharField(max_length=200)
-    url = models.URLField()
-    user = models.CharField(max_length=200)
-    realm = models.CharField(max_length=200)
-    token_name = models.CharField(max_length=200)
-    token_value = models.CharField(max_length=200)
-    cluster = models.ForeignKey(Cluster, on_delete=models.CASCADE)
+    name = models.CharField(
+        max_length=200,
+        verbose_name="Name"
+    )
+    host = models.URLField(
+        verbose_name="Host"
+    )
+    user = models.CharField(
+        max_length=200,
+        verbose_name="User"
+    )
+    realm = models.CharField(
+        max_length=200,
+        verbose_name="Realm"
+    )
+    token_name = models.CharField(
+        max_length=200,
+        verbose_name="API Token Name"
+    )
+    token_value = models.CharField(
+        max_length=200,
+        verbose_name="API Token Value"
+    )
+    cluster = models.ForeignKey(
+        to=Cluster,
+        on_delete=models.CASCADE,
+        verbose_name="Cluster"
+    )
+    verify_ssl = models.BooleanField(
+        default=True,
+        verbose_name="Verify SSL"
+    )
 
     def get_absolute_url(self):
         """
@@ -68,9 +93,10 @@ class ProxmoxVirtualMachineReference(NetBoxModel):
             `qemu` or `lxc`)
     """
     netbox_vm = models.OneToOneField(
-        VirtualMachine,
+        to=VirtualMachine,
         on_delete=models.CASCADE,
-        verbose_name="VM on Netbox")
+        verbose_name="VM on Netbox"
+    )
     proxmox_vmid = models.IntegerField(
         verbose_name="Proxmox VM ID"
     )
@@ -96,7 +122,7 @@ class ProxmoxVirtualMachineReference(NetBoxModel):
         """
         queryset = cls.objects.filter(proxmox_vmid=vmid, netbox_vm__device__name=node_name, netbox_vm__cluster=cluster)
 
-        return queryset.first() # should never be multiple
+        return queryset.first()  # should never be multiple
 
     @classmethod
     def from_netbox_vm(cls, vm: VirtualMachine):

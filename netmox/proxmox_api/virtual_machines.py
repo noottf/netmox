@@ -95,4 +95,4 @@ class ProxmoxVirtualMachine:
         )
 
     def get_absolute_url(self):
-        return url_to_vm_ui(self.conn.url, str(self.virtualization_type), self.vmid)
+        return url_to_vm_ui(self.conn.host, str(self.virtualization_type), self.vmid)

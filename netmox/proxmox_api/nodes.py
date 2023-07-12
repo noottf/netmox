@@ -36,7 +36,7 @@ class ProxmoxNode:
     uptime: int
 
     def get_absolute_url(self) -> str:
-        return url_to_node_ui(self.conn.url, self.node)
+        return url_to_node_ui(self.conn.host, self.node)
 
 
 def get_node_list(conn: ProxmoxConnection) -> List[ProxmoxNode]:

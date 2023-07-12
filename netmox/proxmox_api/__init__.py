@@ -43,10 +43,10 @@ def make_get_request(conn: ProxmoxConnection, path: str):
     Raises:
         requests.exceptions.RequestException: If one occurs.
     """
-    url = conn.url
+    host = conn.host
 
     response = requests.get(
-        url=api_url(url, path),
+        url=api_url(host, path),
         headers={'Authorization': f'PVEAPIToken={conn.user}@{conn.realm}!{conn.token_name}={conn.token_value}'},
         verify=False
     )
