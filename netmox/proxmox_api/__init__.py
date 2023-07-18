@@ -6,7 +6,6 @@ from netmox.models import ProxmoxConnection
 
 
 def api_url(host: str, api_path: str) -> str:
-
     if not host.endswith('/'):
         host += '/'
 
@@ -14,7 +13,6 @@ def api_url(host: str, api_path: str) -> str:
 
 
 def url_to_vm_ui(host: str, virtualization_type: str, vmid: int) -> str:
-
     if not host.endswith('/'):
         host += '/'
 
@@ -22,7 +20,6 @@ def url_to_vm_ui(host: str, virtualization_type: str, vmid: int) -> str:
 
 
 def url_to_node_ui(host: str, node_name: str) -> str:
-
     if not host.endswith('/'):
         host += '/'
 
@@ -55,13 +52,14 @@ def make_get_request(conn: ProxmoxConnection, path: str):
     return response.json()["data"]
 
 
-def make_post_request(conn: ProxmoxConnection, path: str):
+def make_post_request(conn: ProxmoxConnection, path: str, data: dict = None):
     """
     Sends a post request to the Proxmox API.
 
     Arguments:
         conn (ProxmoxConnection): The API to send the request to. A slash is appended to the URL if missing.
         path (str): The relative path of the endpoint. Should not start with a slash.
+        data (dict): Data to send within the body.
 
     Returns:
         The field 'data' of the decoded response.
@@ -74,7 +72,8 @@ def make_post_request(conn: ProxmoxConnection, path: str):
     response = requests.post(
         url=api_url(host, path),
         headers={'Authorization': f'PVEAPIToken={conn.user}@{conn.realm}!{conn.token_name}={conn.token_value}'},
-        verify=conn.verify_ssl
+        verify=conn.verify_ssl,
+        data=data
     )
 
     response.raise_for_status()

@@ -98,16 +98,30 @@ class ProxmoxVirtualMachine:
         return url_to_vm_ui(self.conn.host, str(self.virtualization_type), self.vmid)
 
 
+def create_lxc(conn: ProxmoxConnection, node: str, vmid: int, name: str):
+    data = {
+        'vmid': vmid,
+        'hostname': name,
+        'ostemplate': 'local:vztmpl/ubuntu-20.04-standard_20.04-1_amd64.tar.gz',
+        'rootfs': 'local-zfs:8'
+    }
+    return make_post_request(conn, f"nodes/{node}/lxc/", data)
+
+
+def create_qemu(conn: ProxmoxConnection, node: str, vmid: int, name: str):
+    pass  # todo
+
+
 def start_lxc(conn: ProxmoxConnection, node: str, vmid: int):
     return make_post_request(conn, f"nodes/{node}/lxc/{vmid}/status/start")
 
 
-def stop_lxc(conn: ProxmoxConnection, node: str, vmid: int):
-    return make_post_request(conn, f"nodes/{node}/lxc/{vmid}/status/stop")
-
-
 def start_qemu(conn: ProxmoxConnection, node: str, vmid: int):
     return make_post_request(conn, f"nodes/{node}/qemu/{vmid}/status/start")
+
+
+def stop_lxc(conn: ProxmoxConnection, node: str, vmid: int):
+    return make_post_request(conn, f"nodes/{node}/lxc/{vmid}/status/stop")
 
 
 def stop_qemu(conn: ProxmoxConnection, node: str, vmid: int):

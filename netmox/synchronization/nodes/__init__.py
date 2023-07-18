@@ -1,5 +1,4 @@
 from typing import List, Optional, Dict
-from dataclasses import dataclass
 
 from dcim.models import Device
 from virtualization.models import VirtualMachine
@@ -11,10 +10,8 @@ from netmox.synchronization import ComparedProperty
 from netmox.choices import Issue
 from netmox.synchronization.nodes.properties import NodePropertyComparer
 from netmox.synchronization.nodes.properties.status import NodeStatusComparer
-from netmox.synchronization.virtualmachines import VirtualMachineComparison, compare_vm_lists
 
 
-@dataclass
 class NodeComparison:
     name: str
     issue: Issue

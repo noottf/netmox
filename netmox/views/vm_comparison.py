@@ -1,8 +1,11 @@
+from django.http import HttpResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_GET, require_POST
 
 from dcim.models import Device
+from netmox.choices import ProxmoxVirtualMachineTypeChoices
 from netmox.proxmox_api.nodes import get_proxmox_virtual_machine
+from netmox.proxmox_api.virtual_machines import create_lxc, create_qemu
 from virtualization.models import VirtualMachine
 
 from netmox.models import ProxmoxConnection, ProxmoxVirtualMachineReference
@@ -37,7 +40,14 @@ def vm_comparison_create_netbox_view(request, connection_pk: int, node_name: str
 @require_POST
 def vm_comparison_create_proxmox_view(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
-    context = {}  # todo
+    ref = ProxmoxVirtualMachineReference.find(connection.cluster, node_name, vmid)
+    if ref.virtualization_type == ProxmoxVirtualMachineTypeChoices.TYPE_LXC:
+        create_lxc(connection, node_name, vmid, ref.netbox_vm.name)
+    elif ref.virtualization_type == ProxmoxVirtualMachineTypeChoices.TYPE_QEMU:
+        create_qemu(connection, node_name, vmid, ref.netbox_vm.name)
+    else:
+        raise ValueError(f"Cannot create vm with vmid '{vmid}': '{ref.virtualization_type}' is not a known \
+            virtualization type.")
 
     return render_vm_comparison(request, connection, node_name, vmid, False)
 
@@ -51,7 +61,7 @@ def vm_comparison_remove_netbox_view(request, connection_pk: int, node_name: str
     ref.delete()
     vm.delete()
 
-    return render_vm_comparison(request, connection, node_name, vmid, False)
+    return HttpResponse("")
 
 
 @require_POST
@@ -59,8 +69,7 @@ def vm_comparison_remove_proxmox_view(request, connection_pk: int, node_name: st
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
     context = {}  # todo
 
-    return render_vm_comparison(request, connection, node_name, vmid, False)
-
+    return HttpResponse("")
 
 @require_POST
 def vm_comparison_bulk_update_netbox_view(request, connection_pk: int, node_name: str, vmid: int):
