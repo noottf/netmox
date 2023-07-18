@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import List
+from typing import List, Optional
 
 from netmox.choices import ProxmoxNodeStatusChoices
 from netmox.models import ProxmoxConnection
@@ -142,7 +142,7 @@ def get_vm_list_for_node(conn: ProxmoxConnection, node: str):
     return vms
 
 
-def get_virtual_machine(conn: ProxmoxConnection, node: str, vmid: int) -> ProxmoxVirtualMachine:
+def get_proxmox_virtual_machine(conn: ProxmoxConnection, node: str, vmid: int) -> Optional[ProxmoxVirtualMachine]:
     """
     Get an LXC container or QEMU virtual machine of a specific node.
 
@@ -153,12 +153,10 @@ def get_virtual_machine(conn: ProxmoxConnection, node: str, vmid: int) -> Proxmo
 
     Returns:
         ProxmoxVirtualMachine: The virtual machine if found.
-
-    Raises:
-        TypeError: If no vm is found.
+        None: If no such virtal machine was found.
     """
     vms = get_vm_list_for_node(conn, node)
     for vm in vms:
         if vm.vmid == vmid:
             return vm
-    raise ValueError(f"Node '{node}' has no vm with vmid '{vmid}'.")
+    return None

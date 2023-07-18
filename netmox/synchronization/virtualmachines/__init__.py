@@ -52,6 +52,7 @@ def get_vm_property_comparer_by_id(comp_id: str) -> VirtualMachinePropertyCompar
     return next((comp for comp in vm_property_comparers if comp.id == comp_id))
 
 
+# todo remove
 def compare_vm_lists(netbox_vm_list: List[VirtualMachine], proxmox_vm_list: List[ProxmoxVirtualMachine]):
     netbox_vm_dict = {ProxmoxVirtualMachineReference.from_netbox_vm(vm).proxmox_vmid: vm for vm in netbox_vm_list}
     proxmox_vm_dict = {vm.vmid: vm for vm in proxmox_vm_list}

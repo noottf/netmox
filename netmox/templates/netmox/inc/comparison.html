@@ -5,8 +5,10 @@
 {% for node_comparison in node_comparison_list %}
     <div class="card">
         {% include "netmox/inc/node_comparison.html" with connection_pk=connection_pk node_comparison=node_comparison %}
-        {% for vm_comparison in node_comparison.vm_comparisons %}
-            {% include "netmox/inc/vm_comparison.html" with connection_pk=connection_pk node_name=node_comparison.name vm_comparison=vm_comparison collapsed=True %}
+        {% for vmid in node_comparison.vmids %}
+            <div data-hx-target="this" data-hx-swap="outerHTML" data-hx-trigger="load"
+                 data-hx-get="{% url 'plugins:netmox:vm_comparison_display' connection_pk=connection_pk node_name=node_comparison.name vmid=vmid %}">
+            </div>
         {% empty %}
             <div class="card-footer">
                 <div class="text-muted">No virtual machines found.</div>

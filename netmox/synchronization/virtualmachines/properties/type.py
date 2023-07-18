@@ -1,6 +1,6 @@
 from netmox.choices import get_badge_info, ProxmoxVirtualMachineTypeChoices
 from netmox.models import ProxmoxVirtualMachineReference, ProxmoxConnection
-from netmox.proxmox_api.nodes import get_virtual_machine
+from netmox.proxmox_api.nodes import get_proxmox_virtual_machine
 from virtualization.models import VirtualMachine
 
 from netmox.proxmox_api.virtual_machines import ProxmoxVirtualMachine
@@ -30,7 +30,7 @@ class VirtualMachineTypeComparer(VirtualMachinePropertyComparer):
         return ComparedProperty(self.id, self.name, netbox_value, proxmox_value, is_match)
 
     def get_proxmox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int) -> str:
-        vm = get_virtual_machine(conn, node_name, vmid)
+        vm = get_proxmox_virtual_machine(conn, node_name, vmid)
         return str(vm.virtualization_type)
 
     def get_netbox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int) -> str:

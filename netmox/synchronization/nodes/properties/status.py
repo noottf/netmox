@@ -30,7 +30,13 @@ class NodeStatusComparer(NodePropertyComparer):
 
         return ComparedProperty(self.id, self.name, netbox_value, proxmox_value, is_match)
 
-    def update_netbox(self, connection: ProxmoxConnection, node_name: str, proxmox_value: str):
+    def get_netbox_value(self, conn: ProxmoxConnection, node_name: str) -> str:
+        pass
+
+    def get_proxmox_value(self, conn: ProxmoxConnection, node_name: str) -> str:
+        pass
+
+    def update_netbox_value(self, conn: ProxmoxConnection, node_name: str, proxmox_value: str):
         node = Device.objects.get(pk=node_name)
 
         if proxmox_value == ProxmoxNodeStatusChoices.STATUS_ONLINE:
@@ -41,8 +47,8 @@ class NodeStatusComparer(NodePropertyComparer):
             raise ValueError(f"Proxmox node status '{proxmox_value}' has no netbox equivalent.")
         else:
             raise ValueError(f"The value '{proxmox_value}' is not a valid Proxmox node status.")
-
-        node.save()
-
-    def update_proxmox(self, connection: ProxmoxConnection, node_name: str, netbox_value: str):
         pass
+
+    def update_proxmox_value(self, conn: ProxmoxConnection, node_name: str, netbox_value: str):
+        pass
+
