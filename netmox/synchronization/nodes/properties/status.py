@@ -27,8 +27,17 @@ class NodeStatusComparer(NodePropertyComparer):
 
         netbox_value = get_badge_info(DeviceStatusChoices, netbox_status)
         proxmox_value = get_badge_info(ProxmoxNodeStatusChoices, proxmox_status)
+        is_editable = netbox_node is not None and proxmox_node is not None and not is_match
 
-        return ComparedProperty(self.id, self.name, netbox_value, proxmox_value, is_match)
+        return ComparedProperty(
+            id=self.id,
+            name=self.name,
+            netbox_value=netbox_value,
+            netbox_is_editable=is_editable,
+            proxmox_value=proxmox_value,
+            proxmox_is_editable=is_editable,
+            is_match=is_match
+        )
 
     def get_netbox_value(self, conn: ProxmoxConnection, node_name: str) -> str:
         pass

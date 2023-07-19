@@ -10,13 +10,14 @@
     <td>{{ property.netbox_value|humanize_megabytes }}</td>
     <td>{{ property.proxmox_value|humanize_megabytes }}</td>
     <td>
-        {% if not property.is_match and property.netbox_value is not None and property.proxmox_value is not None %}
+        {% if property.netbox_is_editable %}
             <button type="submit"
                     data-hx-post="{% url 'plugins:netmox:vm_comparison_update_netbox' connection_pk=connection_pk node_name=node_name vmid=vmid key=property.id value=property.proxmox_value %}"
                     class="btn btn-primary btn-sm">
                 <i class="mdi mdi-pencil" aria-hidden="true"></i> Update NetBox
             </button>
-
+        {% endif %}
+        {% if property.proxmox_is_editable %}
             <button type="submit"
                     data-hx-post="{% url 'plugins:netmox:vm_comparison_update_proxmox' connection_pk=connection_pk node_name=node_name vmid=vmid key=property.id value=property.netbox_value %}"
                     class="btn btn-warning btn-sm">

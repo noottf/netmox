@@ -23,11 +23,19 @@ class VirtualMachineTypeComparer(VirtualMachinePropertyComparer):
             proxmox_type = str(proxmox_vm.virtualization_type)
 
         is_match = netbox_type == proxmox_type
-
         netbox_value = get_badge_info(ProxmoxVirtualMachineTypeChoices, netbox_type)
         proxmox_value = get_badge_info(ProxmoxVirtualMachineTypeChoices, proxmox_type)
+        is_editable = netbox_vm is not None and proxmox_vm is not None and not is_match
 
-        return ComparedProperty(self.id, self.name, netbox_value, proxmox_value, is_match)
+        return ComparedProperty(
+            id=self.id,
+            name=self.name,
+            netbox_value=netbox_value,
+            netbox_is_editable=is_editable,
+            proxmox_value=proxmox_value,
+            proxmox_is_editable=False,
+            is_match=is_match
+        )
 
     def get_proxmox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int) -> str:
         vm = get_proxmox_virtual_machine(conn, node_name, vmid)
