@@ -1,10 +1,11 @@
+from netmox.choices import ProxmoxVirtualMachineTypeChoices
 from netmox.models import ProxmoxConnection, ProxmoxVirtualMachineReference
 from netmox.proxmox_api.nodes import get_proxmox_virtual_machine
 from virtualization.models import VirtualMachine
 
 from netmox.synchronization import ComparedProperty
 from netmox.synchronization.virtualmachines.properties import VirtualMachinePropertyComparer
-from netmox.proxmox_api.virtual_machines import ProxmoxVirtualMachine
+from netmox.proxmox_api.virtual_machines import ProxmoxVirtualMachine, update_lxc_config, update_qemu_config
 
 
 class VirtualMachineNameComparer(VirtualMachinePropertyComparer):
@@ -23,7 +24,7 @@ class VirtualMachineNameComparer(VirtualMachinePropertyComparer):
             netbox_value=netbox_value,
             netbox_is_editable=is_editable,
             proxmox_value=proxmox_value,
-            proxmox_is_editable=False,
+            proxmox_is_editable=is_editable,
             is_match=is_match
         )
 
@@ -41,4 +42,11 @@ class VirtualMachineNameComparer(VirtualMachinePropertyComparer):
         vm.save()
 
     def update_proxmox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int, netbox_value: str):
-        pass
+        vm_ref = ProxmoxVirtualMachineReference.find(conn.cluster, node_name, vmid)
+
+        if vm_ref.virtualization_type == ProxmoxVirtualMachineTypeChoices.TYPE_LXC:
+            update_lxc_config(conn, node_name, vmid, {"hostname": netbox_value})
+        elif vm_ref.virtualization_type == ProxmoxVirtualMachineTypeChoices.TYPE_QEMU:
+            update_qemu_config(conn, node_name, vmid, {"hostname": netbox_value})
+        else:
+            raise ValueError(f"The value '{vm_ref.virtualization_type}' is not a known virtual machine type.")

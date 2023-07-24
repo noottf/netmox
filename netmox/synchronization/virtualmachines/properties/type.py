@@ -42,8 +42,8 @@ class VirtualMachineTypeComparer(VirtualMachinePropertyComparer):
         return str(vm.virtualization_type)
 
     def get_netbox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int) -> str:
-        vm = ProxmoxVirtualMachineReference.find(conn.cluster, node_name, vmid).netbox_vm
-        return str(vm.virtualization_type)
+        ref = ProxmoxVirtualMachineReference.find(conn.cluster, node_name, vmid)
+        return str(ref.virtualization_type)
 
     def update_netbox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int, proxmox_value: str):
         vm_reference = ProxmoxVirtualMachineReference.find(conn.cluster, node_name, vmid)

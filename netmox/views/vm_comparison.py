@@ -41,6 +41,7 @@ def vm_comparison_create_netbox_view(request, connection_pk: int, node_name: str
 def vm_comparison_create_proxmox_view(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
     ref = ProxmoxVirtualMachineReference.find(connection.cluster, node_name, vmid)
+
     if ref.virtualization_type == ProxmoxVirtualMachineTypeChoices.TYPE_LXC:
         create_lxc(connection, node_name, vmid, ref.netbox_vm.name)
     elif ref.virtualization_type == ProxmoxVirtualMachineTypeChoices.TYPE_QEMU:
@@ -85,7 +86,10 @@ def vm_comparison_bulk_update_netbox_view(request, connection_pk: int, node_name
 @require_POST
 def vm_comparison_bulk_update_proxmox_view(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
-    context = {}  # todo
+
+    for comparer in vm_property_comparers:
+        value = comparer.get_netbox_value(connection, node_name, vmid)
+        comparer.update_proxmox_value(connection, node_name, vmid, value)
 
     return render_vm_comparison(request, connection, node_name, vmid, False)
 

@@ -3,7 +3,7 @@ from typing import Optional
 
 from netmox.choices import ProxmoxVirtualMachineStatusChoices, ProxmoxVirtualMachineTypeChoices
 from netmox.models import ProxmoxConnection
-from netmox.proxmox_api import url_to_vm_ui, make_post_request
+from netmox.proxmox_api import url_to_vm_ui, make_post_request, make_get_request, make_put_request
 
 
 @dataclass()
@@ -109,7 +109,11 @@ def create_lxc(conn: ProxmoxConnection, node: str, vmid: int, name: str):
 
 
 def create_qemu(conn: ProxmoxConnection, node: str, vmid: int, name: str):
-    pass  # todo
+    data = {
+        'vmid': vmid,
+        'hostname': name,
+    }
+    return make_post_request(conn, f"nodes/{node}/qemu", data)
 
 
 def start_lxc(conn: ProxmoxConnection, node: str, vmid: int):
@@ -126,3 +130,15 @@ def stop_lxc(conn: ProxmoxConnection, node: str, vmid: int):
 
 def stop_qemu(conn: ProxmoxConnection, node: str, vmid: int):
     return make_post_request(conn, f"nodes/{node}/qemu/{vmid}/status/stop")
+
+
+def update_lxc_config(conn: ProxmoxConnection, node: str, vmid: int, values: dict):
+    config = make_get_request(conn, f"nodes/{node}/lxc/{vmid}/config")
+    config.update(values)
+    return make_put_request(conn, f"nodes/{node}/lxc/{vmid}/config", config)
+
+
+def update_qemu_config(conn: ProxmoxConnection, node: str, vmid: int, values: dict):
+    config = make_get_request(conn, f"nodes/{node}/qemu/{vmid}/config")
+    config.update(values)
+    return make_put_request(conn, f"nodes/{node}/qemu/{vmid}/config", config)
