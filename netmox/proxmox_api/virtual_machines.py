@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 from typing import Optional
 
+from requests import HTTPError
+
 from netmox.choices import ProxmoxVirtualMachineStatusChoices, ProxmoxVirtualMachineTypeChoices
 from netmox.models import ProxmoxConnection
 from netmox.proxmox_api import url_to_vm_ui, make_post_request, make_get_request, make_put_request
@@ -134,8 +136,13 @@ def stop_qemu(conn: ProxmoxConnection, node: str, vmid: int):
 
 def update_lxc_config(conn: ProxmoxConnection, node: str, vmid: int, values: dict):
     config = make_get_request(conn, f"nodes/{node}/lxc/{vmid}/config")
+    print(config)
     config.update(values)
-    return make_put_request(conn, f"nodes/{node}/lxc/{vmid}/config", config)
+    print(config)
+    try:
+        return make_put_request(conn, f"nodes/{node}/lxc/{vmid}/config", config)
+    except HTTPError as e:
+        print(e.response.text)
 
 
 def update_qemu_config(conn: ProxmoxConnection, node: str, vmid: int, values: dict):

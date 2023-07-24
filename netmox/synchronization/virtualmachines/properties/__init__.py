@@ -34,6 +34,20 @@ class VirtualMachinePropertyComparer:
         pass
 
     @abstractmethod
+    def is_match(self, netbox_value, proxmox_value) -> bool:
+        """
+        Check whether the values of the property are matching.
+
+        Args:
+            netbox_value: A string representation of the value on NetBox.
+            proxmox_value: A string representation of the value on Proxmox.
+
+        Returns:
+            bool: Whether the values match or not.
+        """
+        pass
+
+    @abstractmethod
     def get_netbox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int) -> str:
         """
         Retrieves the value of the specified property from NetBox.

@@ -18,7 +18,7 @@ class VirtualMachineMemoryComparer(VirtualMachinePropertyComparer):
     def compare(self, netbox_vm: VirtualMachine, proxmox_vm: ProxmoxVirtualMachine) -> ComparedProperty:
         netbox_value = netbox_vm.memory if netbox_vm is not None else None
         proxmox_value = bytes_to_megabytes(proxmox_vm.maxmem) if proxmox_vm is not None else None
-        is_match = netbox_value == proxmox_value
+        is_match = self.is_match(netbox_value, proxmox_value)
         is_editable = netbox_vm is not None and proxmox_vm is not None and not is_match
 
         return ComparedProperty(
@@ -30,6 +30,9 @@ class VirtualMachineMemoryComparer(VirtualMachinePropertyComparer):
             proxmox_is_editable=is_editable,
             is_match=is_match
         )
+
+    def is_match(self, netbox_value: str, proxmox_value: str):
+        return netbox_value == proxmox_value
 
     def get_proxmox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int) -> str:
         vm = get_proxmox_virtual_machine(conn, node_name, vmid)

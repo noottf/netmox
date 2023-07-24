@@ -13,6 +13,22 @@ from netmox.synchronization.virtualmachines import vm_property_comparers, Virtua
     get_vm_property_comparer_by_id, VirtualMachineComparison
 
 
+def bulk_update_netbox_vm(connection, node_name, vmid):
+    for comparer in vm_property_comparers:
+        proxmox_value = comparer.get_proxmox_value(connection, node_name, vmid)
+        netbox_value = comparer.get_netbox_value(connection, node_name, vmid)
+        if not comparer.is_match(netbox_value, proxmox_value):
+            comparer.update_netbox_value(connection, node_name, vmid, proxmox_value)
+
+
+def bulk_update_proxmox_vm(connection, node_name, vmid):
+    for comparer in vm_property_comparers:
+        proxmox_value = comparer.get_proxmox_value(connection, node_name, vmid)
+        netbox_value = comparer.get_netbox_value(connection, node_name, vmid)
+        if not comparer.is_match(netbox_value, proxmox_value):
+            comparer.update_proxmox_value(connection, node_name, vmid, netbox_value)
+
+
 @require_GET
 def vm_comparison_display_view(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
@@ -30,9 +46,7 @@ def vm_comparison_create_netbox_view(request, connection_pk: int, node_name: str
     ref = ProxmoxVirtualMachineReference(netbox_vm=vm, proxmox_vmid=vmid)
     ref.save()
 
-    for comparer in vm_property_comparers:
-        value = comparer.get_proxmox_value(connection, node_name, vmid)
-        comparer.update_netbox_value(connection, node_name, vmid, value)
+    bulk_update_netbox_vm(connection, node_name, vmid)
 
     return render_vm_comparison(request, connection, node_name, vmid, False)
 
@@ -49,6 +63,8 @@ def vm_comparison_create_proxmox_view(request, connection_pk: int, node_name: st
     else:
         raise ValueError(f"Cannot create vm with vmid '{vmid}': '{ref.virtualization_type}' is not a known \
             virtualization type.")
+
+    bulk_update_proxmox_vm(connection, node_name, vmid)
 
     return render_vm_comparison(request, connection, node_name, vmid, False)
 
@@ -72,13 +88,12 @@ def vm_comparison_remove_proxmox_view(request, connection_pk: int, node_name: st
 
     return HttpResponse("")
 
+
 @require_POST
 def vm_comparison_bulk_update_netbox_view(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
 
-    for comparer in vm_property_comparers:
-        value = comparer.get_proxmox_value(connection, node_name, vmid)
-        comparer.update_netbox_value(connection, node_name, vmid, value)
+    bulk_update_netbox_vm(connection, node_name, vmid)
 
     return render_vm_comparison(request, connection, node_name, vmid, False)
 
@@ -87,9 +102,7 @@ def vm_comparison_bulk_update_netbox_view(request, connection_pk: int, node_name
 def vm_comparison_bulk_update_proxmox_view(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
 
-    for comparer in vm_property_comparers:
-        value = comparer.get_netbox_value(connection, node_name, vmid)
-        comparer.update_proxmox_value(connection, node_name, vmid, value)
+    bulk_update_proxmox_vm(connection, node_name, vmid)
 
     return render_vm_comparison(request, connection, node_name, vmid, False)
 

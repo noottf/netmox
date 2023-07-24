@@ -22,7 +22,7 @@ class VirtualMachineTypeComparer(VirtualMachinePropertyComparer):
         if proxmox_vm is not None:
             proxmox_type = str(proxmox_vm.virtualization_type)
 
-        is_match = netbox_type == proxmox_type
+        is_match = self.is_match(netbox_type, proxmox_type)
         netbox_value = get_badge_info(ProxmoxVirtualMachineTypeChoices, netbox_type)
         proxmox_value = get_badge_info(ProxmoxVirtualMachineTypeChoices, proxmox_type)
         is_editable = netbox_vm is not None and proxmox_vm is not None and not is_match
@@ -36,6 +36,9 @@ class VirtualMachineTypeComparer(VirtualMachinePropertyComparer):
             proxmox_is_editable=False,
             is_match=is_match
         )
+
+    def is_match(self, netbox_value: str, proxmox_value: str):
+        return netbox_value == proxmox_value
 
     def get_proxmox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int) -> str:
         vm = get_proxmox_virtual_machine(conn, node_name, vmid)

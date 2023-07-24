@@ -23,14 +23,7 @@ class VirtualMachineStatusComparer(VirtualMachinePropertyComparer):
         if proxmox_vm is not None:
             proxmox_status = proxmox_vm.status
 
-        is_match = True
-
-        if netbox_status is None or proxmox_status is None:
-            is_match = False
-        elif netbox_status == VirtualMachineStatusChoices.STATUS_ACTIVE:
-            is_match = proxmox_status == ProxmoxVirtualMachineStatusChoices.STATUS_RUNNING
-        elif netbox_status == VirtualMachineStatusChoices.STATUS_OFFLINE:
-            is_match = proxmox_status == ProxmoxVirtualMachineStatusChoices.STATUS_STOPPED
+        is_match = self.is_match(netbox_status, proxmox_status)
 
         netbox_value = get_badge_info(VirtualMachineStatusChoices, netbox_status)
         proxmox_value = get_badge_info(ProxmoxVirtualMachineStatusChoices, proxmox_status)
@@ -45,6 +38,16 @@ class VirtualMachineStatusComparer(VirtualMachinePropertyComparer):
             proxmox_is_editable=is_editable,
             is_match=is_match
         )
+
+    def is_match(self, netbox_value, proxmox_value):
+        if netbox_value is None or proxmox_value is None:
+            return False
+        elif netbox_value == VirtualMachineStatusChoices.STATUS_ACTIVE:
+            return proxmox_value == ProxmoxVirtualMachineStatusChoices.STATUS_RUNNING
+        elif netbox_value == VirtualMachineStatusChoices.STATUS_OFFLINE:
+            return proxmox_value == ProxmoxVirtualMachineStatusChoices.STATUS_STOPPED
+        else:
+            return True
 
     def get_proxmox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int) -> str:
         vm = get_proxmox_virtual_machine(conn, node_name, vmid)
