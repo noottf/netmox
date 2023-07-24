@@ -136,13 +136,8 @@ def stop_qemu(conn: ProxmoxConnection, node: str, vmid: int):
 
 def update_lxc_config(conn: ProxmoxConnection, node: str, vmid: int, values: dict):
     config = make_get_request(conn, f"nodes/{node}/lxc/{vmid}/config")
-    print(config)
     config.update(values)
-    print(config)
-    try:
-        return make_put_request(conn, f"nodes/{node}/lxc/{vmid}/config", config)
-    except HTTPError as e:
-        print(e.response.text)
+    return make_put_request(conn, f"nodes/{node}/lxc/{vmid}/config", config)
 
 
 def update_qemu_config(conn: ProxmoxConnection, node: str, vmid: int, values: dict):
