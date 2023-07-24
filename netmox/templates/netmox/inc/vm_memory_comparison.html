@@ -7,8 +7,20 @@
 {% load helpers %}
 <tr class="{% if not property.is_match %}netmox_slightly-red{% endif %}">
     <th>{{ property.name|placeholder }}</th>
-    <td>{{ property.netbox_value|humanize_megabytes }}</td>
-    <td>{{ property.proxmox_value|humanize_megabytes }}</td>
+    <td>
+        {% if property.netbox_value is None %}
+            {{ ""|placeholder }}
+        {% else %}
+            {{ property.netbox_value|humanize_megabytes }}
+        {% endif %}
+    </td>
+    <td>
+        {% if property.proxmox_value is None %}
+            {{ ""|placeholder }}
+        {% else %}
+            {{ property.proxmox_value|humanize_megabytes }}
+        {% endif %}
+    </td>
     <td>
         {% if property.netbox_is_editable %}
             <button type="submit"

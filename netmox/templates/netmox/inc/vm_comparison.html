@@ -64,24 +64,24 @@
     <div class="{% if collapsed %}collapse {% endif %}netmox_collapse-body" id="netmox_vm-{{ vm_comparison.vmid }}">
         <table class="table">
             <tr>
-                <th style="width: 28%">
+                <th style="width: 25%">
                     Property
                 </th>
-                <td style="width: 28%">
+                <td style="width: 25%">
                     {% if vm_comparison.netbox_vm is not None %}
                         <a href="{{ vm_comparison.netbox_vm.get_absolute_url }}"> NetBox </a>
                     {% else %}
                         NetBox
                     {% endif %}
                 </td>
-                <td style="width: 28%">
+                <td style="width: 25%">
                     {% if vm_comparison.proxmox_vm is not None %}
                         <a href="{{ vm_comparison.proxmox_vm.get_absolute_url }}"> Proxmox </a>
                     {% else %}
                         Proxmox
                     {% endif %}
                 </td>
-                <td style="width: 16%">
+                <td style="width: 25%">
 
                 </td>
             </tr>
