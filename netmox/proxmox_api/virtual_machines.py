@@ -1,8 +1,6 @@
 from dataclasses import dataclass
 from typing import Optional
 
-from requests import HTTPError
-
 from netmox.choices import ProxmoxVirtualMachineStatusChoices, ProxmoxVirtualMachineTypeChoices
 from netmox.models import ProxmoxConnection
 from netmox.proxmox_api import url_to_vm_ui, make_post_request, make_get_request, make_put_request
@@ -132,6 +130,21 @@ def stop_lxc(conn: ProxmoxConnection, node: str, vmid: int):
 
 def stop_qemu(conn: ProxmoxConnection, node: str, vmid: int):
     return make_post_request(conn, f"nodes/{node}/qemu/{vmid}/status/stop")
+
+
+def update_vm_config(
+        conn: ProxmoxConnection,
+        node: str,
+        vmid: int,
+        virtualization_type: ProxmoxVirtualMachineTypeChoices,
+        values: dict
+):
+    if virtualization_type == ProxmoxVirtualMachineTypeChoices.TYPE_LXC:
+        update_lxc_config(conn, node, vmid, values)
+    elif virtualization_type == ProxmoxVirtualMachineTypeChoices.TYPE_QEMU:
+        update_qemu_config(conn, node, vmid, values)
+    else:
+        raise ValueError(f"The value '{virtualization_type}' is not a known virtual machine type.")
 
 
 def update_lxc_config(conn: ProxmoxConnection, node: str, vmid: int, values: dict):

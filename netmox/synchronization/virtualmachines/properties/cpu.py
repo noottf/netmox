@@ -27,6 +27,9 @@ class VirtualMachineCpusComparer(VirtualMachinePropertyComparer):
             is_match=is_match
         )
 
+    def is_match(self, netbox_value: str, proxmox_value: str):
+        return netbox_value == proxmox_value
+
     def get_proxmox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int) -> str:
         vm = get_proxmox_virtual_machine(conn, node_name, vmid)
         return str(vm.cpus)
