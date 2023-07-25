@@ -11,7 +11,14 @@ class VirtualMachineCpusComparer(VirtualMachinePropertyComparer):
     id = "cpus"
     name = "Virtual CPUs"
 
-    def compare(self, netbox_vm: VirtualMachine, proxmox_vm: ProxmoxVirtualMachine) -> ComparedProperty:
+    def compare(
+            self,
+            conn: ProxmoxConnection,
+            node_name: str,
+            vmid: int,
+            netbox_vm: VirtualMachine,
+            proxmox_vm: ProxmoxVirtualMachine
+    ) -> ComparedProperty:
         netbox_value = netbox_vm.vcpus if netbox_vm is not None else None
         proxmox_value = proxmox_vm.cpus if proxmox_vm is not None else None
         is_match = netbox_value == proxmox_value

@@ -24,14 +24,14 @@
     <td>
         {% if property.netbox_is_editable %}
             <button type="submit"
-                    data-hx-post="{% url 'plugins:netmox:vm_comparison_update_netbox' connection_pk=connection_pk node_name=node_name vmid=vmid key=property.id value=property.proxmox_value %}"
+                    data-hx-post="{% url 'plugins:netmox:vm_comparison_update_netbox' connection_pk=connection_pk node_name=node_name vmid=vmid key=property.id %}"
                     class="btn btn-primary btn-sm">
                 <i class="mdi mdi-pencil" aria-hidden="true"></i> Update NetBox
             </button>
         {% endif %}
         {% if property.proxmox_is_editable %}
             <button type="submit"
-                    data-hx-post="{% url 'plugins:netmox:vm_comparison_update_proxmox' connection_pk=connection_pk node_name=node_name vmid=vmid key=property.id value=property.netbox_value %}"
+                    data-hx-post="{% url 'plugins:netmox:vm_comparison_update_proxmox' connection_pk=connection_pk node_name=node_name vmid=vmid key=property.id %}"
                     class="btn btn-warning btn-sm">
                 <i class="mdi mdi-pencil" aria-hidden="true"></i> Update Proxmox
             </button>

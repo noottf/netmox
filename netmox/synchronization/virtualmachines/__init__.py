@@ -1,5 +1,7 @@
 from typing import List, Optional, Dict
 
+from netmox.models import ProxmoxConnection, ProxmoxVirtualMachineReference
+from netmox.proxmox_api.nodes import get_proxmox_virtual_machine
 from netmox.synchronization.virtualmachines.properties.cpu import VirtualMachineCpusComparer
 from netmox.synchronization.virtualmachines.properties.memory import VirtualMachineMemoryComparer
 from virtualization.models import VirtualMachine
@@ -20,11 +22,18 @@ class VirtualMachineComparison:
     proxmox_vm: Optional[ProxmoxVirtualMachine]
     properties: Dict[str, ComparedProperty]
 
-    def __init__(self, vmid: int, netbox_vm: Optional[VirtualMachine], proxmox_vm: Optional[ProxmoxVirtualMachine]):
+    def __init__(self, conn: ProxmoxConnection, node_name: str, vmid: int):
         self.vmid = vmid
+
+        netbox_vm_ref = ProxmoxVirtualMachineReference.find(conn.cluster, node_name, vmid)
+        netbox_vm = netbox_vm_ref.netbox_vm if netbox_vm_ref is not None else None
+        proxmox_vm = get_proxmox_virtual_machine(conn, node_name, vmid)
+
         self.netbox_vm = netbox_vm
         self.proxmox_vm = proxmox_vm
-        self.properties = {comp.id: comp.compare(netbox_vm, proxmox_vm) for comp in vm_property_comparers}
+        self.properties = {
+            comp.id: comp.compare(conn, node_name, vmid, netbox_vm, proxmox_vm) for comp in vm_property_comparers
+        }
 
         all_properties_are_matches = all(value.is_match for key, value in self.properties.items())
 

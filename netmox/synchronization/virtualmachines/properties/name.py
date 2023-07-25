@@ -11,7 +11,14 @@ class VirtualMachineNameComparer(VirtualMachinePropertyComparer):
     id = "name"
     name = "Name"
 
-    def compare(self, netbox_vm: VirtualMachine, proxmox_vm: ProxmoxVirtualMachine) -> ComparedProperty:
+    def compare(
+            self,
+            conn: ProxmoxConnection,
+            node_name: str,
+            vmid: int,
+            netbox_vm: VirtualMachine,
+            proxmox_vm: ProxmoxVirtualMachine
+    ) -> ComparedProperty:
         netbox_value = netbox_vm.name if netbox_vm is not None else None
         proxmox_value = proxmox_vm.name if proxmox_vm is not None else None
         is_match = self.is_match(netbox_value, proxmox_value)

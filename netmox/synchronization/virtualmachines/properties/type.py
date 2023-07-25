@@ -12,7 +12,14 @@ class VirtualMachineTypeComparer(VirtualMachinePropertyComparer):
     id = "type"
     name = "Virtualization Type"
 
-    def compare(self, netbox_vm: VirtualMachine, proxmox_vm: ProxmoxVirtualMachine) -> ComparedProperty:
+    def compare(
+            self,
+            conn: ProxmoxConnection,
+            node_name: str,
+            vmid: int,
+            netbox_vm: VirtualMachine,
+            proxmox_vm: ProxmoxVirtualMachine
+    ) -> ComparedProperty:
         netbox_type = None
         proxmox_type = None
 

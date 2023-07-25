@@ -13,7 +13,14 @@ class VirtualMachineStatusComparer(VirtualMachinePropertyComparer):
     id = "status"
     name = "Status"
 
-    def compare(self, netbox_vm: VirtualMachine, proxmox_vm: ProxmoxVirtualMachine) -> ComparedProperty:
+    def compare(
+            self,
+            conn: ProxmoxConnection,
+            node_name: str,
+            vmid: int,
+            netbox_vm: VirtualMachine,
+            proxmox_vm: ProxmoxVirtualMachine
+    ) -> ComparedProperty:
         netbox_status = None
         proxmox_status = None
 

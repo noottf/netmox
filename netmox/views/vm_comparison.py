@@ -130,11 +130,7 @@ def vm_comparison_update_proxmox_view(request, connection_pk: int, node_name: st
 
 
 def render_vm_comparison(request, connection, node_name, vmid, collapsed):
-    netbox_vm_ref = ProxmoxVirtualMachineReference.find(connection.cluster, node_name, vmid)
-    netbox_vm = netbox_vm_ref.netbox_vm if netbox_vm_ref is not None else None
-    proxmox_vm = get_proxmox_virtual_machine(connection, node_name, vmid)
-
-    vm_comparison = VirtualMachineComparison(vmid, netbox_vm, proxmox_vm)
+    vm_comparison = VirtualMachineComparison(connection, node_name, vmid)
 
     context = {
         "connection_pk": connection.pk,

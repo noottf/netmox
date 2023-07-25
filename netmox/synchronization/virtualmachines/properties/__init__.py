@@ -20,11 +20,21 @@ class VirtualMachinePropertyComparer:
     name: str
 
     @abstractmethod
-    def compare(self, netbox_vm: VirtualMachine, proxmox_vm: ProxmoxVirtualMachine) -> ComparedProperty:
+    def compare(
+            self,
+            conn: ProxmoxConnection,
+            node_name: str,
+            vmid: int,
+            netbox_vm: VirtualMachine,
+            proxmox_vm: ProxmoxVirtualMachine
+    ) -> ComparedProperty:
         """
         Compares the specified property between a NetBox virtual machine and a Proxmox virtual machine.
 
         Parameters:
+            conn (ProxmoxConnection): The Proxmox connection object.
+            node_name (str): The name of the node (device).
+            vmid (int): The ID of the virtual machine.
             netbox_vm (VirtualMachine): The virtual machine from NetBox.
             proxmox_vm (ProxmoxVirtualMachine): The virtual machine from Proxmox.
 

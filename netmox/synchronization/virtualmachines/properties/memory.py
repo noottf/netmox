@@ -15,7 +15,14 @@ class VirtualMachineMemoryComparer(VirtualMachinePropertyComparer):
     id = "memory"
     name = "Memory"
 
-    def compare(self, netbox_vm: VirtualMachine, proxmox_vm: ProxmoxVirtualMachine) -> ComparedProperty:
+    def compare(
+            self,
+            conn: ProxmoxConnection,
+            node_name: str,
+            vmid: int,
+            netbox_vm: VirtualMachine,
+            proxmox_vm: ProxmoxVirtualMachine
+    ) -> ComparedProperty:
         netbox_value = netbox_vm.memory if netbox_vm is not None else None
         proxmox_value = bytes_to_megabytes(proxmox_vm.maxmem) if proxmox_vm is not None else None
         is_match = self.is_match(netbox_value, proxmox_value)
