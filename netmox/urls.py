@@ -90,10 +90,10 @@ urlpatterns = [
     path('htmx/connection/<int:connection_pk>/node/<str:node_name>/vm/<int:vmid>/bulk-update-proxmox/',
          vm_comparison_bulk_update_proxmox_view,
          name='vm_comparison_bulk_update_proxmox'),
-    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/vm/<int:vmid>/update-netbox/<str:key>/<str:value>/',
+    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/vm/<int:vmid>/update-netbox/<str:key>/',
          vm_comparison_update_netbox_view,
          name='vm_comparison_update_netbox'),
-    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/vm/<int:vmid>/update-proxmox/<str:key>/<str:value>/',
+    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/vm/<int:vmid>/update-proxmox/<str:key>/',
          vm_comparison_update_proxmox_view,
          name='vm_comparison_update_proxmox'),
 

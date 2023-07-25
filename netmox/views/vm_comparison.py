@@ -108,18 +108,22 @@ def vm_comparison_bulk_update_proxmox_view(request, connection_pk: int, node_nam
 
 
 @require_POST
-def vm_comparison_update_netbox_view(request, connection_pk: int, node_name: str, vmid: int, key: str, value: str):
+def vm_comparison_update_netbox_view(request, connection_pk: int, node_name: str, vmid: int, key: str):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
     comparer: VirtualMachinePropertyComparer = get_vm_property_comparer_by_id(key)
+
+    value = comparer.get_proxmox_value(connection, node_name, vmid)
     comparer.update_netbox_value(connection, node_name, vmid, value)
 
     return render_vm_comparison(request, connection, node_name, vmid, False)
 
 
 @require_POST
-def vm_comparison_update_proxmox_view(request, connection_pk: int, node_name: str, vmid: int, key: str, value: str):
+def vm_comparison_update_proxmox_view(request, connection_pk: int, node_name: str, vmid: int, key: str):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
     comparer: VirtualMachinePropertyComparer = get_vm_property_comparer_by_id(key)
+
+    value = comparer.get_netbox_value(connection, node_name, vmid)
     comparer.update_proxmox_value(connection, node_name, vmid, value)
 
     return render_vm_comparison(request, connection, node_name, vmid, False)
