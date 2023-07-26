@@ -132,6 +132,20 @@ def stop_qemu(conn: ProxmoxConnection, node: str, vmid: int):
     return make_post_request(conn, f"nodes/{node}/qemu/{vmid}/status/stop")
 
 
+def get_vm_config(
+        conn: ProxmoxConnection,
+        node: str,
+        vmid: int,
+        virtualization_type: ProxmoxVirtualMachineTypeChoices,
+):
+    if virtualization_type == ProxmoxVirtualMachineTypeChoices.TYPE_LXC:
+        return make_get_request(conn, f"nodes/{node}/lxc/{vmid}/config")
+    elif virtualization_type == ProxmoxVirtualMachineTypeChoices.TYPE_QEMU:
+        return make_get_request(conn, f"nodes/{node}/qemu/{vmid}/config")
+    else:
+        raise ValueError(f"The value '{virtualization_type}' is not a known virtual machine type.")
+
+
 def update_vm_config(
         conn: ProxmoxConnection,
         node: str,
