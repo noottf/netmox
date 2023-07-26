@@ -6,14 +6,22 @@
 {% endcomment %}
 <div data-hx-target="this" data-hx-swap="outerHTML">
     <div data-bs-toggle="collapse" data-bs-target="#netmox_vm-{{ vm_comparison.vmid }}"
-         class="netmox_collapse-header{% if vm_comparison.issue != "none" %} netmox_slightly-red{% endif %}">
-        <h6 style="margin: 0; padding-block: 0.25rem">
+         class="netmox_vm-comparison{% if vm_comparison.issue != "none" %} netmox_slightly-red{% endif %}">
+        <h6 class="netmox_vm-comparison-title">
             <i class="mdi mdi-monitor" aria-hidden="true" style="padding-right: 0.5rem"></i>
             <span>{{ vm_comparison.vmid }}</span>
         </h6>
         {% if vm_comparison.issue == "mismatch" %}
             <span>Mismatching properties</span>
-            <div>
+        {% elif vm_comparison.issue == "netbox_missing" %}
+            <span>Missing on NetBox</span>
+        {% elif vm_comparison.issue == "proxmox_missing" %}
+            <span>Missing on Proxmox</span>
+        {% else %}
+            <span></span>
+        {% endif %}
+        <div>
+            {% if vm_comparison.issue == "mismatch" %}
                 <button type="submit"
                         data-hx-post="{% url 'plugins:netmox:vm_comparison_bulk_update_netbox' connection_pk=connection_pk node_name=node_name vmid=vm_comparison.vmid %}"
                         class="btn btn-primary btn-sm"
@@ -26,10 +34,7 @@
                 >
                     <i class="mdi mdi-pencil" aria-hidden="true"></i> Update Proxmox
                 </button>
-            </div>
-        {% elif vm_comparison.issue == "netbox_missing" %}
-            <span>Missing on NetBox</span>
-            <div>
+            {% elif vm_comparison.issue == "netbox_missing" %}
                 <button type="submit"
                         data-hx-post="{% url 'plugins:netmox:vm_comparison_create_netbox' connection_pk=connection_pk node_name=node_name vmid=vm_comparison.vmid %}"
                         class="btn btn-primary btn-sm"
@@ -42,10 +47,7 @@
                 >
                     <i class="mdi mdi-pencil" aria-hidden="true"></i> Update Proxmox
                 </button>
-            </div>
-        {% elif vm_comparison.issue == "proxmox_missing" %}
-            <span>Missing on Proxmox</span>
-            <div>
+            {% elif vm_comparison.issue == "proxmox_missing" %}
                 <button type="submit"
                         data-hx-post="{% url 'plugins:netmox:vm_comparison_remove_netbox' connection_pk=connection_pk node_name=node_name vmid=vm_comparison.vmid %}"
                         class="btn btn-primary btn-sm"
@@ -58,10 +60,17 @@
                 >
                     <i class="mdi mdi-pencil" aria-hidden="true"></i> Update Proxmox
                 </button>
-            </div>
-        {% endif %}
+            {% endif %}
+            <button type="submit"
+                    data-hx-get="{% url 'plugins:netmox:vm_comparison_display' connection_pk=connection_pk node_name=node_name vmid=vm_comparison.vmid %}"
+                    class="btn btn-secondary btn-sm"
+            >
+                <i class="mdi mdi-refresh" aria-hidden="true"></i> Refresh
+            </button>
+        </div>
     </div>
-    <div class="{% if collapsed %}collapse {% endif %}netmox_collapse-body" id="netmox_vm-{{ vm_comparison.vmid }}">
+    <div class="{% if collapsed %}collapse {% endif %}netmox_vm-comparison-body"
+         id="netmox_vm-{{ vm_comparison.vmid }}">
         <table class="table">
             <tr>
                 <th style="width: 25%">

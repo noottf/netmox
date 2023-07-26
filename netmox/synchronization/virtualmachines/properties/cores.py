@@ -11,14 +11,17 @@ class VirtualMachineCoresComparer(VirtualMachinePropertyComparer):
     def is_match(self, netbox_value: str, proxmox_value: str):
         return netbox_value == proxmox_value
 
-    def get_proxmox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int):
-        virtualization_type = ProxmoxVirtualMachineReference.find(conn.cluster, node_name, vmid).virtualization_type
-        config = get_vm_config(conn, node_name, vmid, virtualization_type)
-        return config.get('cores', None)
-
     def get_netbox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int):
         vm = ProxmoxVirtualMachineReference.find(conn.cluster, node_name, vmid).netbox_vm
         return int(vm.vcpus)
+
+    def get_proxmox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int):
+        ref = ProxmoxVirtualMachineReference.find(conn.cluster, node_name, vmid)
+        if ref is None:
+            return None
+        else:
+            config = get_vm_config(conn, node_name, vmid, ref.virtualization_type)
+        return config.get('cores', None)
 
     def update_netbox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int, proxmox_value):
         vm = ProxmoxVirtualMachineReference.find(conn.cluster, node_name, vmid).netbox_vm

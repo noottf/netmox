@@ -6,11 +6,11 @@
     <div class="card">
         {% include "netmox/inc/node_comparison.html" with connection_pk=connection_pk node_comparison=node_comparison %}
         {% for vmid in node_comparison.vmids %}
-            <div data-hx-target="this" data-hx-swap="outerHTML" data-hx-trigger="load"
+            <div data-hx-target="this" data-hx-swap="outerHTML" data-hx-trigger="intersect once"
                  data-hx-get="{% url 'plugins:netmox:vm_comparison_display' connection_pk=connection_pk node_name=node_comparison.name vmid=vmid %}">
 
-                <div class="netmox_collapse-header">
-                    <h6 style="margin: 0; padding-block: 0.25rem">
+                <div class="netmox_vm-comparison">
+                    <h6 class="netmox_vm-comparison-title">
                         <i class="mdi mdi-monitor" aria-hidden="true" style="padding-right: 0.5rem"></i>
                         <span>{{ vmid }}</span>
                     </h6>

@@ -11,7 +11,7 @@
 {% endblock %}
 
 {% block content %}
-    <div class="row mb-3">
+    <div id="netmox" class="row mb-3">
         <div class="col col-md12">
             <div class="card">
                 <h5 class="card-header">Comparison</h5>
@@ -32,7 +32,7 @@
 
 {% block javascript %}
     <style>
-        .netmox_collapse-header {
+        #netmox .netmox_vm-comparison {
             display: grid;
             grid-template-columns: 1fr 1fr auto;
             align-items: center;
@@ -42,25 +42,26 @@
             cursor: pointer;
         }
 
-        .netmox_collapse-header:hover {
+        #netmox .netmox_vm-comparison:hover {
             background-color: var(--nbx-sidebar-link-hover-bg);
         }
 
-        .netmox_collapse-body {
+        #netmox .netmox_vm-comparison-title {
+            margin: 0;
+            padding-block: 0.25rem;
+        }
+
+        #netmox .netmox_vm-comparison-body {
             display: block;
             padding-inline: 1rem;
         }
 
-        body:has(.netmox_hide-control:checked) .netmox_hide-target {
+        #netmox .netmox_vm-comparison-body.collapse:not(.show) {
             display: none;
         }
 
-        .netmox_slightly-red {
+        #netmox .netmox_slightly-red {
             background-color: hsla(0, 100%, 50%, 15%)
-        }
-
-        .netmox_very-red {
-            background-color: hsla(0, 100%, 50%, 50%)
         }
     </style>
 {% endblock %}

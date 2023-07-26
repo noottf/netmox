@@ -16,9 +16,12 @@ class VirtualMachineMemoryComparer(VirtualMachinePropertyComparer):
         return vm.memory
 
     def get_proxmox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int):
-        virtualization_type = ProxmoxVirtualMachineReference.find(conn.cluster, node_name, vmid).virtualization_type
-        config = get_vm_config(conn, node_name, vmid, virtualization_type)
-        return config.get('memory', None)
+        ref = ProxmoxVirtualMachineReference.find(conn.cluster, node_name, vmid)
+        if ref is None:
+            return None
+        else:
+            config = get_vm_config(conn, node_name, vmid, ref.virtualization_type)
+            return config.get('memory', None)
 
     def update_netbox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int, proxmox_value: str):
         vm = ProxmoxVirtualMachineReference.find(conn.cluster, node_name, vmid).netbox_vm
