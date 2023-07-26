@@ -2,7 +2,7 @@ from typing import List, Optional, Dict
 
 from netmox.models import ProxmoxConnection, ProxmoxVirtualMachineReference
 from netmox.proxmox_api.nodes import get_proxmox_virtual_machine
-from netmox.synchronization.virtualmachines.properties.cpu import VirtualMachineCpusComparer
+from netmox.synchronization.virtualmachines.properties.cores import VirtualMachineCoresComparer
 from netmox.synchronization.virtualmachines.properties.memory import VirtualMachineMemoryComparer
 from virtualization.models import VirtualMachine
 
@@ -51,7 +51,7 @@ vm_property_comparers: List[VirtualMachinePropertyComparer] = [
     VirtualMachineNameComparer(),
     VirtualMachineTypeComparer(),
     VirtualMachineStatusComparer(),
-    VirtualMachineCpusComparer(),
+    VirtualMachineCoresComparer(),
     VirtualMachineMemoryComparer(),
 ]
 
