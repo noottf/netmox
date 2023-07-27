@@ -1,18 +1,18 @@
 from typing import List, Optional, Dict
-
-from netmox.models import ProxmoxConnection, ProxmoxVirtualMachineReference
-from netmox.proxmox_api.nodes import get_proxmox_virtual_machine
-from netmox.synchronization.virtualmachines.properties.cores import VirtualMachineCoresComparer
-from netmox.synchronization.virtualmachines.properties.memory import VirtualMachineMemoryComparer
 from virtualization.models import VirtualMachine
 
-from netmox.proxmox_api.virtual_machines import ProxmoxVirtualMachine
 from netmox.choices import Issue
+from netmox.models import ProxmoxConnection, ProxmoxVirtualMachineReference
+from netmox.proxmox_api.nodes import get_proxmox_virtual_machine
+from netmox.proxmox_api.virtual_machines import ProxmoxVirtualMachine
 from netmox.synchronization import ComparedProperty
 from netmox.synchronization.virtualmachines.properties import VirtualMachinePropertyComparer
 from netmox.synchronization.virtualmachines.properties.name import VirtualMachineNameComparer
+from netmox.synchronization.virtualmachines.properties.description import VirtualMachineDescriptionComparer
 from netmox.synchronization.virtualmachines.properties.status import VirtualMachineStatusComparer
 from netmox.synchronization.virtualmachines.properties.type import VirtualMachineTypeComparer
+from netmox.synchronization.virtualmachines.properties.cores import VirtualMachineCoresComparer
+from netmox.synchronization.virtualmachines.properties.memory import VirtualMachineMemoryComparer
 
 
 class VirtualMachineComparison:
@@ -49,6 +49,7 @@ class VirtualMachineComparison:
 
 vm_property_comparers: List[VirtualMachinePropertyComparer] = [
     VirtualMachineNameComparer(),
+    VirtualMachineDescriptionComparer(),
     VirtualMachineTypeComparer(),
     VirtualMachineStatusComparer(),
     VirtualMachineCoresComparer(),

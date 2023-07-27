@@ -32,7 +32,7 @@
 
                 </td>
             </tr>
-            {% include "netmox/inc/node_status_comparison.html" with connection_pk=connection_pk node_name=node_comparison.name property=node_comparison.properties.status %}
+            {% include "netmox/inc/node_comparison/status.html" with connection_pk=connection_pk node_name=node_comparison.name property=node_comparison.properties.status %}
         </table>
     </div>
 </div>

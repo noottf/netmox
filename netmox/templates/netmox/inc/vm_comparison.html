@@ -94,11 +94,12 @@
 
                 </td>
             </tr>
-            {% include "netmox/inc/vm_name_comparison.html" with connection_pk=connection_pk node_name=node_name vmid=vm_comparison.vmid property=vm_comparison.properties.name %}
-            {% include "netmox/inc/vm_type_comparison.html" with connection_pk=connection_pk node_name=node_name vmid=vm_comparison.vmid property=vm_comparison.properties.type %}
-            {% include "netmox/inc/vm_status_comparison.html" with connection_pk=connection_pk node_name=node_name vmid=vm_comparison.vmid property=vm_comparison.properties.status %}
-            {% include "netmox/inc/vm_cores_comparison.html" with connection_pk=connection_pk node_name=node_name vmid=vm_comparison.vmid property=vm_comparison.properties.cores %}
-            {% include "netmox/inc/vm_memory_comparison.html" with connection_pk=connection_pk node_name=node_name vmid=vm_comparison.vmid property=vm_comparison.properties.memory %}
+            {% include "netmox/inc/vm_comparison/name.html" with connection_pk=connection_pk node_name=node_name vmid=vm_comparison.vmid property=vm_comparison.properties.name %}
+            {% include "netmox/inc/vm_comparison/description.html" with connection_pk=connection_pk node_name=node_name vmid=vm_comparison.vmid property=vm_comparison.properties.description %}
+            {% include "netmox/inc/vm_comparison/type.html" with connection_pk=connection_pk node_name=node_name vmid=vm_comparison.vmid property=vm_comparison.properties.type %}
+            {% include "netmox/inc/vm_comparison/status.html" with connection_pk=connection_pk node_name=node_name vmid=vm_comparison.vmid property=vm_comparison.properties.status %}
+            {% include "netmox/inc/vm_comparison/cores.html" with connection_pk=connection_pk node_name=node_name vmid=vm_comparison.vmid property=vm_comparison.properties.cores %}
+            {% include "netmox/inc/vm_comparison/memory.html" with connection_pk=connection_pk node_name=node_name vmid=vm_comparison.vmid property=vm_comparison.properties.memory %}
         </table>
     </div>
 </div>
