@@ -16,11 +16,7 @@ menu_items = (
         ]
     ),
     PluginMenuItem(
-        link='plugins:netmox:proxmoxconnection_add',
-        link_text='Discrepancies',
-    ),
-    PluginMenuItem(
-        link='plugins:netmox:proxmoxconnection_add',
-        link_text='Changelog',
+        link='plugins:netmox:history',
+        link_text='History',
     ),
 )

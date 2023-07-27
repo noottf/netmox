@@ -4,8 +4,8 @@ from utilities.views import ViewTab
 from netbox.views import generic
 
 from netmox.forms import ProxmoxConnectionForm, ProxmoxVirtualMachineReferenceForm
-from netmox.models import ProxmoxVirtualMachineReference, ProxmoxConnection
-from netmox.tables import ProxmoxConnectionTable
+from netmox.models import ProxmoxVirtualMachineReference, ProxmoxConnection, NetmoxObjectChange
+from netmox.tables import ProxmoxConnectionTable, NetmoxObjectChangeTable
 from netmox.proxmox_api import version
 from netmox.synchronization.nodes import compare_node_lists
 
@@ -45,7 +45,7 @@ class ProxmoxConnectionDeleteView(generic.ObjectDeleteView):
 
 class ProxmoxClusterComparisonView(generic.ObjectView):
     queryset = ProxmoxConnection.objects.all()
-    template_name = 'netmox/comparison.html'
+    template_name = 'netmox/proxmoxconnection_comparison.html'
     tab = ViewTab("Comparison")
 
     def get_extra_context(self, request, instance: ProxmoxConnection):
@@ -63,3 +63,8 @@ class ProxmoxVirtualMachineReferenceEditView(generic.ObjectEditView):
 
 class ProxmoxVirtualMachineReferenceDeleteView(generic.ObjectDeleteView):
     queryset = ProxmoxVirtualMachineReference.objects.all()
+
+
+class NetmoxObjectChangeListView(generic.ObjectListView):
+    queryset = NetmoxObjectChange.objects.all()
+    table = NetmoxObjectChangeTable

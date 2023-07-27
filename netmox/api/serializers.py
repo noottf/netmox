@@ -1,9 +1,11 @@
+from extras.choices import ObjectChangeActionChoices
 from netbox.api.fields import ChoiceField
+from netmox.api.nested_serializers import NestedProxmoxConnectionSerializer
 from virtualization.api.nested_serializers import NestedVirtualMachineSerializer, NestedClusterSerializer
 from netbox.api.serializers import NetBoxModelSerializer
 
 from netmox import models
-from netmox.choices import ProxmoxVirtualMachineTypeChoices
+from netmox.choices import ProxmoxVirtualMachineTypeChoices, NetmoxObjectChangeTypeChoices
 
 
 # Serializers must be named f'{model}Serializer' in order to be found by NetBox when using the edit or delete dialog.
@@ -15,7 +17,7 @@ class ProxmoxConnectionSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = models.ProxmoxConnection
-        fields = ('id', 'name', 'cluster', 'user', 'realm', 'token_name', 'token_value',
+        fields = ('id', 'name', 'cluster', 'user', 'realm', 'token_name', 'token_value', 'verify_ssl'
                   'tags', 'custom_fields', 'created', 'last_updated')
 
 
@@ -27,3 +29,13 @@ class ProxmoxVirtualMachineReferenceSerializer(NetBoxModelSerializer):
         model = models.ProxmoxVirtualMachineReference
         fields = ('id', 'netbox_vm', 'proxmox_vmid', 'virtualization_type',
                   'tags', 'custom_fields', 'created', 'last_updated')
+
+
+class NetmoxObjectChangeSerializer:
+    action = ChoiceField(choices=ObjectChangeActionChoices, required=True)
+    changed_object_type = ChoiceField(choices=NetmoxObjectChangeTypeChoices, required=True)
+    connection = NestedProxmoxConnectionSerializer
+
+    class Meta:
+        model = models.NetmoxObjectChange
+        fields = ('id', 'time', 'user_name', 'connection', 'action', 'changed_object_type', 'changed_object')

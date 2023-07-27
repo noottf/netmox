@@ -1,11 +1,13 @@
 from typing import Optional
 from django.db import models
 from django.urls import reverse
+from django.contrib.auth.models import User
 
 from netbox.models import NetBoxModel
+from extras.choices import ObjectChangeActionChoices
 from virtualization.models import Cluster, VirtualMachine
 
-from netmox.choices import ProxmoxVirtualMachineTypeChoices
+from netmox.choices import ProxmoxVirtualMachineTypeChoices, NetmoxObjectChangeTypeChoices
 
 
 class ProxmoxConnection(NetBoxModel):
@@ -153,3 +155,51 @@ class ProxmoxVirtualMachineReference(NetBoxModel):
         ordering = ['proxmox_vmid']
         verbose_name = "Proxmox VM Reference"
         verbose_name_plural = "Proxmox VM References"
+
+
+class NetmoxObjectChange(NetBoxModel):
+
+    time = models.DateTimeField(
+        auto_now_add=True,
+        db_index=True,
+        verbose_name="Time"
+    )
+    user = models.ForeignKey(
+        to=User,
+        on_delete=models.SET_NULL,
+        blank=True,
+        null=True,
+        verbose_name="User"
+    )
+    user_name = models.CharField(
+        max_length=150,
+        editable=False
+    )
+    connection = models.ForeignKey(
+        to=ProxmoxConnection,
+        on_delete=models.SET_NULL,
+        null=True,
+        verbose_name="Connection",
+    )
+    action = models.CharField(
+        max_length=50,
+        choices=ObjectChangeActionChoices,
+        verbose_name="Action"
+    )
+    changed_object_type = models.CharField(
+        max_length=50,
+        choices=NetmoxObjectChangeTypeChoices,
+        verbose_name="Type"
+    )
+    changed_object = models.CharField(
+        max_length=200,
+        verbose_name="Object"
+    )
+    prechange_data = models.JSONField(
+        blank=True,
+        null=True
+    )
+    postchange_data = models.JSONField(
+        blank=True,
+        null=True
+    )

@@ -2,7 +2,6 @@ from dataclasses import dataclass
 
 from utilities.choices import ChoiceSet, ColorChoices
 
-
 def get_badge_info(choice_set, choice):
     if choice_set is None or choice is None:
         return None
@@ -70,4 +69,16 @@ class Issue(ChoiceSet):
         (ISSUE_MISMATCH, 'Mismatch', 'orange'),
         (ISSUE_PROXMOX_MISSING, 'Missing on Proxmox', 'red'),
         (ISSUE_NETBOX_MISSING, 'Missing on Netbox', 'red'),
+    ]
+
+
+class NetmoxObjectChangeTypeChoices(ChoiceSet):
+    TYPE_QEMU = 'qemu'
+    TYPE_LXC = 'lxc'
+    TYPE_NODE = 'node'
+
+    CHOICES = [
+        (TYPE_QEMU, 'QEMU', 'orange'),
+        (TYPE_LXC, 'LXC', 'yellow'),
+        (TYPE_NODE, 'NODE', 'red'),
     ]

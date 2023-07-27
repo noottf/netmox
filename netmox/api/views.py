@@ -14,3 +14,8 @@ class ProxmoxVirtualMachineReferenceViewSet(NetBoxModelViewSet):
     serializer_class = serializers.ProxmoxVirtualMachineReferenceSerializer
 
 
+class NetmoxObjectChangeViewSet(NetBoxModelViewSet):
+    queryset = models.NetmoxObjectChange.objects.prefetch_related('tags', 'cluster')
+    serializer_class = serializers.NetmoxObjectChangeSerializer
+
+

@@ -4,7 +4,7 @@ from netbox.views.generic import ObjectChangeLogView
 from netmox.models import ProxmoxConnection
 from netmox.views import ProxmoxConnectionListView, ProxmoxConnectionEditView, ProxmoxConnectionView, \
     ProxmoxConnectionDeleteView, ProxmoxClusterComparisonView, ProxmoxVirtualMachineReferenceEditView, \
-    ProxmoxVirtualMachineReferenceDeleteView
+    ProxmoxVirtualMachineReferenceDeleteView, NetmoxObjectChangeListView
 from netmox.views.node_comparison import node_comparison_display_view, node_comparison_create_netbox_view, \
     node_comparison_create_proxmox_view, node_comparison_bulk_update_netbox_view, \
     node_comparison_bulk_update_proxmox_view, node_comparison_update_netbox_view, node_comparison_update_proxmox_view, \
@@ -107,4 +107,9 @@ urlpatterns = [
     path('virtual-machine-reference/<int:pk>/delete/',
          ProxmoxVirtualMachineReferenceDeleteView.as_view(),
          name='proxmoxvirtualmachinereference_delete'),
+
+    # Changes
+    path('history',
+         NetmoxObjectChangeListView.as_view(),
+         name='history'),
 ]
