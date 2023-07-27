@@ -25,12 +25,13 @@ class VirtualMachineTypeComparer(VirtualMachinePropertyComparer):
         netbox_value = self.get_netbox_value(conn, node_name, vmid) if netbox_vm is not None else None
         proxmox_value = self.get_proxmox_value(conn, node_name, vmid) if proxmox_vm is not None else None
         is_match = self.is_match(netbox_value, proxmox_value)
+        is_editable = netbox_vm is not None and proxmox_vm is not None
 
         return ComparedProperty(
             id=self.id,
             name=self.name,
             netbox_value=netbox_value,
-            netbox_is_editable=proxmox_value is not None and not is_match,
+            netbox_is_editable=proxmox_value is not None and is_editable and not is_match,
             proxmox_value=proxmox_value,
             proxmox_is_editable=False,
             is_match=is_match
