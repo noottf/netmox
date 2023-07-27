@@ -13,7 +13,7 @@ class VirtualMachineCoresComparer(VirtualMachinePropertyComparer):
 
     def get_netbox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int):
         vm = ProxmoxVirtualMachineReference.find(conn.cluster, node_name, vmid).netbox_vm
-        return int(vm.vcpus)
+        return int(vm.vcpus) if vm.vcpus is not None else None
 
     def get_proxmox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int):
         ref = ProxmoxVirtualMachineReference.find(conn.cluster, node_name, vmid)

@@ -34,5 +34,5 @@ class NetmoxObjectChangeTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = models.NetmoxObjectChange
-        fields = ('pk', 'id', 'time', 'user_name', 'connection', 'action', 'changed_object_type', 'changed_object')
-        default_columns = ('time', 'user_name', 'connection', 'action', 'changed_object_type', 'changed_object')
+        fields = ('pk', 'id', 'time', 'user', 'connection', 'action', 'changed_object_type', 'changed_object')
+        default_columns = ('time', 'user', 'connection', 'action', 'changed_object_type', 'changed_object')

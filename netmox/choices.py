@@ -1,6 +1,9 @@
+import json
+
 from dataclasses import dataclass
 
 from utilities.choices import ChoiceSet, ColorChoices
+
 
 def get_badge_info(choice_set, choice):
     if choice_set is None or choice is None:
@@ -24,6 +27,9 @@ class ChoiceBadgeInfo:
     choice: str
     display: str
     color: str
+
+    def __json__(self):
+        return self.__dict__
 
 
 class ProxmoxVirtualMachineTypeChoices(ChoiceSet):
@@ -73,12 +79,28 @@ class Issue(ChoiceSet):
 
 
 class NetmoxObjectChangeTypeChoices(ChoiceSet):
-    TYPE_QEMU = 'qemu'
-    TYPE_LXC = 'lxc'
+    TYPE_VM = 'vm'
     TYPE_NODE = 'node'
 
     CHOICES = [
-        (TYPE_QEMU, 'QEMU', 'orange'),
-        (TYPE_LXC, 'LXC', 'yellow'),
-        (TYPE_NODE, 'NODE', 'red'),
+        (TYPE_VM, 'VM', 'white'),
+        (TYPE_NODE, 'Node', 'white'),
+    ]
+
+
+class NetmoxObjectChangeActionChoices(ChoiceSet):
+    ACTION_CREATE_ON_NETBOX = 'create-netbox'
+    ACTION_CREATE_ON_PROXMOX = 'create-proxmox'
+    ACTION_DELETE_ON_NETBOX = 'delete-netbox'
+    ACTION_DELETE_ON_PROXMOX = 'delete-proxmox'
+    ACTION_UPDATE_ON_NETBOX = 'update-netbox'
+    ACTION_UPDATE_ON_PROXMOX = 'update-proxmox'
+
+    CHOICES = [
+        (ACTION_CREATE_ON_NETBOX, "Create on NetBox", "blue"),
+        (ACTION_CREATE_ON_PROXMOX, "Create on Proxmox", "blue"),
+        (ACTION_DELETE_ON_NETBOX, "Delete on NetBox", "yellow"),
+        (ACTION_DELETE_ON_PROXMOX, "Delete on Proxmox", "yellow"),
+        (ACTION_UPDATE_ON_NETBOX, "Update on NetBox", "red"),
+        (ACTION_UPDATE_ON_PROXMOX, "Update on Proxmox", "red"),
     ]

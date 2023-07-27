@@ -17,7 +17,7 @@ class ProxmoxConnectionSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = models.ProxmoxConnection
-        fields = ('id', 'name', 'cluster', 'user', 'realm', 'token_name', 'token_value', 'verify_ssl'
+        fields = ('id', 'name', 'cluster', 'user', 'realm', 'token_name', 'token_value', 'verify_ssl',
                   'tags', 'custom_fields', 'created', 'last_updated')
 
 
