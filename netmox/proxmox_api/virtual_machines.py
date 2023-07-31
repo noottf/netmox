@@ -146,6 +146,14 @@ def get_vm_config(
         raise ValueError(f"The value '{virtualization_type}' is not a known virtual machine type.")
 
 
+def get_qemu_config(conn: ProxmoxConnection, node: str, vmid: int):
+    return make_get_request(conn, f"nodes/{node}/qemu/{vmid}/config")
+
+
+def get_lxc_config(conn: ProxmoxConnection, node: str, vmid: int):
+    return make_get_request(conn, f"nodes/{node}/lxc/{vmid}/config")
+
+
 def update_vm_config(
         conn: ProxmoxConnection,
         node: str,

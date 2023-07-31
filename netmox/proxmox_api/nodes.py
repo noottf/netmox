@@ -94,6 +94,16 @@ def get_qemu_list_for_node(conn: ProxmoxConnection, node: str) -> List[ProxmoxQe
     return vms
 
 
+def get_proxmox_qemu(conn: ProxmoxConnection, node: str, vmid: int) -> ProxmoxQemu:
+    qemus = get_qemu_list_for_node(conn, node)
+    return next((qemu for qemu in qemus if qemu.vmid == vmid))
+
+
+def get_proxmox_lxc(conn: ProxmoxConnection, node: str, vmid: int) -> ProxmoxLxc:
+    lxcs = get_lxc_list_for_node(conn, node)
+    return next((lxc for lxc in lxcs if lxc.vmid == vmid))
+
+
 def get_lxc_list_for_node(conn: ProxmoxConnection, node: str) -> List[ProxmoxLxc]:
     """
     Get the list of LXC containers of a specific node.

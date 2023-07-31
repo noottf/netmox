@@ -6,8 +6,8 @@ from django.contrib.auth.models import User
 from netbox.models import NetBoxModel
 from virtualization.models import Cluster, VirtualMachine
 
-from netmox.choices import ProxmoxVirtualMachineTypeChoices, NetmoxObjectChangeTypeChoices, \
-    NetmoxObjectChangeActionChoices, NetmoxObjectChangePlatformChoices
+from netmox.choices import NetmoxObjectChangeTypeChoices, NetmoxObjectChangeActionChoices, \
+    NetmoxObjectChangePlatformChoices
 
 
 class ProxmoxConnection(NetBoxModel):
@@ -84,35 +84,20 @@ class ProxmoxConnection(NetBoxModel):
         verbose_name_plural = "Proxmox Connections"
 
 
-class ProxmoxVirtualMachineReference(NetBoxModel):
-    """
-    A model that represents a reference between a virtual machine on NetBox with a qemu or lxc instance on Proxmox.
-
-    Attributes:
-        netbox_vm (VirtualMachine): The related VM on NetBox.
-        proxmox_vmid (int): The ID of the VM on Proxmox.
-        virtualization_type (ProxmoxVirtualMachineTypeChoices): The virtualization technology used on Proxmox. (Either
-            `qemu` or `lxc`)
-    """
+class QemuReference(NetBoxModel):
     netbox_vm = models.OneToOneField(
         to=VirtualMachine,
         on_delete=models.CASCADE,
         verbose_name="VM on Netbox"
     )
     proxmox_vmid = models.IntegerField(
-        verbose_name="Proxmox VM ID"
-    )
-    virtualization_type = models.CharField(
-        max_length=50,
-        choices=ProxmoxVirtualMachineTypeChoices,
-        default=ProxmoxVirtualMachineTypeChoices.TYPE_LXC,
-        verbose_name='Type'
+        verbose_name="Proxmox VMID"
     )
 
     @classmethod
-    def find(cls, cluster: Cluster, node_name: str, vmid: int):
+    def find(cls, cluster: Cluster, node_name: str, vmid: int) -> 'QemuReference':
         """
-        Get the ProxmoxVirtualMachineReference with a given vmid and node (device) name.
+        Get the QEMU with a given vmid and node (device) name.
 
         Parameters:
             cluster (Cluster): The cluster to find this vm for.
@@ -127,9 +112,9 @@ class ProxmoxVirtualMachineReference(NetBoxModel):
         return queryset.first()  # should never be multiple
 
     @classmethod
-    def from_netbox_vm(cls, vm: VirtualMachine):
+    def from_netbox_vm(cls, vm: VirtualMachine) -> 'QemuReference':
         """
-        Get the ProxmoxVirtualMachineReference for a VirtualMachine on NetBox.
+        Get the QEMU for a VirtualMachine on NetBox.
 
         Parameters:
             vm (VirtualMachine): The virtual machine on NetBox.
@@ -139,22 +124,62 @@ class ProxmoxVirtualMachineReference(NetBoxModel):
         """
         return cls.objects.filter(netbox_vm=vm).first()
 
-    def get_device(self):
+    def __str__(self):
+        return str(self.proxmox_vmid)
+
+    class Meta:
+        ordering = ['proxmox_vmid']
+        verbose_name = "QEMU reference"
+        verbose_name_plural = "QEMU references"
+
+
+class LxcReference(NetBoxModel):
+    netbox_vm = models.OneToOneField(
+        to=VirtualMachine,
+        on_delete=models.CASCADE,
+        verbose_name="VM on Netbox"
+    )
+    proxmox_vmid = models.IntegerField(
+        verbose_name="Proxmox VMID"
+    )
+
+    @classmethod
+    def find(cls, cluster: Cluster, node_name: str, vmid: int) -> 'LxcReference':
         """
-        Get the device of the NetBox VirtualMachine associated with this ProxmoxVirtualMachineReference.
+        Get the LXC with a given vmid and node (device) name.
+
+        Parameters:
+            cluster (Cluster): The cluster to find this vm for.
+            node_name (str): The name of the node.
+            vmid (int): The Proxmox vmid of the vm.
 
         Returns:
-            Optional[Device]: The corresponding Device or None if it does not exist.
+            Optional[ProxmoxVirtualMachineReference]: The matching instance or None if no match is found.
         """
-        return self.netbox_vm.device
+        queryset = cls.objects.filter(proxmox_vmid=vmid, netbox_vm__device__name=node_name, netbox_vm__cluster=cluster)
+
+        return queryset.first()  # should never be multiple
+
+    @classmethod
+    def from_netbox_vm(cls, vm: VirtualMachine) -> 'LxcReference':
+        """
+        Get the LXC for a VirtualMachine on NetBox.
+
+        Parameters:
+            vm (VirtualMachine): The virtual machine on NetBox.
+
+        Returns:
+            Optional[ProxmoxVirtualMachineReference]: The matching instance or None if no match is found.
+        """
+        return cls.objects.filter(netbox_vm=vm).first()
 
     def __str__(self):
         return str(self.proxmox_vmid)
 
     class Meta:
         ordering = ['proxmox_vmid']
-        verbose_name = "Proxmox VM Reference"
-        verbose_name_plural = "Proxmox VM References"
+        verbose_name = "LXC reference"
+        verbose_name_plural = "LXC references"
 
 
 class NetmoxObjectChange(NetBoxModel):

@@ -9,9 +9,14 @@ class ProxmoxConnectionViewSet(NetBoxModelViewSet):
     serializer_class = serializers.ProxmoxConnectionSerializer
 
 
-class ProxmoxVirtualMachineReferenceViewSet(NetBoxModelViewSet):
-    queryset = models.ProxmoxVirtualMachineReference.objects.prefetch_related('tags', 'netbox_vm')
-    serializer_class = serializers.ProxmoxVirtualMachineReferenceSerializer
+class QemuReferenceViewSet(NetBoxModelViewSet):
+    queryset = models.QemuReference.objects.prefetch_related('tags', 'netbox_vm')
+    serializer_class = serializers.QemuReferenceSerializer
+
+
+class LxcReferenceViewSet(NetBoxModelViewSet):
+    queryset = models.LxcReference.objects.prefetch_related('tags', 'netbox_vm')
+    serializer_class = serializers.LxcReferenceSerializer
 
 
 class NetmoxObjectChangeViewSet(NetBoxModelViewSet):

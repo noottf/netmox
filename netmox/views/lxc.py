@@ -3,26 +3,24 @@ from django.shortcuts import render
 from django.views.decorators.http import require_GET, require_POST
 
 from dcim.models import Device
-from netmox.choices import ProxmoxVirtualMachineTypeChoices, NetmoxObjectChangeActionChoices, \
-    NetmoxObjectChangeTypeChoices, NetmoxObjectChangePlatformChoices
+from netmox.choices import NetmoxObjectChangeActionChoices, NetmoxObjectChangeTypeChoices, \
+    NetmoxObjectChangePlatformChoices
+from netmox.models import ProxmoxConnection, NetmoxObjectChange, LxcReference
 from netmox.proxmox_api.nodes import get_proxmox_virtual_machine
-from netmox.proxmox_api.virtual_machines import create_lxc, create_qemu
+from netmox.proxmox_api.virtual_machines import create_lxc
+from netmox.synchronization.lxc import LxcComparison, lxc_property_comparers, get_lxc_property_comparer_by_id
 from virtualization.models import VirtualMachine
-
-from netmox.models import ProxmoxConnection, ProxmoxVirtualMachineReference, NetmoxObjectChange
-from netmox.synchronization.virtualmachines import vm_property_comparers, VirtualMachinePropertyComparer, \
-    get_vm_property_comparer_by_id, VirtualMachineComparison
 
 
 @require_GET
-def vm_comparison_display_view(request, connection_pk: int, node_name: str, vmid: int):
+def lxc_comparison_display_view(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
 
-    return render_vm_comparison(request, connection, node_name, vmid, True)
+    return render_lxc_comparison(request, connection, node_name, vmid, True)
 
 
 @require_POST
-def vm_comparison_create_netbox_view(request, connection_pk: int, node_name: str, vmid: int):
+def lxc_comparison_create_netbox_view(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
 
     virtualization_type = get_proxmox_virtual_machine(connection, node_name, vmid).virtualization_type
@@ -30,12 +28,12 @@ def vm_comparison_create_netbox_view(request, connection_pk: int, node_name: str
     device = Device.objects.get(cluster=connection.cluster, name=node_name)
     vm = VirtualMachine(device=device, cluster=device.cluster, site=device.site)
     vm.save()
-    ref = ProxmoxVirtualMachineReference(netbox_vm=vm, proxmox_vmid=vmid, virtualization_type=virtualization_type)
+    ref = LxcReference(netbox_vm=vm, proxmox_vmid=vmid, virtualization_type=virtualization_type)
     ref.save()
 
     changes = {}
 
-    for comparer in vm_property_comparers:
+    for comparer in lxc_property_comparers:
         proxmox_value = comparer.get_proxmox_value(connection, node_name, vmid)
         comparer.update_netbox_value(connection, node_name, vmid, proxmox_value)
         changes[comparer.id] = proxmox_value
@@ -50,25 +48,17 @@ def vm_comparison_create_netbox_view(request, connection_pk: int, node_name: str
         changes=changes
     ).save()
 
-    return render_vm_comparison(request, connection, node_name, vmid, False)
+    return render_lxc_comparison(request, connection, node_name, vmid, False)
 
 
 @require_POST
-def vm_comparison_create_proxmox_view(request, connection_pk: int, node_name: str, vmid: int):
+def lxc_comparison_create_proxmox_view(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
-    ref = ProxmoxVirtualMachineReference.find(connection.cluster, node_name, vmid)
-
-    if ref.virtualization_type == ProxmoxVirtualMachineTypeChoices.TYPE_LXC:
-        create_lxc(connection, node_name, vmid, ref.netbox_vm.name)
-    elif ref.virtualization_type == ProxmoxVirtualMachineTypeChoices.TYPE_QEMU:
-        create_qemu(connection, node_name, vmid, ref.netbox_vm.name)
-    else:
-        raise ValueError(f"Cannot create vm with vmid '{vmid}': '{ref.virtualization_type}' is not a known \
-            virtualization type.")
-
+    ref = LxcReference.find(connection.cluster, node_name, vmid)
+    create_lxc(connection, node_name, vmid, ref.netbox_vm.name)
     changes = {}
 
-    for comparer in vm_property_comparers:
+    for comparer in lxc_property_comparers:
         netbox_value = comparer.get_netbox_value(connection, node_name, vmid)
         comparer.update_proxmox_value(connection, node_name, vmid, netbox_value)
         changes[comparer.id] = netbox_value
@@ -83,14 +73,14 @@ def vm_comparison_create_proxmox_view(request, connection_pk: int, node_name: st
         changes=changes
     ).save()
 
-    return render_vm_comparison(request, connection, node_name, vmid, False)
+    return render_lxc_comparison(request, connection, node_name, vmid, False)
 
 
 @require_POST
-def vm_comparison_remove_netbox_view(request, connection_pk: int, node_name: str, vmid: int):
+def lxc_comparison_remove_netbox_view(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
 
-    ref = ProxmoxVirtualMachineReference.find(connection.cluster, node_name, vmid)
+    ref = LxcReference.find(connection.cluster, node_name, vmid)
     vm = ref.netbox_vm
     ref.delete()
     vm.delete()
@@ -99,7 +89,7 @@ def vm_comparison_remove_netbox_view(request, connection_pk: int, node_name: str
 
 
 @require_POST
-def vm_comparison_remove_proxmox_view(request, connection_pk: int, node_name: str, vmid: int):
+def lxc_comparison_remove_proxmox_view(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
     context = {}  # todo
 
@@ -107,12 +97,12 @@ def vm_comparison_remove_proxmox_view(request, connection_pk: int, node_name: st
 
 
 @require_POST
-def vm_comparison_bulk_update_netbox_view(request, connection_pk: int, node_name: str, vmid: int):
+def lxc_comparison_bulk_update_netbox_view(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
 
     changes = {}
 
-    for comparer in vm_property_comparers:
+    for comparer in lxc_property_comparers:
         proxmox_value = comparer.get_proxmox_value(connection, node_name, vmid)
         netbox_value = comparer.get_netbox_value(connection, node_name, vmid)
         if not comparer.is_match(netbox_value, proxmox_value):
@@ -129,16 +119,16 @@ def vm_comparison_bulk_update_netbox_view(request, connection_pk: int, node_name
         changes=changes
     ).save()
 
-    return render_vm_comparison(request, connection, node_name, vmid, False)
+    return render_lxc_comparison(request, connection, node_name, vmid, False)
 
 
 @require_POST
-def vm_comparison_bulk_update_proxmox_view(request, connection_pk: int, node_name: str, vmid: int):
+def lxc_comparison_bulk_update_proxmox_view(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
 
     changes = {}
 
-    for comparer in vm_property_comparers:
+    for comparer in lxc_property_comparers:
         proxmox_value = comparer.get_proxmox_value(connection, node_name, vmid)
         netbox_value = comparer.get_netbox_value(connection, node_name, vmid)
         if not comparer.is_match(netbox_value, proxmox_value):
@@ -155,13 +145,13 @@ def vm_comparison_bulk_update_proxmox_view(request, connection_pk: int, node_nam
         changes=changes
     ).save()
 
-    return render_vm_comparison(request, connection, node_name, vmid, False)
+    return render_lxc_comparison(request, connection, node_name, vmid, False)
 
 
 @require_POST
-def vm_comparison_update_netbox_view(request, connection_pk: int, node_name: str, vmid: int, key: str):
+def lxc_comparison_update_netbox_view(request, connection_pk: int, node_name: str, vmid: int, key: str):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
-    comparer: VirtualMachinePropertyComparer = get_vm_property_comparer_by_id(key)
+    comparer = get_lxc_property_comparer_by_id(key)
 
     value = comparer.get_proxmox_value(connection, node_name, vmid)
     comparer.update_netbox_value(connection, node_name, vmid, value)
@@ -176,13 +166,13 @@ def vm_comparison_update_netbox_view(request, connection_pk: int, node_name: str
         changes={key: value}
     ).save()
 
-    return render_vm_comparison(request, connection, node_name, vmid, False)
+    return render_lxc_comparison(request, connection, node_name, vmid, False)
 
 
 @require_POST
-def vm_comparison_update_proxmox_view(request, connection_pk: int, node_name: str, vmid: int, key: str):
+def lxc_comparison_update_proxmox_view(request, connection_pk: int, node_name: str, vmid: int, key: str):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
-    comparer: VirtualMachinePropertyComparer = get_vm_property_comparer_by_id(key)
+    comparer = get_lxc_property_comparer_by_id(key)
 
     value = comparer.get_netbox_value(connection, node_name, vmid)
     comparer.update_proxmox_value(connection, node_name, vmid, value)
@@ -197,17 +187,17 @@ def vm_comparison_update_proxmox_view(request, connection_pk: int, node_name: st
         changes={key: value}
     ).save()
 
-    return render_vm_comparison(request, connection, node_name, vmid, False)
+    return render_lxc_comparison(request, connection, node_name, vmid, False)
 
 
-def render_vm_comparison(request, connection, node_name, vmid, collapsed):
-    vm_comparison = VirtualMachineComparison(connection, node_name, vmid)
+def render_lxc_comparison(request, connection, node_name, vmid, collapsed):
+    comparison = LxcComparison(connection, node_name, vmid)
 
     context = {
         "connection_pk": connection.pk,
         "node_name": node_name,
-        "vm_comparison": vm_comparison,
+        "comparison": comparison,
         "collapsed": collapsed,
     }
 
-    return render(request, 'netmox/inc/vm_comparison.html', context)
+    return render(request, 'netmox/inc/lxc_comparison.html', context)

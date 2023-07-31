@@ -3,8 +3,8 @@ from requests.exceptions import RequestException
 from utilities.views import ViewTab
 from netbox.views import generic
 
-from netmox.forms import ProxmoxConnectionForm, ProxmoxVirtualMachineReferenceForm
-from netmox.models import ProxmoxVirtualMachineReference, ProxmoxConnection, NetmoxObjectChange
+from netmox.forms import ProxmoxConnectionForm, LxcReferenceForm, QemuReferenceForm
+from netmox.models import LxcReference, ProxmoxConnection, NetmoxObjectChange, QemuReference
 from netmox.tables import ProxmoxConnectionTable, NetmoxObjectChangeTable
 from netmox.proxmox_api import version
 from netmox.synchronization.nodes import compare_node_lists
@@ -56,16 +56,24 @@ class ProxmoxClusterComparisonView(generic.ObjectView):
         }
 
 
-class ProxmoxVirtualMachineReferenceEditView(generic.ObjectEditView):
-    queryset = ProxmoxVirtualMachineReference.objects.all()
-    form = ProxmoxVirtualMachineReferenceForm
+class LxcReferenceEditView(generic.ObjectEditView):
+    queryset = LxcReference.objects.all()
+    form = LxcReferenceForm
 
 
-class ProxmoxVirtualMachineReferenceDeleteView(generic.ObjectDeleteView):
-    queryset = ProxmoxVirtualMachineReference.objects.all()
+class LxcReferenceDeleteView(generic.ObjectDeleteView):
+    queryset = LxcReference.objects.all()
+
+
+class QemuReferenceEditView(generic.ObjectEditView):
+    queryset = QemuReference.objects.all()
+    form = QemuReferenceForm
+
+
+class QemuReferenceDeleteView(generic.ObjectDeleteView):
+    queryset = QemuReference.objects.all()
 
 
 class NetmoxObjectChangeListView(generic.ObjectListView):
     queryset = NetmoxObjectChange.objects.all()
     table = NetmoxObjectChangeTable
-

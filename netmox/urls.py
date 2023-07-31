@@ -3,16 +3,20 @@ from netbox.views.generic import ObjectChangeLogView
 
 from netmox.models import ProxmoxConnection
 from netmox.views import ProxmoxConnectionListView, ProxmoxConnectionEditView, ProxmoxConnectionView, \
-    ProxmoxConnectionDeleteView, ProxmoxClusterComparisonView, ProxmoxVirtualMachineReferenceEditView, \
-    ProxmoxVirtualMachineReferenceDeleteView, NetmoxObjectChangeListView
-from netmox.views.node_comparison import node_comparison_display_view, node_comparison_create_netbox_view, \
+    ProxmoxConnectionDeleteView, ProxmoxClusterComparisonView, NetmoxObjectChangeListView, QemuReferenceEditView, \
+    QemuReferenceDeleteView, LxcReferenceEditView, LxcReferenceDeleteView
+from netmox.views.node import node_comparison_display_view, node_comparison_create_netbox_view, \
     node_comparison_create_proxmox_view, node_comparison_bulk_update_netbox_view, \
     node_comparison_bulk_update_proxmox_view, node_comparison_update_netbox_view, node_comparison_update_proxmox_view, \
     node_comparison_remove_netbox_view, node_comparison_remove_proxmox_view
-from netmox.views.vm_comparison import vm_comparison_create_netbox_view, vm_comparison_bulk_update_proxmox_view, \
-    vm_comparison_bulk_update_netbox_view, vm_comparison_create_proxmox_view, vm_comparison_display_view, \
-    vm_comparison_update_netbox_view, vm_comparison_update_proxmox_view, vm_comparison_remove_netbox_view, \
-    vm_comparison_remove_proxmox_view
+from netmox.views.lxc import lxc_comparison_display_view, lxc_comparison_create_netbox_view, \
+    lxc_comparison_create_proxmox_view, lxc_comparison_remove_netbox_view, lxc_comparison_remove_proxmox_view, \
+    lxc_comparison_bulk_update_netbox_view, lxc_comparison_bulk_update_proxmox_view, \
+    lxc_comparison_update_netbox_view, lxc_comparison_update_proxmox_view
+from netmox.views.qemu import qemu_comparison_display_view, qemu_comparison_create_netbox_view, \
+    qemu_comparison_create_proxmox_view, qemu_comparison_remove_netbox_view, qemu_comparison_remove_proxmox_view, \
+    qemu_comparison_bulk_update_netbox_view, qemu_comparison_bulk_update_proxmox_view, \
+    qemu_comparison_update_netbox_view, qemu_comparison_update_proxmox_view
 
 urlpatterns = [
     # Proxmox connection
@@ -68,45 +72,85 @@ urlpatterns = [
          node_comparison_update_proxmox_view,
          name='node_comparison_update_proxmox'),
 
-    # VM comparison
-    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/vm/<int:vmid>/',
-         vm_comparison_display_view,
-         name='vm_comparison_display'),
-    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/vm/<int:vmid>/create-netbox/',
-         vm_comparison_create_netbox_view,
-         name='vm_comparison_create_netbox'),
-    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/vm/<int:vmid>/create-proxmox/',
-         vm_comparison_create_proxmox_view,
-         name='vm_comparison_create_proxmox'),
-    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/vm/<int:vmid>/remove-netbox/',
-         vm_comparison_remove_netbox_view,
-         name='vm_comparison_remove_netbox'),
-    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/vm/<int:vmid>/remove-proxmox/',
-         vm_comparison_remove_proxmox_view,
-         name='vm_comparison_remove_proxmox'),
-    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/vm/<int:vmid>/bulk-update-netbox/',
-         vm_comparison_bulk_update_netbox_view,
-         name='vm_comparison_bulk_update_netbox'),
-    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/vm/<int:vmid>/bulk-update-proxmox/',
-         vm_comparison_bulk_update_proxmox_view,
-         name='vm_comparison_bulk_update_proxmox'),
-    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/vm/<int:vmid>/update-netbox/<str:key>/',
-         vm_comparison_update_netbox_view,
-         name='vm_comparison_update_netbox'),
-    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/vm/<int:vmid>/update-proxmox/<str:key>/',
-         vm_comparison_update_proxmox_view,
-         name='vm_comparison_update_proxmox'),
+    # LXC comparison
+    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/lxc/<int:vmid>/',
+         lxc_comparison_display_view,
+         name='lxc_comparison_display'),
+    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/lxc/<int:vmid>/create-netbox/',
+         lxc_comparison_create_netbox_view,
+         name='lxc_comparison_create_netbox'),
+    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/lxc/<int:vmid>/create-proxmox/',
+         lxc_comparison_create_proxmox_view,
+         name='lxc_comparison_create_proxmox'),
+    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/lxc/<int:vmid>/remove-netbox/',
+         lxc_comparison_remove_netbox_view,
+         name='lxc_comparison_remove_netbox'),
+    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/lxc/<int:vmid>/remove-proxmox/',
+         lxc_comparison_remove_proxmox_view,
+         name='lxc_comparison_remove_proxmox'),
+    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/lxc/<int:vmid>/bulk-update-netbox/',
+         lxc_comparison_bulk_update_netbox_view,
+         name='lxc_comparison_bulk_update_netbox'),
+    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/lxc/<int:vmid>/bulk-update-proxmox/',
+         lxc_comparison_bulk_update_proxmox_view,
+         name='lxc_comparison_bulk_update_proxmox'),
+    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/lxc/<int:vmid>/update-netbox/<str:key>/',
+         lxc_comparison_update_netbox_view,
+         name='lxc_comparison_update_netbox'),
+    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/lxc/<int:vmid>/update-proxmox/<str:key>/',
+         lxc_comparison_update_proxmox_view,
+         name='lxc_comparison_update_proxmox'),
 
-    # VM reference
-    path('virtual-machine-reference/add/',
-         ProxmoxVirtualMachineReferenceEditView.as_view(),
-         name='proxmoxvirtualmachinereference_add'),
-    path('virtual-machine-reference/<int:pk>/edit/',
-         ProxmoxVirtualMachineReferenceEditView.as_view(),
-         name='proxmoxvirtualmachinereference_edit'),
-    path('virtual-machine-reference/<int:pk>/delete/',
-         ProxmoxVirtualMachineReferenceDeleteView.as_view(),
-         name='proxmoxvirtualmachinereference_delete'),
+    # QEMU comparison
+    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/qemu/<int:vmid>/',
+         qemu_comparison_display_view,
+         name='qemu_comparison_display'),
+    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/qemu/<int:vmid>/create-netbox/',
+         qemu_comparison_create_netbox_view,
+         name='qemu_comparison_create_netbox'),
+    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/qemu/<int:vmid>/create-proxmox/',
+         qemu_comparison_create_proxmox_view,
+         name='qemu_comparison_create_proxmox'),
+    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/qemu/<int:vmid>/remove-netbox/',
+         qemu_comparison_remove_netbox_view,
+         name='qemu_comparison_remove_netbox'),
+    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/qemu/<int:vmid>/remove-proxmox/',
+         qemu_comparison_remove_proxmox_view,
+         name='qemu_comparison_remove_proxmox'),
+    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/qemu/<int:vmid>/bulk-update-netbox/',
+         qemu_comparison_bulk_update_netbox_view,
+         name='qemu_comparison_bulk_update_netbox'),
+    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/qemu/<int:vmid>/bulk-update-proxmox/',
+         qemu_comparison_bulk_update_proxmox_view,
+         name='qemu_comparison_bulk_update_proxmox'),
+    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/qemu/<int:vmid>/update-netbox/<str:key>/',
+         qemu_comparison_update_netbox_view,
+         name='qemu_comparison_update_netbox'),
+    path('htmx/connection/<int:connection_pk>/node/<str:node_name>/qemu/<int:vmid>/update-proxmox/<str:key>/',
+         qemu_comparison_update_proxmox_view,
+         name='qemu_comparison_update_proxmox'),
+
+    # LXC reference
+    path('lxc-reference/add/',
+         LxcReferenceEditView.as_view(),
+         name='lxcreference_add'),
+    path('lxc-reference/<int:pk>/edit/',
+         LxcReferenceEditView.as_view(),
+         name='lxcreference_edit'),
+    path('lxc-reference/<int:pk>/delete/',
+         LxcReferenceDeleteView.as_view(),
+         name='lxcreference_delete'),
+
+    # QEMU reference
+    path('qemu-reference/add/',
+         QemuReferenceEditView.as_view(),
+         name='qemureference_add'),
+    path('qemu-reference/<int:pk>/edit/',
+         QemuReferenceEditView.as_view(),
+         name='qemureference_edit'),
+    path('qemu-reference/<int:pk>/delete/',
+         QemuReferenceDeleteView.as_view(),
+         name='qemureference_delete'),
 
     # Changes
     path('history',

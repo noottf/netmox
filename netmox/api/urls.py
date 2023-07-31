@@ -5,7 +5,8 @@ app_name = 'netmox'
 
 router = NetBoxRouter()
 router.register('proxmox-connections', views.ProxmoxConnectionViewSet)
-router.register('proxmox-virtual-machine-references', views.ProxmoxVirtualMachineReferenceViewSet)
+router.register('lxc-references', views.LxcReferenceViewSet)
+router.register('qemu-references', views.QemuReferenceViewSet)
 router.register('netmox-object-changes', views.NetmoxObjectChangeViewSet)
 
 urlpatterns = router.urls

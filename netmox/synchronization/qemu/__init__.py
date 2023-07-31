@@ -1,0 +1,53 @@
+from typing import List, Optional, Dict
+
+from netmox.choices import Issue
+from netmox.models import ProxmoxConnection, QemuReference
+from netmox.proxmox_api.nodes import get_proxmox_qemu
+from netmox.proxmox_api.virtual_machines import ProxmoxQemu
+from netmox.synchronization import ComparedProperty
+from netmox.synchronization.qemu.properties import QemuPropertyComparer
+from netmox.synchronization.qemu.properties.cores import QemuCoresComparer
+from netmox.synchronization.qemu.properties.description import QemuDescriptionComparer
+from netmox.synchronization.qemu.properties.memory import QemuMemoryComparer
+from netmox.synchronization.qemu.properties.name import QemuNameComparer
+from netmox.synchronization.qemu.properties.status import QemuStatusComparer
+
+
+class QemuComparison:
+    vmid: int
+    issue: Issue
+    netbox_instance: Optional[QemuReference]
+    proxmox_instance: Optional[ProxmoxQemu]
+    properties: Dict[str, ComparedProperty]
+
+    def __init__(self, conn: ProxmoxConnection, node_name: str, vmid: int):
+        self.vmid = vmid
+
+        self.netbox_instance = QemuReference.find(conn.cluster, node_name, vmid)
+        self.proxmox_instance = get_proxmox_qemu(conn, node_name, vmid)
+        self.properties = {comp.id: comp.compare(conn, node_name, vmid, self.netbox_instance, self.proxmox_instance)
+                           for comp in qemu_property_comparers}
+
+        all_properties_are_matches = all(value.is_match for key, value in self.properties.items())
+
+        if self.netbox_instance is None:
+            self.issue = Issue.ISSUE_NETBOX_MISSING
+        elif self.proxmox_instance is None:
+            self.issue = Issue.ISSUE_PROXMOX_MISSING
+        elif not all_properties_are_matches:
+            self.issue = Issue.ISSUE_MISMATCH
+        else:
+            self.issue = Issue.ISSUE_NONE
+
+
+qemu_property_comparers: List[QemuPropertyComparer] = [
+    QemuNameComparer(),
+    QemuDescriptionComparer(),
+    QemuStatusComparer(),
+    QemuCoresComparer(),
+    QemuMemoryComparer(),
+]
+
+
+def get_qemu_property_comparer_by_id(comp_id: str) -> QemuPropertyComparer:
+    return next((comp for comp in qemu_property_comparers if comp.id == comp_id))

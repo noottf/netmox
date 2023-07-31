@@ -1,12 +1,10 @@
-from extras.choices import ObjectChangeActionChoices
 from netbox.api.fields import ChoiceField
 from netmox.api.nested_serializers import NestedProxmoxConnectionSerializer
 from virtualization.api.nested_serializers import NestedVirtualMachineSerializer, NestedClusterSerializer
 from netbox.api.serializers import NetBoxModelSerializer
 
 from netmox import models
-from netmox.choices import ProxmoxVirtualMachineTypeChoices, NetmoxObjectChangeTypeChoices, \
-    NetmoxObjectChangeActionChoices
+from netmox.choices import NetmoxObjectChangeTypeChoices, NetmoxObjectChangeActionChoices
 
 
 # Serializers must be named f'{model}Serializer' in order to be found by NetBox when using the edit or delete dialog.
@@ -22,14 +20,20 @@ class ProxmoxConnectionSerializer(NetBoxModelSerializer):
                   'tags', 'custom_fields', 'created', 'last_updated')
 
 
-class ProxmoxVirtualMachineReferenceSerializer(NetBoxModelSerializer):
+class LxcReferenceSerializer(NetBoxModelSerializer):
     netbox_vm = NestedVirtualMachineSerializer
-    virtualization_type = ChoiceField(choices=ProxmoxVirtualMachineTypeChoices, required=False)
 
     class Meta:
-        model = models.ProxmoxVirtualMachineReference
-        fields = ('id', 'netbox_vm', 'proxmox_vmid', 'virtualization_type',
-                  'tags', 'custom_fields', 'created', 'last_updated')
+        model = models.LxcReference
+        fields = ('id', 'netbox_vm', 'proxmox_vmid', 'tags', 'custom_fields', 'created', 'last_updated')
+
+
+class QemuReferenceSerializer(NetBoxModelSerializer):
+    netbox_vm = NestedVirtualMachineSerializer
+
+    class Meta:
+        model = models.QemuReference
+        fields = ('id', 'netbox_vm', 'proxmox_vmid', 'tags', 'custom_fields', 'created', 'last_updated')
 
 
 class NetmoxObjectChangeSerializer(NetBoxModelSerializer):

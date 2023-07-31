@@ -8,7 +8,13 @@ class ProxmoxConnectionForm(NetBoxModelForm):
         fields = ('name', 'cluster', 'host', 'user', 'realm', 'token_name', 'token_value', 'verify_ssl')
 
 
-class ProxmoxVirtualMachineReferenceForm(NetBoxModelForm):
+class LxcReferenceForm(NetBoxModelForm):
     class Meta:
-        model = models.ProxmoxVirtualMachineReference
-        fields = ('netbox_vm', 'proxmox_vmid', 'virtualization_type')
+        model = models.LxcReference
+        fields = ('netbox_vm', 'proxmox_vmid')
+
+
+class QemuReferenceForm(NetBoxModelForm):
+    class Meta:
+        model = models.QemuReference
+        fields = ('netbox_vm', 'proxmox_vmid')

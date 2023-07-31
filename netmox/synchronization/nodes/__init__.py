@@ -1,13 +1,11 @@
 from typing import List, Optional, Dict
 
 from dcim.models import Device
-from virtualization.models import VirtualMachine
-
-from netmox.models import ProxmoxConnection, ProxmoxVirtualMachineReference
-from netmox.proxmox_api import nodes
-from netmox.proxmox_api.nodes import ProxmoxNode, get_vm_list_for_node
-from netmox.synchronization import ComparedProperty
 from netmox.choices import Issue
+from netmox.models import ProxmoxConnection, LxcReference, QemuReference
+from netmox.proxmox_api import nodes
+from netmox.proxmox_api.nodes import ProxmoxNode, get_lxc_list_for_node, get_qemu_list_for_node
+from netmox.synchronization import ComparedProperty
 from netmox.synchronization.nodes.properties import NodePropertyComparer
 from netmox.synchronization.nodes.properties.status import NodeStatusComparer
 
@@ -18,20 +16,23 @@ class NodeComparison:
     netbox_node: Optional[Device]
     proxmox_node: Optional[ProxmoxNode]
     properties: Dict[str, ComparedProperty]
-    vmids: List[str]
+    lxc_vmids: List[str]
+    qemu_vmids: List[str]
 
     def __init__(
             self,
             name: str,
             netbox_node: Optional[Device],
             proxmox_node: Optional[ProxmoxNode],
-            vmids: List[str]
+            lxc_vmids: List[str],
+            qemu_vmids: List[str],
     ):
         self.name = name
         self.netbox_node = netbox_node
         self.proxmox_node = proxmox_node
         self.properties = {comp.id: comp.compare(netbox_node, proxmox_node) for comp in node_property_comparers}
-        self.vmids = vmids
+        self.lxc_vmids = lxc_vmids
+        self.qemu_vmids = qemu_vmids
 
         all_properties_are_matches = all(value.is_match for key, value in self.properties.items())
 
@@ -69,29 +70,51 @@ def compare_node_lists(connection: ProxmoxConnection):
     for name in names:
         netbox_node = netbox_node_dict.get(name)
         proxmox_node = proxmox_node_dict.get(name)
-        vmids = get_vmids_for_node(netbox_node, proxmox_node, connection)
-        node_comparison = NodeComparison(name, netbox_node, proxmox_node, vmids)
+        lxc_vmids = get_lxc_vmids_for_node(netbox_node, proxmox_node, connection)
+        qemu_vmids = get_qemu_vmids_for_node(netbox_node, proxmox_node, connection)
+        node_comparison = NodeComparison(name, netbox_node, proxmox_node, lxc_vmids, qemu_vmids)
         comparison_list.append(node_comparison)
 
     return comparison_list
 
 
-def get_vmids_for_node(
+def get_lxc_vmids_for_node(
         netbox_node: Optional[Device],
         proxmox_node: Optional[ProxmoxNode],
         connection: ProxmoxConnection
 ) -> List[str]:
-    netbox_vm_list = []
+    netbox_instance_list = []
     if netbox_node is not None:
-        netbox_vm_list = list(
-            VirtualMachine.objects.filter(device=netbox_node).exclude(proxmoxvirtualmachinereference=None))
+        netbox_instance_list = list(LxcReference.objects.filter(netbox_vm__device=netbox_node))
 
-    proxmox_vm_list = []
+    proxmox_instance_list = []
     if proxmox_node is not None:
-        proxmox_vm_list = get_vm_list_for_node(connection, proxmox_node.node)
+        proxmox_instance_list = get_lxc_list_for_node(connection, proxmox_node.node)
 
-    netbox_vmids = [ProxmoxVirtualMachineReference.from_netbox_vm(vm).proxmox_vmid for vm in netbox_vm_list]
-    proxmox_vmids = {vm.vmid: vm for vm in proxmox_vm_list}
+    netbox_vmids = [lxc_reference.proxmox_vmid for lxc_reference in netbox_instance_list]
+    proxmox_vmids = [proxmox_lxc.vmid for proxmox_lxc in proxmox_instance_list]
+
+    vmids = list(set(netbox_vmids) | set(proxmox_vmids))
+    vmids.sort()
+
+    return vmids
+
+
+def get_qemu_vmids_for_node(
+        netbox_node: Optional[Device],
+        proxmox_node: Optional[ProxmoxNode],
+        connection: ProxmoxConnection
+) -> List[str]:
+    netbox_instance_list = []
+    if netbox_node is not None:
+        netbox_instance_list = list(QemuReference.objects.filter(netbox_vm__device=netbox_node))
+
+    proxmox_instance_list = []
+    if proxmox_node is not None:
+        proxmox_instance_list = get_qemu_list_for_node(connection, proxmox_node.node)
+
+    netbox_vmids = [qemu_reference.proxmox_vmid for qemu_reference in netbox_instance_list]
+    proxmox_vmids = [proxmox_qemu.vmid for proxmox_qemu in proxmox_instance_list]
 
     vmids = list(set(netbox_vmids) | set(proxmox_vmids))
     vmids.sort()

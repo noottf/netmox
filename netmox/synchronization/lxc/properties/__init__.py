@@ -1,13 +1,11 @@
 from abc import abstractmethod
 
-from virtualization.models import VirtualMachine
-
 from netmox.synchronization import ComparedProperty
-from netmox.models import ProxmoxConnection
-from netmox.proxmox_api.virtual_machines import ProxmoxVirtualMachine
+from netmox.models import ProxmoxConnection, LxcReference
+from netmox.proxmox_api.virtual_machines import ProxmoxLxc
 
 
-class VirtualMachinePropertyComparer:
+class LxcPropertyComparer:
     """
     A base class for comparing and updating properties of virtual machines between NetBox and Proxmox.
 
@@ -24,25 +22,25 @@ class VirtualMachinePropertyComparer:
             conn: ProxmoxConnection,
             node_name: str,
             vmid: int,
-            netbox_vm: VirtualMachine,
-            proxmox_vm: ProxmoxVirtualMachine
+            netbox_instance: LxcReference,
+            proxmox_instance: ProxmoxLxc
     ) -> ComparedProperty:
         """
         Compares the specified property between a NetBox virtual machine and a Proxmox virtual machine.
 
         Parameters:
-            conn (ProxmoxConnection): The Proxmox connection object.
-            node_name (str): The name of the node (device).
-            vmid (int): The ID of the virtual machine.
-            netbox_vm (VirtualMachine): The virtual machine from NetBox.
-            proxmox_vm (ProxmoxVirtualMachine): The virtual machine from Proxmox.
+            conn: The Proxmox connection object.
+            node_name: The name of the node (device).
+            vmid: The ID of the virtual machine.
+            netbox_instance: The virtual machine from NetBox.
+            proxmox_instance: The virtual machine from Proxmox.
 
         Returns:
             ComparedProperty: An object representing the comparison result.
         """
-        netbox_value = self.get_netbox_value(conn, node_name, vmid) if netbox_vm is not None else None
-        proxmox_value = self.get_proxmox_value(conn, node_name, vmid) if proxmox_vm is not None else None
-        is_editable = netbox_vm is not None and proxmox_vm is not None
+        netbox_value = self.get_netbox_value(conn, node_name, vmid) if netbox_instance is not None else None
+        proxmox_value = self.get_proxmox_value(conn, node_name, vmid) if proxmox_instance is not None else None
+        is_editable = netbox_instance is not None and proxmox_instance is not None
         is_match = self.is_match(netbox_value, proxmox_value)
 
         return ComparedProperty(
