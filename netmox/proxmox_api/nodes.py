@@ -1,10 +1,10 @@
 from dataclasses import dataclass
-from typing import List, Optional
+from typing import List
 
 from netmox.choices import ProxmoxNodeStatusChoices
 from netmox.models import ProxmoxConnection
-from netmox.proxmox_api import make_get_request, get_typed, url_to_node_ui
-from netmox.proxmox_api.virtual_machines import ProxmoxQemu, ProxmoxLxc, ProxmoxVirtualMachine
+from netmox.proxmox_api import make_get_request, get_typed, url_to_proxmox_node_ui
+from netmox.proxmox_api.virtual_machines import ProxmoxQemu, ProxmoxLxc
 
 
 @dataclass()
@@ -36,7 +36,7 @@ class ProxmoxNode:
     uptime: int
 
     def get_absolute_url(self) -> str:
-        return url_to_node_ui(self.conn.host, self.node)
+        return url_to_proxmox_node_ui(self.conn.host, self.node)
 
 
 def get_node_list(conn: ProxmoxConnection) -> List[ProxmoxNode]:
@@ -129,44 +129,3 @@ def get_lxc_list_for_node(conn: ProxmoxConnection, node: str) -> List[ProxmoxLxc
         uptime=get_typed(vm, "uptime", str),
     ) for vm in data]
     return vms
-
-
-def get_vm_list_for_node(conn: ProxmoxConnection, node: str):
-    """
-    Get the list of LXC containers and QEMU virtual machines of a specific node.
-
-    Args:
-        conn (ProxmoxConnection): The Proxmox VE API to communicate with.
-        node (str): The name of the node.
-
-    Returns:
-        List[ProxmoxVirtualMachine]: A list of virtual machines (and containers).
-    """
-    vms = []
-
-    for qemu in get_qemu_list_for_node(conn, node):
-        vms.append(ProxmoxVirtualMachine.from_qemu(qemu, node, conn))
-    for lxc in get_lxc_list_for_node(conn, node):
-        vms.append(ProxmoxVirtualMachine.from_lxc(lxc, node, conn))
-
-    return vms
-
-
-def get_proxmox_virtual_machine(conn: ProxmoxConnection, node: str, vmid: int) -> Optional[ProxmoxVirtualMachine]:
-    """
-    Get an LXC container or QEMU virtual machine of a specific node.
-
-    Args:
-        conn (ProxmoxConnection): The Proxmox VE API to communicate with.
-        node (str): The name of the node.
-        vmid (int): The vmid of the vm.
-
-    Returns:
-        ProxmoxVirtualMachine: The virtual machine if found.
-        None: If no such virtal machine was found.
-    """
-    vms = get_vm_list_for_node(conn, node)
-    for vm in vms:
-        if vm.vmid == vmid:
-            return vm
-    return None

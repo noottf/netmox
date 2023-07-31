@@ -12,14 +12,25 @@ def api_url(host: str, api_path: str) -> str:
     return f'{host}api2/json/{api_path}'
 
 
-def url_to_vm_ui(host: str, virtualization_type: str, vmid: int) -> str:
+def url_to_proxmox_lxc_ui(conn: ProxmoxConnection, vmid: int):
+    host = conn.host
+
     if not host.endswith('/'):
         host += '/'
 
-    return f'{host}#v1:0:={virtualization_type}%2F{vmid}'
+    return f'{host}#v1:0:=lxc%2F{vmid}'
 
 
-def url_to_node_ui(host: str, node_name: str) -> str:
+def url_to_proxmox_qemu_ui(conn: ProxmoxConnection, vmid: int):
+    host = conn.host
+
+    if not host.endswith('/'):
+        host += '/'
+
+    return f'{host}#v1:0:=qemu%2F{vmid}'
+
+
+def url_to_proxmox_node_ui(host: str, node_name: str) -> str:
     if not host.endswith('/'):
         host += '/'
 

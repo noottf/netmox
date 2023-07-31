@@ -1,6 +1,6 @@
 from netmox.choices import ProxmoxVirtualMachineStatusChoices, get_badge_info
 from netmox.models import ProxmoxConnection, LxcReference
-from netmox.proxmox_api.nodes import get_proxmox_virtual_machine
+from netmox.proxmox_api.nodes import get_proxmox_lxc
 from netmox.proxmox_api.virtual_machines import start_lxc, stop_lxc, ProxmoxLxc
 from netmox.synchronization import ComparedProperty
 from netmox.synchronization.lxc.properties import LxcPropertyComparer
@@ -45,7 +45,7 @@ class LxcStatusComparer(LxcPropertyComparer):
             return True
 
     def get_proxmox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int):
-        vm = get_proxmox_virtual_machine(conn, node_name, vmid)
+        vm = get_proxmox_lxc(conn, node_name, vmid)
         return vm.status
 
     def get_netbox_value(self, conn: ProxmoxConnection, node_name: str, vmid: int):

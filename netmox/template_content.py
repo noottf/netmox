@@ -1,5 +1,3 @@
-from django.http import HttpResponse
-
 from extras.plugins import PluginTemplateExtension
 
 

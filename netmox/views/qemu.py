@@ -6,7 +6,6 @@ from dcim.models import Device
 from netmox.choices import NetmoxObjectChangeActionChoices, NetmoxObjectChangeTypeChoices, \
     NetmoxObjectChangePlatformChoices
 from netmox.models import ProxmoxConnection, NetmoxObjectChange, QemuReference
-from netmox.proxmox_api.nodes import get_proxmox_virtual_machine
 from netmox.proxmox_api.virtual_machines import create_qemu
 from netmox.synchronization.qemu import QemuComparison, qemu_property_comparers, get_qemu_property_comparer_by_id
 from virtualization.models import VirtualMachine
@@ -23,12 +22,15 @@ def qemu_comparison_display_view(request, connection_pk: int, node_name: str, vm
 def qemu_comparison_create_netbox_view(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
 
-    virtualization_type = get_proxmox_virtual_machine(connection, node_name, vmid).virtualization_type
+    vm_name = get_qemu_property_comparer_by_id('name').get_proxmox_value(connection, node_name, vmid)
+    vm = VirtualMachine.objects.filter(cluster=connection.cluster, name=vm_name).first()
 
-    device = Device.objects.get(cluster=connection.cluster, name=node_name)
-    vm = VirtualMachine(device=device, cluster=device.cluster, site=device.site)
+    if vm is None:
+        device = Device.objects.get(cluster=connection.cluster, name=node_name)
+        vm = VirtualMachine(cluster=connection.cluster, name=vm_name, site=device.site, device=device)
     vm.save()
-    ref = QemuReference(netbox_vm=vm, proxmox_vmid=vmid, virtualization_type=virtualization_type)
+
+    ref = QemuReference(netbox_vm=vm, proxmox_vmid=vmid)
     ref.save()
 
     changes = {}
@@ -196,7 +198,7 @@ def render_qemu_comparison(request, connection, node_name, vmid, collapsed):
     context = {
         "connection_pk": connection.pk,
         "node_name": node_name,
-        "comparison": comparison,
+        "qemu_comparison": comparison,
         "collapsed": collapsed,
     }
 

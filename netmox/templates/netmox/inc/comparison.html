@@ -5,22 +5,36 @@
 {% for node_comparison in node_comparison_list %}
     <div class="card">
         {% include "netmox/inc/node_comparison.html" with connection_pk=connection_pk node_comparison=node_comparison %}
-        {% for vmid in node_comparison.vmids %}
+        {% for vmid in node_comparison.lxc_vmids %}
             <div data-hx-target="this" data-hx-swap="outerHTML" data-hx-trigger="intersect once"
-                 data-hx-get="{% url 'plugins:netmox:vm_comparison_display' connection_pk=connection_pk node_name=node_comparison.name vmid=vmid %}">
-
+                 data-hx-get="{% url 'plugins:netmox:lxc_comparison_display' connection_pk=connection_pk node_name=node_comparison.name vmid=vmid %}">
                 <div class="netmox_vm-comparison">
                     <h6 class="netmox_vm-comparison-title">
-                        <i class="mdi mdi-monitor" aria-hidden="true" style="padding-right: 0.5rem"></i>
-                        <span>{{ vmid }}</span>
+                        <i class="mdi mdi-cube" aria-hidden="true" style="padding-right: 0.5rem"></i>
+                        <span>LXC {{ vmid }}</span>
                     </h6>
                     <span>Loading...</span>
                 </div>
-
             </div>
         {% empty %}
             <div class="card-footer">
-                <div class="text-muted">No virtual machines found.</div>
+                <div class="text-muted">No LXC containers found.</div>
+            </div>
+        {% endfor %}
+        {% for vmid in node_comparison.qemu_vmids %}
+            <div data-hx-target="this" data-hx-swap="outerHTML" data-hx-trigger="intersect once"
+                 data-hx-get="{% url 'plugins:netmox:qemu_comparison_display' connection_pk=connection_pk node_name=node_comparison.name vmid=vmid %}">
+                <div class="netmox_vm-comparison">
+                    <h6 class="netmox_vm-comparison-title">
+                        <i class="mdi mdi-monitor" aria-hidden="true" style="padding-right: 0.5rem"></i>
+                        <span>QEMU {{ vmid }}</span>
+                    </h6>
+                    <span>Loading...</span>
+                </div>
+            </div>
+        {% empty %}
+            <div class="card-footer">
+                <div class="text-muted">No QEMU virtual machines found.</div>
             </div>
         {% endfor %}
     </div>

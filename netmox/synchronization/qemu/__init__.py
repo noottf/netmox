@@ -2,6 +2,7 @@ from typing import List, Optional, Dict
 
 from netmox.choices import Issue
 from netmox.models import ProxmoxConnection, QemuReference
+from netmox.proxmox_api import url_to_proxmox_qemu_ui
 from netmox.proxmox_api.nodes import get_proxmox_qemu
 from netmox.proxmox_api.virtual_machines import ProxmoxQemu
 from netmox.synchronization import ComparedProperty
@@ -18,6 +19,8 @@ class QemuComparison:
     issue: Issue
     netbox_instance: Optional[QemuReference]
     proxmox_instance: Optional[ProxmoxQemu]
+    netbox_url: Optional[str]
+    proxmox_url: Optional[str]
     properties: Dict[str, ComparedProperty]
 
     def __init__(self, conn: ProxmoxConnection, node_name: str, vmid: int):
@@ -25,6 +28,9 @@ class QemuComparison:
 
         self.netbox_instance = QemuReference.find(conn.cluster, node_name, vmid)
         self.proxmox_instance = get_proxmox_qemu(conn, node_name, vmid)
+        self.netbox_url = self.netbox_instance.netbox_vm.get_absolute_url() if self.netbox_instance else None
+        self.proxmox_url = url_to_proxmox_qemu_ui(conn, vmid) if self.proxmox_instance else None
+
         self.properties = {comp.id: comp.compare(conn, node_name, vmid, self.netbox_instance, self.proxmox_instance)
                            for comp in qemu_property_comparers}
 

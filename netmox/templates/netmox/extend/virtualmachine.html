@@ -1,40 +1,73 @@
 <div class="card">
     <h5 class="card-header">Proxmox Reference</h5>
-    {% if object.proxmoxvirtualmachinereference %}
+    {% if object.lxcreference %}
         <div class="card-body">
             <table class="table table-hover attr-table">
                 <tr>
-                    <th scope="row">ID</th>
+                    <th scope="row">Type</th>
                     <td>
-                        {{ object.proxmoxvirtualmachinereference|linkify|placeholder }}
+                        LXC
                     </td>
                 </tr>
                 <tr>
-                    <th scope="row">Type</th>
+                    <th scope="row">VMID</th>
                     <td>
-                        {{ object.proxmoxvirtualmachinereference.virtualization_type|placeholder }}
+                        {{ object.lxcreference|linkify|placeholder }}
                     </td>
                 </tr>
             </table>
         </div>
         <div class="card-footer text-end noprint">
-            <a href="{% url 'plugins:netmox:proxmoxvirtualmachinereference_edit' pk=object.proxmoxvirtualmachinereference.pk %}?&return_url={{ object.get_absolute_url }}"
+            <a href="{% url 'plugins:netmox:lxcreference_edit' pk=object.lxcreference.pk %}?&return_url={{ object.get_absolute_url }}"
                class="btn btn-warning btn-sm">
                 <i class="mdi mdi-pencil" aria-hidden="true"></i> Edit
             </a>
-            <a href="{% url 'plugins:netmox:proxmoxvirtualmachinereference_delete' pk=object.proxmoxvirtualmachinereference.pk %}?7eturn_url={{ object.get_absolute_url }}"
+            <a href="{% url 'plugins:netmox:lxcreference_delete' pk=object.lxcreference.pk %}?7eturn_url={{ object.get_absolute_url }}"
                class="btn btn-danger btn-sm">
                 <i class="mdi mdi-trash-can-outline" aria-hidden="true"></i> Delete
             </a>
         </div>
-    {% else %}
+    {% endif %}
+    {% if object.qemureference %}
         <div class="card-body">
-            <div class="text-muted">None</div>
+            <table class="table table-hover attr-table">
+                <tr>
+                    <th scope="row">Type</th>
+                    <td>
+                        QEMU
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row">VMID</th>
+                    <td>
+                        {{ object.qemureference|linkify|placeholder }}
+                    </td>
+                </tr>
+            </table>
         </div>
         <div class="card-footer text-end noprint">
-            <a href="{% url 'plugins:netmox:proxmoxvirtualmachinereference_add' %}?netbox_vm={{ object.pk }}&return_url={{ object.get_absolute_url }}"
+            <a href="{% url 'plugins:netmox:qemureference_edit' pk=object.qemureference.pk %}?&return_url={{ object.get_absolute_url }}"
+               class="btn btn-warning btn-sm">
+                <i class="mdi mdi-pencil" aria-hidden="true"></i> Edit
+            </a>
+            <a href="{% url 'plugins:netmox:qemureference_delete' pk=object.qemureference.pk %}?7eturn_url={{ object.get_absolute_url }}"
+               class="btn btn-danger btn-sm">
+                <i class="mdi mdi-trash-can-outline" aria-hidden="true"></i> Delete
+            </a>
+        </div>
+    {% endif %}
+    {% if not object.lxcreference and not object.qemureference %}
+        <div class="card-body">
+            <div class="text-muted">No virtual machine reference.</div>
+        </div>
+        <div class="card-footer text-end noprint">
+            <a href="{% url 'plugins:netmox:lxcreference_add' %}?netbox_vm={{ object.pk }}&return_url={{ object.get_absolute_url }}"
                class="btn btn-primary btn-sm">
-                <i class="mdi mdi-plus-thick" aria-hidden="true"></i> Add a reference
+                <i class="mdi mdi-plus-thick" aria-hidden="true"></i> Add LXC reference
+            </a>
+            <a href="{% url 'plugins:netmox:qemureference_add' %}?netbox_vm={{ object.pk }}&return_url={{ object.get_absolute_url }}"
+               class="btn btn-primary btn-sm">
+                <i class="mdi mdi-plus-thick" aria-hidden="true"></i> Add QEMU reference
             </a>
         </div>
     {% endif %}

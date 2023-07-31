@@ -2,6 +2,7 @@ from typing import List, Optional, Dict
 
 from netmox.choices import Issue
 from netmox.models import ProxmoxConnection, LxcReference
+from netmox.proxmox_api import url_to_proxmox_lxc_ui
 from netmox.proxmox_api.nodes import get_proxmox_lxc
 from netmox.proxmox_api.virtual_machines import ProxmoxLxc
 from netmox.synchronization import ComparedProperty
@@ -18,6 +19,8 @@ class LxcComparison:
     issue: Issue
     netbox_instance: Optional[LxcReference]
     proxmox_instance: Optional[ProxmoxLxc]
+    netbox_url: Optional[str]
+    proxmox_url: Optional[str]
     properties: Dict[str, ComparedProperty]
 
     def __init__(self, conn: ProxmoxConnection, node_name: str, vmid: int):
@@ -25,6 +28,9 @@ class LxcComparison:
 
         self.netbox_instance = LxcReference.find(conn.cluster, node_name, vmid)
         self.proxmox_instance = get_proxmox_lxc(conn, node_name, vmid)
+        self.netbox_url = self.netbox_instance.netbox_vm.get_absolute_url() if self.netbox_instance else None
+        self.proxmox_url = url_to_proxmox_lxc_ui(conn, vmid) if self.proxmox_instance else None
+
         self.properties = {comp.id: comp.compare(conn, node_name, vmid, self.netbox_instance, self.proxmox_instance)
                            for comp in lxc_property_comparers}
 

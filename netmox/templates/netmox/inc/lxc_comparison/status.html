@@ -6,19 +6,19 @@
 {% endcomment %}
 <tr class="{% if not property.is_match %}netmox_slightly-red{% endif %}">
     <th>{{ property.name|placeholder }}</th>
-    <td>{{ property.netbox_value|placeholder }}</td>
-    <td>{{ property.proxmox_value|placeholder }}</td>
+    <td>{% badge property.netbox_value.display bg_color=property.netbox_value.color %}</td>
+    <td>{% badge property.proxmox_value.display bg_color=property.proxmox_value.color %}</td>
     <td>
         {% if property.netbox_is_editable %}
             <button type="submit"
-                    data-hx-post="{% url 'plugins:netmox:vm_comparison_update_netbox' connection_pk=connection_pk node_name=node_name vmid=vmid key=property.id %}"
+                    data-hx-post="{% url 'plugins:netmox:lxc_comparison_update_netbox' connection_pk=connection_pk node_name=node_name vmid=vmid key=property.id %}"
                     class="btn btn-primary btn-sm">
                 <i class="mdi mdi-pencil" aria-hidden="true"></i> Update NetBox
             </button>
         {% endif %}
         {% if property.proxmox_is_editable %}
             <button type="submit"
-                    data-hx-post="{% url 'plugins:netmox:vm_comparison_update_proxmox' connection_pk=connection_pk node_name=node_name vmid=vmid key=property.id %}"
+                    data-hx-post="{% url 'plugins:netmox:lxc_comparison_update_proxmox' connection_pk=connection_pk node_name=node_name vmid=vmid key=property.id %}"
                     class="btn btn-warning btn-sm">
                 <i class="mdi mdi-pencil" aria-hidden="true"></i> Update Proxmox
             </button>

@@ -1,0 +1,104 @@
+{% comment variables %}
+    connection_pk (int): ID of the ProxmoxConnection
+    node_name (str): Name of the node
+    lxc_comparison (LxcComparison): The comparison between the two vms
+    collapsed (bool): Should the table start collapsed
+{% endcomment %}
+<div data-hx-target="this" data-hx-swap="outerHTML">
+    <div data-bs-toggle="collapse" data-bs-target="#netmox_lxc-{{ lxc_comparison.vmid }}"
+         class="netmox_vm-comparison{% if lxc_comparison.issue != "none" %} netmox_slightly-red{% endif %}">
+        <h6 class="netmox_vm-comparison-title">
+            <i class="mdi mdi-cube" aria-hidden="true" style="padding-right: 0.5rem"></i>
+            <span>LXC {{ lxc_comparison.vmid }}</span>
+        </h6>
+        {% if lxc_comparison.issue == "mismatch" %}
+            <span>Mismatching properties</span>
+        {% elif lxc_comparison.issue == "netbox_missing" %}
+            <span>Missing on NetBox</span>
+        {% elif lxc_comparison.issue == "proxmox_missing" %}
+            <span>Missing on Proxmox</span>
+        {% else %}
+            <span></span>
+        {% endif %}
+        <div>
+            {% if lxc_comparison.issue == "mismatch" %}
+                <button type="submit"
+                        data-hx-post="{% url 'plugins:netmox:lxc_comparison_bulk_update_netbox' connection_pk=connection_pk node_name=node_name vmid=lxc_comparison.vmid %}"
+                        class="btn btn-primary btn-sm"
+                >
+                    <i class="mdi mdi-pencil" aria-hidden="true"></i> Update NetBox
+                </button>
+                <button type="submit"
+                        data-hx-post="{% url 'plugins:netmox:lxc_comparison_bulk_update_proxmox' connection_pk=connection_pk node_name=node_name vmid=lxc_comparison.vmid %}"
+                        class="btn btn-warning btn-sm"
+                >
+                    <i class="mdi mdi-pencil" aria-hidden="true"></i> Update Proxmox
+                </button>
+            {% elif lxc_comparison.issue == "netbox_missing" %}
+                <button type="submit"
+                        data-hx-post="{% url 'plugins:netmox:lxc_comparison_create_netbox' connection_pk=connection_pk node_name=node_name vmid=lxc_comparison.vmid %}"
+                        class="btn btn-primary btn-sm"
+                >
+                    <i class="mdi mdi-pencil" aria-hidden="true"></i> Update NetBox
+                </button>
+                <button type="submit"
+                        data-hx-post="{% url 'plugins:netmox:lxc_comparison_remove_proxmox' connection_pk=connection_pk node_name=node_name vmid=lxc_comparison.vmid %}"
+                        class="btn btn-warning btn-sm"
+                >
+                    <i class="mdi mdi-pencil" aria-hidden="true"></i> Update Proxmox
+                </button>
+            {% elif lxc_comparison.issue == "proxmox_missing" %}
+                <button type="submit"
+                        data-hx-post="{% url 'plugins:netmox:lxc_comparison_remove_netbox' connection_pk=connection_pk node_name=node_name vmid=lxc_comparison.vmid %}"
+                        class="btn btn-primary btn-sm"
+                >
+                    <i class="mdi mdi-pencil" aria-hidden="true"></i> Update NetBox
+                </button>
+                <button type="submit"
+                        data-hx-post="{% url 'plugins:netmox:lxc_comparison_create_proxmox' connection_pk=connection_pk node_name=node_name vmid=lxc_comparison.vmid %}"
+                        class="btn btn-warning btn-sm"
+                >
+                    <i class="mdi mdi-pencil" aria-hidden="true"></i> Update Proxmox
+                </button>
+            {% endif %}
+            <button type="submit"
+                    data-hx-get="{% url 'plugins:netmox:lxc_comparison_display' connection_pk=connection_pk node_name=node_name vmid=lxc_comparison.vmid %}"
+                    class="btn btn-secondary btn-sm"
+            >
+                <i class="mdi mdi-refresh" aria-hidden="true"></i> Refresh
+            </button>
+        </div>
+    </div>
+    <div class="{% if collapsed %}collapse {% endif %}netmox_vm-comparison-body"
+         id="netmox_lxc-{{ lxc_comparison.vmid }}">
+        <table class="table">
+            <tr>
+                <th style="width: 25%">
+                    Property
+                </th>
+                <td style="width: 25%">
+                    {% if lxc_comparison.netbox_url is not None %}
+                        <a href="{{ lxc_comparison.netbox_url }}"> NetBox </a>
+                    {% else %}
+                        NetBox
+                    {% endif %}
+                </td>
+                <td style="width: 25%">
+                    {% if lxc_comparison.proxmox_url is not None %}
+                        <a href="{{ lxc_comparison.proxmox_url }}"> Proxmox </a>
+                    {% else %}
+                        Proxmox
+                    {% endif %}
+                </td>
+                <td style="width: 25%">
+
+                </td>
+            </tr>
+            {% include "netmox/inc/lxc_comparison/generic.html" with connection_pk=connection_pk node_name=node_name vmid=lxc_comparison.vmid property=lxc_comparison.properties.name %}
+            {% include "netmox/inc/lxc_comparison/generic.html" with connection_pk=connection_pk node_name=node_name vmid=lxc_comparison.vmid property=lxc_comparison.properties.description %}
+            {% include "netmox/inc/lxc_comparison/status.html" with connection_pk=connection_pk node_name=node_name vmid=lxc_comparison.vmid property=lxc_comparison.properties.status %}
+            {% include "netmox/inc/lxc_comparison/generic.html" with connection_pk=connection_pk node_name=node_name vmid=lxc_comparison.vmid property=lxc_comparison.properties.cores %}
+            {% include "netmox/inc/lxc_comparison/memory.html" with connection_pk=connection_pk node_name=node_name vmid=lxc_comparison.vmid property=lxc_comparison.properties.memory %}
+        </table>
+    </div>
+</div>

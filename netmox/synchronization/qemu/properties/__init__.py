@@ -11,7 +11,7 @@ class QemuPropertyComparer:
 
     Attributes:
         id (str): The ID of the property. This must be unique in order to not conflict with other properties. Use this
-            id to access the property in vm_comparison.html.
+            id to access the property in qemu_comparison.html.
         name (str): The name of the virtual machine property to display to the user.
     """
     id: str

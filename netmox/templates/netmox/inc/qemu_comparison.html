@@ -1,0 +1,104 @@
+{% comment variables %}
+    connection_pk (int): ID of the ProxmoxConnection
+    node_name (str): Name of the node
+    qemu_comparison (QemuComparison): The comparison between the two vms
+    collapsed (bool): Should the table start collapsed
+{% endcomment %}
+<div data-hx-target="this" data-hx-swap="outerHTML">
+    <div data-bs-toggle="collapse" data-bs-target="#netmox_qemu-{{ qemu_comparison.vmid }}"
+         class="netmox_vm-comparison{% if qemu_comparison.issue != "none" %} netmox_slightly-red{% endif %}">
+        <h6 class="netmox_vm-comparison-title">
+            <i class="mdi mdi-monitor" aria-hidden="true" style="padding-right: 0.5rem"></i>
+            <span>QEMU {{ qemu_comparison.vmid }}</span>
+        </h6>
+        {% if qemu_comparison.issue == "mismatch" %}
+            <span>Mismatching properties</span>
+        {% elif qemu_comparison.issue == "netbox_missing" %}
+            <span>Missing on NetBox</span>
+        {% elif qemu_comparison.issue == "proxmox_missing" %}
+            <span>Missing on Proxmox</span>
+        {% else %}
+            <span></span>
+        {% endif %}
+        <div>
+            {% if qemu_comparison.issue == "mismatch" %}
+                <button type="submit"
+                        data-hx-post="{% url 'plugins:netmox:qemu_comparison_bulk_update_netbox' connection_pk=connection_pk node_name=node_name vmid=qemu_comparison.vmid %}"
+                        class="btn btn-primary btn-sm"
+                >
+                    <i class="mdi mdi-pencil" aria-hidden="true"></i> Update NetBox
+                </button>
+                <button type="submit"
+                        data-hx-post="{% url 'plugins:netmox:qemu_comparison_bulk_update_proxmox' connection_pk=connection_pk node_name=node_name vmid=qemu_comparison.vmid %}"
+                        class="btn btn-warning btn-sm"
+                >
+                    <i class="mdi mdi-pencil" aria-hidden="true"></i> Update Proxmox
+                </button>
+            {% elif qemu_comparison.issue == "netbox_missing" %}
+                <button type="submit"
+                        data-hx-post="{% url 'plugins:netmox:qemu_comparison_create_netbox' connection_pk=connection_pk node_name=node_name vmid=qemu_comparison.vmid %}"
+                        class="btn btn-primary btn-sm"
+                >
+                    <i class="mdi mdi-pencil" aria-hidden="true"></i> Update NetBox
+                </button>
+                <button type="submit"
+                        data-hx-post="{% url 'plugins:netmox:qemu_comparison_remove_proxmox' connection_pk=connection_pk node_name=node_name vmid=qemu_comparison.vmid %}"
+                        class="btn btn-warning btn-sm"
+                >
+                    <i class="mdi mdi-pencil" aria-hidden="true"></i> Update Proxmox
+                </button>
+            {% elif qemu_comparison.issue == "proxmox_missing" %}
+                <button type="submit"
+                        data-hx-post="{% url 'plugins:netmox:qemu_comparison_remove_netbox' connection_pk=connection_pk node_name=node_name vmid=qemu_comparison.vmid %}"
+                        class="btn btn-primary btn-sm"
+                >
+                    <i class="mdi mdi-pencil" aria-hidden="true"></i> Update NetBox
+                </button>
+                <button type="submit"
+                        data-hx-post="{% url 'plugins:netmox:qemu_comparison_create_proxmox' connection_pk=connection_pk node_name=node_name vmid=qemu_comparison.vmid %}"
+                        class="btn btn-warning btn-sm"
+                >
+                    <i class="mdi mdi-pencil" aria-hidden="true"></i> Update Proxmox
+                </button>
+            {% endif %}
+            <button type="submit"
+                    data-hx-get="{% url 'plugins:netmox:qemu_comparison_display' connection_pk=connection_pk node_name=node_name vmid=qemu_comparison.vmid %}"
+                    class="btn btn-secondary btn-sm"
+            >
+                <i class="mdi mdi-refresh" aria-hidden="true"></i> Refresh
+            </button>
+        </div>
+    </div>
+    <div class="{% if collapsed %}collapse {% endif %}netmox_vm-comparison-body"
+         id="netmox_qemu-{{ qemu_comparison.vmid }}">
+        <table class="table">
+            <tr>
+                <th style="width: 25%">
+                    Property
+                </th>
+                <td style="width: 25%">
+                    {% if qemu_comparison.netbox_url is not None %}
+                        <a href="{{ qemu_comparison.netbox_url }}"> NetBox </a>
+                    {% else %}
+                        NetBox
+                    {% endif %}
+                </td>
+                <td style="width: 25%">
+                    {% if qemu_comparison.proxmox_url is not None %}
+                        <a href="{{ qemu_comparison.proxmox_url }}"> Proxmox </a>
+                    {% else %}
+                        Proxmox
+                    {% endif %}
+                </td>
+                <td style="width: 25%">
+
+                </td>
+            </tr>
+            {% include "netmox/inc/qemu_comparison/generic.html" with connection_pk=connection_pk node_name=node_name vmid=qemu_comparison.vmid property=qemu_comparison.properties.name %}
+            {% include "netmox/inc/qemu_comparison/generic.html" with connection_pk=connection_pk node_name=node_name vmid=qemu_comparison.vmid property=qemu_comparison.properties.description %}
+            {% include "netmox/inc/qemu_comparison/status.html" with connection_pk=connection_pk node_name=node_name vmid=qemu_comparison.vmid property=qemu_comparison.properties.status %}
+            {% include "netmox/inc/qemu_comparison/generic.html" with connection_pk=connection_pk node_name=node_name vmid=qemu_comparison.vmid property=qemu_comparison.properties.cores %}
+            {% include "netmox/inc/qemu_comparison/memory.html" with connection_pk=connection_pk node_name=node_name vmid=qemu_comparison.vmid property=qemu_comparison.properties.memory %}
+        </table>
+    </div>
+</div>
