@@ -7,7 +7,7 @@ from netbox.models import NetBoxModel
 from virtualization.models import Cluster, VirtualMachine
 
 from netmox.choices import ProxmoxVirtualMachineTypeChoices, NetmoxObjectChangeTypeChoices, \
-    NetmoxObjectChangeActionChoices
+    NetmoxObjectChangeActionChoices, NetmoxObjectChangePlatformChoices
 
 
 class ProxmoxConnection(NetBoxModel):
@@ -181,6 +181,11 @@ class NetmoxObjectChange(NetBoxModel):
         choices=NetmoxObjectChangeActionChoices,
         verbose_name="Action"
     )
+    platform = models.CharField(
+        max_length=50,
+        choices=NetmoxObjectChangePlatformChoices,
+        verbose_name="Platform"
+    )
     changed_object_type = models.CharField(
         max_length=50,
         choices=NetmoxObjectChangeTypeChoices,
@@ -194,3 +199,6 @@ class NetmoxObjectChange(NetBoxModel):
         blank=True,
         null=True
     )
+
+    class Meta:
+        ordering = ['time']

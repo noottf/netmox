@@ -68,3 +68,4 @@ class ProxmoxVirtualMachineReferenceDeleteView(generic.ObjectDeleteView):
 class NetmoxObjectChangeListView(generic.ObjectListView):
     queryset = NetmoxObjectChange.objects.all()
     table = NetmoxObjectChangeTable
+

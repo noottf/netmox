@@ -1,6 +1,6 @@
 import django_tables2 as tables
 
-from netbox.tables import NetBoxTable, ChoiceFieldColumn
+from netbox.tables import NetBoxTable, ChoiceFieldColumn, ActionsColumn
 from . import models
 
 
@@ -20,19 +20,22 @@ class ProxmoxConnectionTable(NetBoxTable):
 
 
 class NetmoxObjectChangeTable(NetBoxTable):
-    time = tables.Column(
-        linkify=True,
-    )
-
     connection = tables.Column(
         linkify=True
     )
 
     action = ChoiceFieldColumn()
 
+    platform = ChoiceFieldColumn()
+
     changed_object_type = ChoiceFieldColumn()
+
+    actions = ActionsColumn(
+        actions=()
+    )
 
     class Meta(NetBoxTable.Meta):
         model = models.NetmoxObjectChange
-        fields = ('pk', 'id', 'time', 'user', 'connection', 'action', 'changed_object_type', 'changed_object')
-        default_columns = ('time', 'user', 'connection', 'action', 'changed_object_type', 'changed_object')
+        fields = ('pk', 'id', 'time', 'user', 'connection', 'action', 'platform', 'changed_object_type',
+                  'changed_object')
+        default_columns = ('time', 'user', 'connection', 'action', 'platform', 'changed_object_type', 'changed_object')

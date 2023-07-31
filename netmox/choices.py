@@ -89,18 +89,22 @@ class NetmoxObjectChangeTypeChoices(ChoiceSet):
 
 
 class NetmoxObjectChangeActionChoices(ChoiceSet):
-    ACTION_CREATE_ON_NETBOX = 'create-netbox'
-    ACTION_CREATE_ON_PROXMOX = 'create-proxmox'
-    ACTION_DELETE_ON_NETBOX = 'delete-netbox'
-    ACTION_DELETE_ON_PROXMOX = 'delete-proxmox'
-    ACTION_UPDATE_ON_NETBOX = 'update-netbox'
-    ACTION_UPDATE_ON_PROXMOX = 'update-proxmox'
+    ACTION_CREATE = 'create'
+    ACTION_UPDATE = 'update'
+    ACTION_DELETE = 'delete'
 
-    CHOICES = [
-        (ACTION_CREATE_ON_NETBOX, "Create on NetBox", "blue"),
-        (ACTION_CREATE_ON_PROXMOX, "Create on Proxmox", "blue"),
-        (ACTION_DELETE_ON_NETBOX, "Delete on NetBox", "yellow"),
-        (ACTION_DELETE_ON_PROXMOX, "Delete on Proxmox", "yellow"),
-        (ACTION_UPDATE_ON_NETBOX, "Update on NetBox", "red"),
-        (ACTION_UPDATE_ON_PROXMOX, "Update on Proxmox", "red"),
-    ]
+    CHOICES = (
+        (ACTION_CREATE, 'Create', "blue"),
+        (ACTION_UPDATE, 'Update', "yellow"),
+        (ACTION_DELETE, 'Delete', "red"),
+    )
+
+
+class NetmoxObjectChangePlatformChoices(ChoiceSet):
+    PLATFORM_NETBOX = 'netbox'
+    PLATFORM_PROXMOX = 'proxmox'
+
+    CHOICES = (
+        (PLATFORM_NETBOX, 'NetBox'),
+        (PLATFORM_PROXMOX, 'Proxmox'),
+    )
