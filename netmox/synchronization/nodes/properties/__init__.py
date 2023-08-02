@@ -20,16 +20,51 @@ class NodePropertyComparer:
     name: str
 
     @abstractmethod
-    def compare(self, netbox_node: Device, proxmox_node: ProxmoxNode) -> ComparedProperty:
+    def compare(
+            self,
+            conn: ProxmoxConnection,
+            node_name: str,
+            netbox_instance: Device,
+            proxmox_instance: ProxmoxNode
+    ) -> ComparedProperty:
         """
         Compares the specified property between a NetBox node and a Proxmox node.
 
         Args:
-            netbox_node (Device): The node from NetBox.
-            proxmox_node (ProxmoxNode): The node from Proxmox.
+            conn: The Proxmox connection object.
+            node_name: The name of the node (device).
+            netbox_instance: The device on NetBox.
+            proxmox_instance: The node on Proxmox.
 
         Returns:
             ComparedProperty: An object representing the comparison result.
+        """
+        netbox_value = self.get_netbox_value(conn, node_name) if netbox_instance is not None else None
+        proxmox_value = self.get_proxmox_value(conn, node_name) if proxmox_instance is not None else None
+        is_editable = netbox_instance is not None and proxmox_instance is not None
+        is_match = self.is_match(netbox_value, proxmox_value)
+
+        return ComparedProperty(
+            id=self.id,
+            name=self.name,
+            netbox_value=netbox_value,
+            netbox_is_editable=proxmox_value is not None and is_editable and not is_match,
+            proxmox_value=proxmox_value,
+            proxmox_is_editable=netbox_value is not None and is_editable and not is_match,
+            is_match=is_match
+        )
+
+    @abstractmethod
+    def is_match(self, netbox_value, proxmox_value) -> bool:
+        """
+        Check whether the values of the property are matching.
+
+        Args:
+            netbox_value: A string representation of the value on NetBox.
+            proxmox_value: A string representation of the value on Proxmox.
+
+        Returns:
+            bool: Whether the values match or not.
         """
         pass
 

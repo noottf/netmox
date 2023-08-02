@@ -30,7 +30,9 @@ def url_to_proxmox_qemu_ui(conn: ProxmoxConnection, vmid: int):
     return f'{host}#v1:0:=qemu%2F{vmid}'
 
 
-def url_to_proxmox_node_ui(host: str, node_name: str) -> str:
+def url_to_proxmox_node_ui(conn: ProxmoxConnection, node_name: str) -> str:
+    host = conn.host
+
     if not host.endswith('/'):
         host += '/'
 

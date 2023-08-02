@@ -3,7 +3,7 @@ from typing import List
 
 from netmox.choices import ProxmoxNodeStatusChoices
 from netmox.models import ProxmoxConnection
-from netmox.proxmox_api import make_get_request, get_typed, url_to_proxmox_node_ui
+from netmox.proxmox_api import make_get_request, get_typed
 from netmox.proxmox_api.virtual_machines import ProxmoxQemu, ProxmoxLxc
 
 
@@ -34,9 +34,6 @@ class ProxmoxNode:
     mem: int
     ssl_fingerprint: str
     uptime: int
-
-    def get_absolute_url(self) -> str:
-        return url_to_proxmox_node_ui(self.conn.host, self.node)
 
 
 def get_node_list(conn: ProxmoxConnection) -> List[ProxmoxNode]:
@@ -94,14 +91,19 @@ def get_qemu_list_for_node(conn: ProxmoxConnection, node: str) -> List[ProxmoxQe
     return vms
 
 
+def get_proxmox_node(conn: ProxmoxConnection, node_name: str) -> ProxmoxNode:
+    nodes = get_node_list(conn)
+    return next((node for node in nodes if node.node == node_name), None)
+
+
 def get_proxmox_qemu(conn: ProxmoxConnection, node: str, vmid: int) -> ProxmoxQemu:
     qemus = get_qemu_list_for_node(conn, node)
-    return next((qemu for qemu in qemus if qemu.vmid == vmid))
+    return next((qemu for qemu in qemus if qemu.vmid == vmid), None)
 
 
 def get_proxmox_lxc(conn: ProxmoxConnection, node: str, vmid: int) -> ProxmoxLxc:
     lxcs = get_lxc_list_for_node(conn, node)
-    return next((lxc for lxc in lxcs if lxc.vmid == vmid))
+    return next((lxc for lxc in lxcs if lxc.vmid == vmid), None)
 
 
 def get_lxc_list_for_node(conn: ProxmoxConnection, node: str) -> List[ProxmoxLxc]:

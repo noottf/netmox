@@ -3,7 +3,7 @@ from typing import List, Optional, Dict
 from dcim.models import Device
 from netmox.choices import Issue
 from netmox.models import ProxmoxConnection, LxcReference, QemuReference
-from netmox.proxmox_api import nodes
+from netmox.proxmox_api import nodes, url_to_proxmox_node_ui
 from netmox.proxmox_api.nodes import ProxmoxNode, get_lxc_list_for_node, get_qemu_list_for_node
 from netmox.synchronization import ComparedProperty
 from netmox.synchronization.nodes.properties import NodePropertyComparer
@@ -13,32 +13,38 @@ from netmox.synchronization.nodes.properties.status import NodeStatusComparer
 class NodeComparison:
     name: str
     issue: Issue
-    netbox_node: Optional[Device]
-    proxmox_node: Optional[ProxmoxNode]
+    netbox_instance: Optional[Device]
+    proxmox_instance: Optional[ProxmoxNode]
+    netbox_url: Optional[str]
+    proxmox_url: Optional[str]
     properties: Dict[str, ComparedProperty]
     lxc_vmids: List[str]
     qemu_vmids: List[str]
 
     def __init__(
             self,
-            name: str,
-            netbox_node: Optional[Device],
-            proxmox_node: Optional[ProxmoxNode],
+            conn: ProxmoxConnection,
+            netbox_instance: Optional[Device],
+            proxmox_instance: Optional[ProxmoxNode],
+            node_name: str,
             lxc_vmids: List[str],
             qemu_vmids: List[str],
     ):
-        self.name = name
-        self.netbox_node = netbox_node
-        self.proxmox_node = proxmox_node
-        self.properties = {comp.id: comp.compare(netbox_node, proxmox_node) for comp in node_property_comparers}
+        self.name = node_name
+        self.netbox_instance = netbox_instance
+        self.proxmox_instance = proxmox_instance
+        self.netbox_url = self.netbox_instance.get_absolute_url() if self.netbox_instance else None
+        self.proxmox_url = url_to_proxmox_node_ui(conn, node_name)
+        self.properties = {comp.id: comp.compare(conn, node_name, netbox_instance, proxmox_instance)
+                           for comp in node_property_comparers}
         self.lxc_vmids = lxc_vmids
         self.qemu_vmids = qemu_vmids
 
         all_properties_are_matches = all(value.is_match for key, value in self.properties.items())
 
-        if netbox_node is None:
+        if netbox_instance is None:
             self.issue = Issue.ISSUE_NETBOX_MISSING
-        elif proxmox_node is None:
+        elif proxmox_instance is None:
             self.issue = Issue.ISSUE_PROXMOX_MISSING
         elif not all_properties_are_matches:
             self.issue = Issue.ISSUE_MISMATCH
@@ -72,7 +78,7 @@ def compare_node_lists(connection: ProxmoxConnection):
         proxmox_node = proxmox_node_dict.get(name)
         lxc_vmids = get_lxc_vmids_for_node(netbox_node, proxmox_node, connection)
         qemu_vmids = get_qemu_vmids_for_node(netbox_node, proxmox_node, connection)
-        node_comparison = NodeComparison(name, netbox_node, proxmox_node, lxc_vmids, qemu_vmids)
+        node_comparison = NodeComparison(connection, netbox_node, proxmox_node, name, lxc_vmids, qemu_vmids)
         comparison_list.append(node_comparison)
 
     return comparison_list
