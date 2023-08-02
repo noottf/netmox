@@ -98,7 +98,8 @@
             {% include "netmox/inc/lxc_comparison/generic.html" with connection_pk=connection_pk node_name=node_name vmid=lxc_comparison.vmid property=lxc_comparison.properties.description %}
             {% include "netmox/inc/lxc_comparison/status.html" with connection_pk=connection_pk node_name=node_name vmid=lxc_comparison.vmid property=lxc_comparison.properties.status %}
             {% include "netmox/inc/lxc_comparison/generic.html" with connection_pk=connection_pk node_name=node_name vmid=lxc_comparison.vmid property=lxc_comparison.properties.cores %}
-            {% include "netmox/inc/lxc_comparison/memory.html" with connection_pk=connection_pk node_name=node_name vmid=lxc_comparison.vmid property=lxc_comparison.properties.memory %}
+            {% include "netmox/inc/lxc_comparison/bytes.html" with connection_pk=connection_pk node_name=node_name vmid=lxc_comparison.vmid property=lxc_comparison.properties.memory %}
+            {% include "netmox/inc/lxc_comparison/bytes.html" with connection_pk=connection_pk node_name=node_name vmid=lxc_comparison.vmid property=lxc_comparison.properties.swap %}
         </table>
     </div>
 </div>

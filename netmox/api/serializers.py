@@ -25,7 +25,7 @@ class LxcReferenceSerializer(NetBoxModelSerializer):
 
     class Meta:
         model = models.LxcReference
-        fields = ('id', 'netbox_vm', 'proxmox_vmid', 'tags', 'custom_fields', 'created', 'last_updated')
+        fields = ('id', 'netbox_vm', 'proxmox_vmid', 'swap', 'tags', 'custom_fields', 'created', 'last_updated')
 
 
 class QemuReferenceSerializer(NetBoxModelSerializer):

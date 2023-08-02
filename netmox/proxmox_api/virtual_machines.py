@@ -78,13 +78,9 @@ def get_lxc_config(conn: ProxmoxConnection, node: str, vmid: int):
     return make_get_request(conn, f"nodes/{node}/lxc/{vmid}/config")
 
 
-def update_lxc_config(conn: ProxmoxConnection, node: str, vmid: int, values: dict):
-    config = make_get_request(conn, f"nodes/{node}/lxc/{vmid}/config")
-    config.update(values)
+def update_lxc_config(conn: ProxmoxConnection, node: str, vmid: int, config: dict):
     return make_put_request(conn, f"nodes/{node}/lxc/{vmid}/config", config)
 
 
-def update_qemu_config(conn: ProxmoxConnection, node: str, vmid: int, values: dict):
-    config = make_get_request(conn, f"nodes/{node}/qemu/{vmid}/config")
-    config.update(values)
+def update_qemu_config(conn: ProxmoxConnection, node: str, vmid: int, config: dict):
     return make_put_request(conn, f"nodes/{node}/qemu/{vmid}/config", config)

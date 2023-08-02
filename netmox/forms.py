@@ -11,7 +11,7 @@ class ProxmoxConnectionForm(NetBoxModelForm):
 class LxcReferenceForm(NetBoxModelForm):
     class Meta:
         model = models.LxcReference
-        fields = ('netbox_vm', 'proxmox_vmid')
+        fields = ('netbox_vm', 'proxmox_vmid', 'swap')
 
 
 class QemuReferenceForm(NetBoxModelForm):

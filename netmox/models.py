@@ -22,6 +22,7 @@ class ProxmoxConnection(NetBoxModel):
         token_name (str): The name of the token used for authentification.
         user_name (str): The value of the token used for authentification.
         cluster (Cluster): The NetBox cluster to compare the Proxmox cluster to.
+        verify_ssl (bool): Whether requests to the Proxmox VE API require SSL verification.
     """
     name = models.CharField(
         max_length=200,
@@ -84,6 +85,60 @@ class ProxmoxConnection(NetBoxModel):
         verbose_name_plural = "Proxmox Connections"
 
 
+class LxcReference(NetBoxModel):
+    netbox_vm = models.OneToOneField(
+        to=VirtualMachine,
+        on_delete=models.CASCADE,
+        verbose_name="VM on Netbox"
+    )
+    proxmox_vmid = models.IntegerField(
+        verbose_name="Proxmox VMID"
+    )
+    swap = models.PositiveIntegerField(
+        blank=True,
+        null=True,
+        verbose_name='Swap (MB)'
+    )
+
+    @classmethod
+    def find(cls, cluster: Cluster, node_name: str, vmid: int) -> 'LxcReference':
+        """
+        Get the LXC with a given vmid and node (device) name.
+
+        Parameters:
+            cluster (Cluster): The cluster to find this vm for.
+            node_name (str): The name of the node.
+            vmid (int): The Proxmox vmid of the vm.
+
+        Returns:
+            Optional[ProxmoxVirtualMachineReference]: The matching instance or None if no match is found.
+        """
+        queryset = cls.objects.filter(proxmox_vmid=vmid, netbox_vm__device__name=node_name, netbox_vm__cluster=cluster)
+
+        return queryset.first()  # should never be multiple
+
+    @classmethod
+    def from_netbox_vm(cls, vm: VirtualMachine) -> 'LxcReference':
+        """
+        Get the LXC for a VirtualMachine on NetBox.
+
+        Parameters:
+            vm (VirtualMachine): The virtual machine on NetBox.
+
+        Returns:
+            Optional[ProxmoxVirtualMachineReference]: The matching instance or None if no match is found.
+        """
+        return cls.objects.filter(netbox_vm=vm).first()
+
+    def __str__(self):
+        return str(self.proxmox_vmid)
+
+    class Meta:
+        ordering = ['proxmox_vmid']
+        verbose_name = "LXC reference"
+        verbose_name_plural = "LXC references"
+
+
 class QemuReference(NetBoxModel):
     netbox_vm = models.OneToOneField(
         to=VirtualMachine,
@@ -131,55 +186,6 @@ class QemuReference(NetBoxModel):
         ordering = ['proxmox_vmid']
         verbose_name = "QEMU reference"
         verbose_name_plural = "QEMU references"
-
-
-class LxcReference(NetBoxModel):
-    netbox_vm = models.OneToOneField(
-        to=VirtualMachine,
-        on_delete=models.CASCADE,
-        verbose_name="VM on Netbox"
-    )
-    proxmox_vmid = models.IntegerField(
-        verbose_name="Proxmox VMID"
-    )
-
-    @classmethod
-    def find(cls, cluster: Cluster, node_name: str, vmid: int) -> 'LxcReference':
-        """
-        Get the LXC with a given vmid and node (device) name.
-
-        Parameters:
-            cluster (Cluster): The cluster to find this vm for.
-            node_name (str): The name of the node.
-            vmid (int): The Proxmox vmid of the vm.
-
-        Returns:
-            Optional[ProxmoxVirtualMachineReference]: The matching instance or None if no match is found.
-        """
-        queryset = cls.objects.filter(proxmox_vmid=vmid, netbox_vm__device__name=node_name, netbox_vm__cluster=cluster)
-
-        return queryset.first()  # should never be multiple
-
-    @classmethod
-    def from_netbox_vm(cls, vm: VirtualMachine) -> 'LxcReference':
-        """
-        Get the LXC for a VirtualMachine on NetBox.
-
-        Parameters:
-            vm (VirtualMachine): The virtual machine on NetBox.
-
-        Returns:
-            Optional[ProxmoxVirtualMachineReference]: The matching instance or None if no match is found.
-        """
-        return cls.objects.filter(netbox_vm=vm).first()
-
-    def __str__(self):
-        return str(self.proxmox_vmid)
-
-    class Meta:
-        ordering = ['proxmox_vmid']
-        verbose_name = "LXC reference"
-        verbose_name_plural = "LXC references"
 
 
 class NetmoxObjectChange(NetBoxModel):

@@ -12,6 +12,7 @@ from netmox.synchronization.lxc.properties.description import LxcDescriptionComp
 from netmox.synchronization.lxc.properties.memory import LxcMemoryComparer
 from netmox.synchronization.lxc.properties.name import LxcNameComparer
 from netmox.synchronization.lxc.properties.status import LxcStatusComparer
+from netmox.synchronization.lxc.properties.swap import LxcSwapComparer
 
 
 class LxcComparison:
@@ -52,6 +53,7 @@ lxc_property_comparers: List[LxcPropertyComparer] = [
     LxcStatusComparer(),
     LxcCoresComparer(),
     LxcMemoryComparer(),
+    LxcSwapComparer(),
 ]
 
 
