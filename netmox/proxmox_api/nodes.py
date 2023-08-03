@@ -3,7 +3,7 @@ from typing import List
 
 from netmox.choices import ProxmoxNodeStatusChoices
 from netmox.models import ProxmoxConnection
-from netmox.proxmox_api import make_get_request, get_typed
+from netmox.proxmox_api import make_get_request, get_typed, make_put_request
 from netmox.proxmox_api.virtual_machines import ProxmoxQemu, ProxmoxLxc
 
 
@@ -94,6 +94,14 @@ def get_qemu_list_for_node(conn: ProxmoxConnection, node: str) -> List[ProxmoxQe
 def get_proxmox_node(conn: ProxmoxConnection, node_name: str) -> ProxmoxNode:
     nodes = get_node_list(conn)
     return next((node for node in nodes if node.node == node_name), None)
+
+
+def get_node_config(conn: ProxmoxConnection, node: str):
+    return make_get_request(conn, f"nodes/{node}/config")
+
+
+def update_node_config(conn: ProxmoxConnection, node: str, config: dict):
+    return make_put_request(conn, f"nodes/{node}/config", config)
 
 
 def get_proxmox_qemu(conn: ProxmoxConnection, node: str, vmid: int) -> ProxmoxQemu:

@@ -70,12 +70,12 @@ def stop_qemu(conn: ProxmoxConnection, node: str, vmid: int):
     return make_post_request(conn, f"nodes/{node}/qemu/{vmid}/status/stop")
 
 
-def get_qemu_config(conn: ProxmoxConnection, node: str, vmid: int):
-    return make_get_request(conn, f"nodes/{node}/qemu/{vmid}/config")
-
-
 def get_lxc_config(conn: ProxmoxConnection, node: str, vmid: int):
     return make_get_request(conn, f"nodes/{node}/lxc/{vmid}/config")
+
+
+def get_qemu_config(conn: ProxmoxConnection, node: str, vmid: int):
+    return make_get_request(conn, f"nodes/{node}/qemu/{vmid}/config")
 
 
 def update_lxc_config(conn: ProxmoxConnection, node: str, vmid: int, config: dict):

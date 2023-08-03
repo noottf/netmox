@@ -7,6 +7,7 @@ from netmox.proxmox_api import nodes, url_to_proxmox_node_ui
 from netmox.proxmox_api.nodes import ProxmoxNode, get_lxc_list_for_node, get_qemu_list_for_node
 from netmox.synchronization import ComparedProperty
 from netmox.synchronization.nodes.properties import NodePropertyComparer
+from netmox.synchronization.nodes.properties.description import NodeDescriptionComparer
 from netmox.synchronization.nodes.properties.status import NodeStatusComparer
 
 
@@ -54,6 +55,7 @@ class NodeComparison:
 
 node_property_comparers: List[NodePropertyComparer] = [
     NodeStatusComparer(),
+    NodeDescriptionComparer(),
 ]
 
 

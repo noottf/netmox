@@ -3,36 +3,95 @@
     node_comparison (NodeComparison): The comparison between the two nodes
 {% endcomment %}
 <div>
-    <h5 class="card-header">
-        <i class="mdi mdi-server" aria-hidden="true"></i>
-        <span>{{ node_comparison.name }}</span>
-        <span>{{ node_comparison.issue }}</span>
-    </h5>
+    <div class="card-header netmox_node-comparison">
+        <h5>
+            <i class="mdi mdi-server" aria-hidden="true"></i>
+            <span>{{ node_comparison.name }}</span>
+        </h5>
+        {% if node_comparison.issue == "mismatch" %}
+            <span>Mismatching properties</span>
+        {% elif node_comparison.issue == "netbox_missing" %}
+            <span>Missing on NetBox</span>
+        {% elif node_comparison.issue == "proxmox_missing" %}
+            <span>Missing on Proxmox</span>
+        {% else %}
+            <span></span>
+        {% endif %}
+        <div>
+            {% if node_comparison.issue == "mismatch" %}
+                <button type="submit"
+                        data-hx-post="{% url 'plugins:netmox:node_comparison_bulk_update_netbox' connection_pk=connection_pk node_name=node_comparison.name %}"
+                        class="btn btn-primary btn-sm"
+                >
+                    <i class="mdi mdi-pencil" aria-hidden="true"></i> Update NetBox
+                </button>
+                <button type="submit"
+                        data-hx-post="{% url 'plugins:netmox:node_comparison_bulk_update_proxmox' connection_pk=connection_pk node_name=node_comparison.name %}"
+                        class="btn btn-warning btn-sm"
+                >
+                    <i class="mdi mdi-pencil" aria-hidden="true"></i> Update Proxmox
+                </button>
+            {% elif node_comparison.issue == "netbox_missing" %}
+                <button type="submit"
+                        data-hx-post="{% url 'plugins:netmox:node_comparison_create_netbox' connection_pk=connection_pk node_name=node_comparison.name %}"
+                        class="btn btn-primary btn-sm"
+                >
+                    <i class="mdi mdi-pencil" aria-hidden="true"></i> Update NetBox
+                </button>
+                <button type="submit"
+                        data-hx-post="{% url 'plugins:netmox:node_comparison_remove_proxmox' connection_pk=connection_pk node_name=node_comparison.name %}"
+                        class="btn btn-warning btn-sm"
+                >
+                    <i class="mdi mdi-pencil" aria-hidden="true"></i> Update Proxmox
+                </button>
+            {% elif node_comparison.issue == "proxmox_missing" %}
+                <button type="submit"
+                        data-hx-post="{% url 'plugins:netmox:node_comparison_remove_netbox' connection_pk=connection_pk node_name=node_comparison.name %}"
+                        class="btn btn-primary btn-sm"
+                >
+                    <i class="mdi mdi-pencil" aria-hidden="true"></i> Update NetBox
+                </button>
+                <button type="submit"
+                        data-hx-post="{% url 'plugins:netmox:node_comparison_create_proxmox' connection_pk=connection_pk node_name=node_comparison.name %}"
+                        class="btn btn-warning btn-sm"
+                >
+                    <i class="mdi mdi-pencil" aria-hidden="true"></i> Update Proxmox
+                </button>
+            {% endif %}
+            <button type="submit"
+                    data-hx-get="{% url 'plugins:netmox:node_comparison_display' connection_pk=connection_pk node_name=node_comparison.name %}"
+                    class="btn btn-secondary btn-sm"
+            >
+                <i class="mdi mdi-refresh" aria-hidden="true"></i> Refresh
+            </button>
+        </div>
+    </div>
     <div class="card-body">
         <table class="table">
             <tr>
-                <th style="width: 28%">
+                <th style="width: 25%">
                     Property
                 </th>
-                <td style="width: 28%">
-                    {% if node_comparison.netbox_node is not None %}
-                        <a href="{{ node_comparison.netbox_node.get_absolute_url }}"> NetBox </a>
+                <th style="width: 25%">
+                    {% if node_comparison.netbox_url is not None %}
+                        <a href="{{ node_comparison.netbox_url }}"> NetBox </a>
                     {% else %}
                         NetBox
                     {% endif %}
-                </td>
-                <td style="width: 28%">
-                    {% if node_comparison.proxmox_node is not None %}
-                        <a href="{{ node_comparison.proxmox_node.get_absolute_url }}"> Proxmox </a>
+                </th>
+                <th style="width: 25%">
+                    {% if node_comparison.proxmox_url is not None %}
+                        <a href="{{ node_comparison.proxmox_url }}"> Proxmox </a>
                     {% else %}
                         Proxmox
                     {% endif %}
-                </td>
-                <td style="width: 16%">
+                </th>
+                <th style="width: 25%">
 
-                </td>
+                </th>
             </tr>
             {% include "netmox/inc/node_comparison/status.html" with connection_pk=connection_pk node_name=node_comparison.name property=node_comparison.properties.status %}
+            {% include "netmox/inc/node_comparison/generic.html" with connection_pk=connection_pk node_name=node_comparison.name property=node_comparison.properties.description %}
         </table>
     </div>
 </div>

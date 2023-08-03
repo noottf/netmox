@@ -19,7 +19,6 @@ class NodePropertyComparer:
     id: str
     name: str
 
-    @abstractmethod
     def compare(
             self,
             conn: ProxmoxConnection,
