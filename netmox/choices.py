@@ -77,11 +77,13 @@ class Issue(ChoiceSet):
 
 
 class NetmoxObjectChangeTypeChoices(ChoiceSet):
-    TYPE_VM = 'vm'
+    TYPE_QEMU = 'qemu'
+    TYPE_LXC = 'lxc'
     TYPE_NODE = 'node'
 
     CHOICES = [
-        (TYPE_VM, 'VM', 'white'),
+        (TYPE_QEMU, 'QEMU', 'white'),
+        (TYPE_LXC, 'LXC', 'white'),
         (TYPE_NODE, 'Node', 'white'),
     ]
 

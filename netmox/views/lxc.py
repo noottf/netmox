@@ -45,7 +45,7 @@ def lxc_comparison_create_netbox_view(request, connection_pk: int, node_name: st
         connection=connection,
         action=NetmoxObjectChangeActionChoices.ACTION_CREATE,
         platform=NetmoxObjectChangePlatformChoices.PLATFORM_NETBOX,
-        changed_object_type=NetmoxObjectChangeTypeChoices.TYPE_VM,
+        changed_object_type=NetmoxObjectChangeTypeChoices.TYPE_LXC,
         changed_object=vmid,
         changes=changes
     ).save()
@@ -70,7 +70,7 @@ def lxc_comparison_create_proxmox_view(request, connection_pk: int, node_name: s
         connection=connection,
         action=NetmoxObjectChangeActionChoices.ACTION_CREATE,
         platform=NetmoxObjectChangePlatformChoices.PLATFORM_PROXMOX,
-        changed_object_type=NetmoxObjectChangeTypeChoices.TYPE_VM,
+        changed_object_type=NetmoxObjectChangeTypeChoices.TYPE_LXC,
         changed_object=vmid,
         changes=changes
     ).save()
@@ -87,6 +87,16 @@ def lxc_comparison_remove_netbox_view(request, connection_pk: int, node_name: st
     ref.delete()
     vm.delete()
 
+    NetmoxObjectChange(
+        user=request.user,
+        connection=connection,
+        action=NetmoxObjectChangeActionChoices.ACTION_DELETE,
+        platform=NetmoxObjectChangePlatformChoices.PLATFORM_NETBOX,
+        changed_object_type=NetmoxObjectChangeTypeChoices.TYPE_QEMU,
+        changed_object=vmid,
+        changes={}
+    ).save()
+
     return HttpResponse("")
 
 
@@ -94,6 +104,16 @@ def lxc_comparison_remove_netbox_view(request, connection_pk: int, node_name: st
 def lxc_comparison_remove_proxmox_view(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
     context = {}  # todo
+
+    NetmoxObjectChange(
+        user=request.user,
+        connection=connection,
+        action=NetmoxObjectChangeActionChoices.ACTION_DELETE,
+        platform=NetmoxObjectChangePlatformChoices.PLATFORM_PROXMOX,
+        changed_object_type=NetmoxObjectChangeTypeChoices.TYPE_QEMU,
+        changed_object=vmid,
+        changes={}
+    ).save()
 
     return HttpResponse("")
 
@@ -116,7 +136,7 @@ def lxc_comparison_bulk_update_netbox_view(request, connection_pk: int, node_nam
         connection=connection,
         action=NetmoxObjectChangeActionChoices.ACTION_UPDATE,
         platform=NetmoxObjectChangePlatformChoices.PLATFORM_NETBOX,
-        changed_object_type=NetmoxObjectChangeTypeChoices.TYPE_VM,
+        changed_object_type=NetmoxObjectChangeTypeChoices.TYPE_LXC,
         changed_object=vmid,
         changes=changes
     ).save()
@@ -142,7 +162,7 @@ def lxc_comparison_bulk_update_proxmox_view(request, connection_pk: int, node_na
         connection=connection,
         action=NetmoxObjectChangeActionChoices.ACTION_UPDATE,
         platform=NetmoxObjectChangePlatformChoices.PLATFORM_PROXMOX,
-        changed_object_type=NetmoxObjectChangeTypeChoices.TYPE_VM,
+        changed_object_type=NetmoxObjectChangeTypeChoices.TYPE_LXC,
         changed_object=vmid,
         changes=changes
     ).save()
@@ -163,7 +183,7 @@ def lxc_comparison_update_netbox_view(request, connection_pk: int, node_name: st
         connection=connection,
         action=NetmoxObjectChangeActionChoices.ACTION_UPDATE,
         platform=NetmoxObjectChangePlatformChoices.PLATFORM_NETBOX,
-        changed_object_type=NetmoxObjectChangeTypeChoices.TYPE_VM,
+        changed_object_type=NetmoxObjectChangeTypeChoices.TYPE_LXC,
         changed_object=vmid,
         changes={key: value}
     ).save()
@@ -184,7 +204,7 @@ def lxc_comparison_update_proxmox_view(request, connection_pk: int, node_name: s
         connection=connection,
         action=NetmoxObjectChangeActionChoices.ACTION_UPDATE,
         platform=NetmoxObjectChangePlatformChoices.PLATFORM_PROXMOX,
-        changed_object_type=NetmoxObjectChangeTypeChoices.TYPE_VM,
+        changed_object_type=NetmoxObjectChangeTypeChoices.TYPE_LXC,
         changed_object=vmid,
         changes={key: value}
     ).save()

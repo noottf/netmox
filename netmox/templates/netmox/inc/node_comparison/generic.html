@@ -4,7 +4,7 @@
     property (ComparedProperty): The property to compare
 {% endcomment %}
 <tr class="{% if not property.is_match %}netmox_slightly-red{% endif %}">
-    <th>{{ property.name|placeholder }}</th>
+    <td>{{ property.name|placeholder }}</td>
     <td>{{ property.netbox_value|placeholder }}</td>
     <td>{{ property.proxmox_value|placeholder }}</td>
     <td>
