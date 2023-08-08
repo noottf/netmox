@@ -1,6 +1,6 @@
 from requests.exceptions import RequestException
 
-from utilities.views import ViewTab
+from utilities.views import ViewTab, register_model_view
 from netbox.views import generic
 
 from netmox.forms import ProxmoxConnectionForm, LxcReferenceForm, QemuReferenceForm
@@ -43,10 +43,13 @@ class ProxmoxConnectionDeleteView(generic.ObjectDeleteView):
     queryset = ProxmoxConnection.objects.all()
 
 
+@register_model_view(ProxmoxConnection, name='comparison', path='comparison')
 class ProxmoxClusterComparisonView(generic.ObjectView):
     queryset = ProxmoxConnection.objects.all()
     template_name = 'netmox/proxmoxconnection_comparison.html'
-    tab = ViewTab("Comparison")
+    tab = ViewTab(
+        label="Comparison",
+    )
 
     def get_extra_context(self, request, instance: ProxmoxConnection):
         node_comparison_list = compare_node_lists(instance)

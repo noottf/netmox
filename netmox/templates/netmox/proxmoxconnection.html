@@ -4,12 +4,6 @@
     {{ object.name }}
 {% endblock title %}
 
-{% block extra_tabs %}
-    <li class="nav-item" role="presentation">
-        <a class="nav-link" href="{{ object.get_absolute_url_to_comparison }}">Comparison</a>
-    </li>
-{% endblock %}
-
 {% block content %}
     <div class="row mb-3">
         <div class="col col-md-6">
