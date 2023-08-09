@@ -11,9 +11,9 @@
 {% endblock %}
 
 {% block content %}
-    <div id="netmox" class="row mb-3">
+    <div id="netmox" class="row mb-3" data-hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
         <div class="col col-md12">
-            <div id="netmox_comparison-root" data-hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+            <div id="netmox_comparison-root">
                 {% include "netmox/inc/comparison.html" with connection_pk=object.pk node_comparison_list=node_comparison_list %}
             </div>
         </div>

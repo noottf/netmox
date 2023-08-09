@@ -11,16 +11,17 @@
 {% endblock %}
 
 {% block content %}
-    <div id="netmox" class="row mb-3">
+    <div id="netmox" class="row mb-3" data-hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
         <div class="col col-md12">
             <div class="card">
                 <h5 class="card-header">Comparison</h5>
                 <div class="card-body">
-                    <div class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox" id="netmox_hide-ok-tables" checked>
-                        <label class="form-check-label" for="netmox_hide-ok-tables">Only show Virtual Machines with
-                            issues to resolve.</label>
-                    </div>
+                    <button type="submit"
+                            data-hx-post="{% url 'plugins:netmox:proxmoxconnection_jobs_enqueue' pk=object.pk %}"
+                            class="btn btn-primary btn-sm"
+                    >
+                        <i class="mdi mdi-pencil" aria-hidden="true"></i> Enqueue
+                    </button>
                 </div>
             </div>
         </div>
