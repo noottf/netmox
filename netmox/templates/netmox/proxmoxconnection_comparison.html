@@ -13,16 +13,6 @@
 {% block content %}
     <div id="netmox" class="row mb-3">
         <div class="col col-md12">
-            <div class="card">
-                <h5 class="card-header">Comparison</h5>
-                <div class="card-body">
-                    <div class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox" id="netmox_hide-ok-tables" checked>
-                        <label class="form-check-label" for="netmox_hide-ok-tables">Only show Virtual Machines with
-                            issues to resolve.</label>
-                    </div>
-                </div>
-            </div>
             <div id="netmox_comparison-root" data-hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
                 {% include "netmox/inc/comparison.html" with connection_pk=object.pk node_comparison_list=node_comparison_list %}
             </div>

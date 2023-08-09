@@ -2,9 +2,10 @@ from django.urls import path
 from netbox.views.generic import ObjectChangeLogView
 
 from netmox.models import ProxmoxConnection
-from netmox.views import ProxmoxConnectionListView, ProxmoxConnectionEditView, ProxmoxConnectionView, \
-    ProxmoxConnectionDeleteView, ProxmoxClusterComparisonView, NetmoxObjectChangeListView, QemuReferenceEditView, \
+from netmox.views import NetmoxObjectChangeListView, QemuReferenceEditView, \
     QemuReferenceDeleteView, LxcReferenceEditView, LxcReferenceDeleteView
+from netmox.views.proxmoxconnection import ProxmoxConnectionView, ProxmoxConnectionListView, ProxmoxConnectionEditView, \
+    ProxmoxConnectionDeleteView, ProxmoxConnectionComparisonView, ProxmoxConnectionJobsView
 from netmox.views.node import node_comparison_display_view, node_comparison_create_netbox_view, \
     node_comparison_create_proxmox_view, node_comparison_bulk_update_netbox_view, \
     node_comparison_bulk_update_proxmox_view, node_comparison_update_netbox_view, node_comparison_update_proxmox_view, \
@@ -40,8 +41,11 @@ urlpatterns = [
          name='proxmoxconnection_changelog',
          kwargs={'model': ProxmoxConnection}),
     path('connection/<int:pk>/comparison/',
-         ProxmoxClusterComparisonView.as_view(),
+         ProxmoxConnectionComparisonView.as_view(),
          name='proxmoxconnection_comparison'),
+    path('connection/<int:pk>/jobs/',
+         ProxmoxConnectionJobsView.as_view(),
+         name='proxmoxconnection_jobs'),
 
     # Node comparison
     path('htmx/connection/<int:connection_pk>/node/<str:node_name>/',
