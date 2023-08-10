@@ -2,13 +2,9 @@ from django.http import HttpResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_GET, require_POST
 
-from dcim.models import Device
-from netmox.choices import NetmoxObjectChangeActionChoices, NetmoxObjectChangeTypeChoices, \
-    NetmoxObjectChangePlatformChoices
-from netmox.models import ProxmoxConnection, NetmoxObjectChange, LxcReference
-from netmox.proxmox_api.virtual_machines import create_lxc
-from netmox.synchronization.lxc import LxcComparison, lxc_property_comparers, get_lxc_property_comparer_by_id
-from virtualization.models import VirtualMachine
+from netmox.synchronization.lxc import LxcComparison
+from netmox.synchronization.lxc import actions
+from netmox.models import ProxmoxConnection
 
 
 @require_GET
@@ -22,33 +18,7 @@ def lxc_comparison_display_view(request, connection_pk: int, node_name: str, vmi
 def lxc_comparison_create_netbox_view(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
 
-    vm_name = get_lxc_property_comparer_by_id('name').get_proxmox_value(connection, node_name, vmid)
-    vm = VirtualMachine.objects.filter(cluster=connection.cluster, name=vm_name).first()
-
-    if vm is None:
-        device = Device.objects.get(cluster=connection.cluster, name=node_name)
-        vm = VirtualMachine(cluster=connection.cluster, name=vm_name, site=device.site, device=device)
-    vm.save()
-
-    ref = LxcReference(netbox_vm=vm, proxmox_vmid=vmid)
-    ref.save()
-
-    changes = {}
-
-    for comparer in lxc_property_comparers:
-        proxmox_value = comparer.get_proxmox_value(connection, node_name, vmid)
-        comparer.update_netbox_value(connection, node_name, vmid, proxmox_value)
-        changes[comparer.id] = proxmox_value
-
-    NetmoxObjectChange(
-        user=request.user,
-        connection=connection,
-        action=NetmoxObjectChangeActionChoices.ACTION_CREATE,
-        platform=NetmoxObjectChangePlatformChoices.PLATFORM_NETBOX,
-        changed_object_type=NetmoxObjectChangeTypeChoices.TYPE_LXC,
-        changed_object=vmid,
-        changes=changes
-    ).save()
+    actions.create_netbox_lxc(request.user, connection, node_name, vmid)
 
     return render_lxc_comparison(request, connection, node_name, vmid, False)
 
@@ -56,24 +26,8 @@ def lxc_comparison_create_netbox_view(request, connection_pk: int, node_name: st
 @require_POST
 def lxc_comparison_create_proxmox_view(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
-    ref = LxcReference.find(connection.cluster, node_name, vmid)
-    create_lxc(connection, node_name, vmid, ref.netbox_vm.name)
-    changes = {}
 
-    for comparer in lxc_property_comparers:
-        netbox_value = comparer.get_netbox_value(connection, node_name, vmid)
-        comparer.update_proxmox_value(connection, node_name, vmid, netbox_value)
-        changes[comparer.id] = netbox_value
-
-    NetmoxObjectChange(
-        user=request.user,
-        connection=connection,
-        action=NetmoxObjectChangeActionChoices.ACTION_CREATE,
-        platform=NetmoxObjectChangePlatformChoices.PLATFORM_PROXMOX,
-        changed_object_type=NetmoxObjectChangeTypeChoices.TYPE_LXC,
-        changed_object=vmid,
-        changes=changes
-    ).save()
+    actions.create_proxmox_lxc(request.user, connection, node_name, vmid)
 
     return render_lxc_comparison(request, connection, node_name, vmid, False)
 
@@ -82,20 +36,7 @@ def lxc_comparison_create_proxmox_view(request, connection_pk: int, node_name: s
 def lxc_comparison_remove_netbox_view(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
 
-    ref = LxcReference.find(connection.cluster, node_name, vmid)
-    vm = ref.netbox_vm
-    ref.delete()
-    vm.delete()
-
-    NetmoxObjectChange(
-        user=request.user,
-        connection=connection,
-        action=NetmoxObjectChangeActionChoices.ACTION_DELETE,
-        platform=NetmoxObjectChangePlatformChoices.PLATFORM_NETBOX,
-        changed_object_type=NetmoxObjectChangeTypeChoices.TYPE_QEMU,
-        changed_object=vmid,
-        changes={}
-    ).save()
+    actions.delete_netbox_lxc(request.user, connection, node_name, vmid)
 
     return HttpResponse("")
 
@@ -103,17 +44,8 @@ def lxc_comparison_remove_netbox_view(request, connection_pk: int, node_name: st
 @require_POST
 def lxc_comparison_remove_proxmox_view(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
-    context = {}  # todo
 
-    NetmoxObjectChange(
-        user=request.user,
-        connection=connection,
-        action=NetmoxObjectChangeActionChoices.ACTION_DELETE,
-        platform=NetmoxObjectChangePlatformChoices.PLATFORM_PROXMOX,
-        changed_object_type=NetmoxObjectChangeTypeChoices.TYPE_QEMU,
-        changed_object=vmid,
-        changes={}
-    ).save()
+    actions.delete_proxmox_lxc(request.user, connection, node_name, vmid)
 
     return HttpResponse("")
 
@@ -122,24 +54,7 @@ def lxc_comparison_remove_proxmox_view(request, connection_pk: int, node_name: s
 def lxc_comparison_bulk_update_netbox_view(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
 
-    changes = {}
-
-    for comparer in lxc_property_comparers:
-        proxmox_value = comparer.get_proxmox_value(connection, node_name, vmid)
-        netbox_value = comparer.get_netbox_value(connection, node_name, vmid)
-        if not comparer.is_match(netbox_value, proxmox_value):
-            comparer.update_netbox_value(connection, node_name, vmid, proxmox_value)
-            changes[comparer.id] = proxmox_value
-
-    NetmoxObjectChange(
-        user=request.user,
-        connection=connection,
-        action=NetmoxObjectChangeActionChoices.ACTION_UPDATE,
-        platform=NetmoxObjectChangePlatformChoices.PLATFORM_NETBOX,
-        changed_object_type=NetmoxObjectChangeTypeChoices.TYPE_LXC,
-        changed_object=vmid,
-        changes=changes
-    ).save()
+    actions.bulk_update_netbox_lxc(request.user, connection, node_name, vmid)
 
     return render_lxc_comparison(request, connection, node_name, vmid, False)
 
@@ -148,24 +63,7 @@ def lxc_comparison_bulk_update_netbox_view(request, connection_pk: int, node_nam
 def lxc_comparison_bulk_update_proxmox_view(request, connection_pk: int, node_name: str, vmid: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
 
-    changes = {}
-
-    for comparer in lxc_property_comparers:
-        proxmox_value = comparer.get_proxmox_value(connection, node_name, vmid)
-        netbox_value = comparer.get_netbox_value(connection, node_name, vmid)
-        if not comparer.is_match(netbox_value, proxmox_value):
-            comparer.update_proxmox_value(connection, node_name, vmid, netbox_value)
-            changes[comparer.id] = netbox_value
-
-    NetmoxObjectChange(
-        user=request.user,
-        connection=connection,
-        action=NetmoxObjectChangeActionChoices.ACTION_UPDATE,
-        platform=NetmoxObjectChangePlatformChoices.PLATFORM_PROXMOX,
-        changed_object_type=NetmoxObjectChangeTypeChoices.TYPE_LXC,
-        changed_object=vmid,
-        changes=changes
-    ).save()
+    actions.bulk_update_proxmox_lxc(request.user, connection, node_name, vmid)
 
     return render_lxc_comparison(request, connection, node_name, vmid, False)
 
@@ -173,20 +71,8 @@ def lxc_comparison_bulk_update_proxmox_view(request, connection_pk: int, node_na
 @require_POST
 def lxc_comparison_update_netbox_view(request, connection_pk: int, node_name: str, vmid: int, key: str):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
-    comparer = get_lxc_property_comparer_by_id(key)
 
-    value = comparer.get_proxmox_value(connection, node_name, vmid)
-    comparer.update_netbox_value(connection, node_name, vmid, value)
-
-    NetmoxObjectChange(
-        user=request.user,
-        connection=connection,
-        action=NetmoxObjectChangeActionChoices.ACTION_UPDATE,
-        platform=NetmoxObjectChangePlatformChoices.PLATFORM_NETBOX,
-        changed_object_type=NetmoxObjectChangeTypeChoices.TYPE_LXC,
-        changed_object=vmid,
-        changes={key: value}
-    ).save()
+    actions.update_netbox_lxc(request.user, connection, node_name, vmid, key)
 
     return render_lxc_comparison(request, connection, node_name, vmid, False)
 
@@ -194,20 +80,8 @@ def lxc_comparison_update_netbox_view(request, connection_pk: int, node_name: st
 @require_POST
 def lxc_comparison_update_proxmox_view(request, connection_pk: int, node_name: str, vmid: int, key: str):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
-    comparer = get_lxc_property_comparer_by_id(key)
 
-    value = comparer.get_netbox_value(connection, node_name, vmid)
-    comparer.update_proxmox_value(connection, node_name, vmid, value)
-
-    NetmoxObjectChange(
-        user=request.user,
-        connection=connection,
-        action=NetmoxObjectChangeActionChoices.ACTION_UPDATE,
-        platform=NetmoxObjectChangePlatformChoices.PLATFORM_PROXMOX,
-        changed_object_type=NetmoxObjectChangeTypeChoices.TYPE_LXC,
-        changed_object=vmid,
-        changes={key: value}
-    ).save()
+    actions.update_proxmox_lxc(request.user, connection, node_name, vmid, key)
 
     return render_lxc_comparison(request, connection, node_name, vmid, False)
 
