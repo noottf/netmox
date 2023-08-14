@@ -16,7 +16,7 @@ menu_items = (
         ]
     ),
     PluginMenuItem(
-        link='plugins:netmox:history',
+        link='plugins:netmox:netmoxobjectchange_list',
         link_text='History',
     ),
 )

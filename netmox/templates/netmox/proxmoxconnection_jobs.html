@@ -17,7 +17,7 @@
                 <h5 class="card-header">Comparison</h5>
                 <div class="card-body">
                     <button type="submit"
-                            data-hx-post="{% url 'plugins:netmox:proxmoxconnection_jobs_enqueue' pk=object.pk %}"
+                            data-hx-post="{% url 'plugins:netmox:proxmoxconnection_jobs_enqueue' connection_pk=object.pk %}"
                             class="btn btn-primary btn-sm"
                     >
                         <i class="mdi mdi-pencil" aria-hidden="true"></i> Enqueue

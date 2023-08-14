@@ -1,13 +1,14 @@
 from typing import Optional
+from traceback import print_exc
 from django.db import models
 from django.urls import reverse
 from django.contrib.auth.models import User
-
 from netbox.models import NetBoxModel
+from utilities.querysets import RestrictedQuerySet
 from virtualization.models import Cluster, VirtualMachine
 
 from netmox.choices import NetmoxObjectChangeTypeChoices, NetmoxObjectChangeActionChoices, \
-    NetmoxObjectChangePlatformChoices
+    NetmoxObjectChangePlatformChoices, get_badge_info
 
 
 class ProxmoxConnection(NetBoxModel):
@@ -188,7 +189,7 @@ class QemuReference(NetBoxModel):
         verbose_name_plural = "QEMU references"
 
 
-class NetmoxObjectChange(NetBoxModel):
+class NetmoxObjectChange(models.Model):
     time = models.DateTimeField(
         auto_now_add=True,
         db_index=True,
@@ -231,5 +232,35 @@ class NetmoxObjectChange(NetBoxModel):
         null=True
     )
 
+    objects = RestrictedQuerySet.as_manager()
+
+    def get_absolute_url(self):
+        """
+        Get the absolute URL for this object.
+
+        Returns:
+            str: The absolute URL.
+        """
+        return reverse('plugins:netmox:netmoxobjectchange', args=[self.pk])
+
+    def get_action_badge(self):
+        return get_badge_info(NetmoxObjectChangeActionChoices, self.action)
+
+    def get_platform_badge(self):
+        return get_badge_info(NetmoxObjectChangePlatformChoices, self.platform)
+
+    def get_type_badge(self):
+        return get_badge_info(NetmoxObjectChangeTypeChoices, self.changed_object_type)
+
+    def __str__(self):
+        try:
+            return f'{self.get_type_badge().display} {self.get_action_badge().choice}d on {self.get_platform_badge().display} by {self.user}'
+        except Exception as e:
+            print("Could not construct name for NetmoxObjectChange instance.")
+            print_exc()
+            return f'Netmox Object Change ({self.pk})'
+
     class Meta:
-        ordering = ['time']
+        ordering = ['-time']
+        verbose_name = "Netmox Object Change"
+        verbose_name_plural = "Netmox Object Changes"

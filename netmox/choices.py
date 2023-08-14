@@ -105,6 +105,6 @@ class NetmoxObjectChangePlatformChoices(ChoiceSet):
     PLATFORM_PROXMOX = 'proxmox'
 
     CHOICES = (
-        (PLATFORM_NETBOX, 'NetBox'),
-        (PLATFORM_PROXMOX, 'Proxmox'),
+        (PLATFORM_NETBOX, 'NetBox', "blue"),
+        (PLATFORM_PROXMOX, 'Proxmox', "yellow"),
     )

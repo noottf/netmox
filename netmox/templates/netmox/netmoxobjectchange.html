@@ -1,0 +1,78 @@
+{% extends 'generic/object.html' %}
+{% load helpers %}
+
+{% block title %}
+    {{ object }}
+{% endblock %}
+
+{# history entry does not support the default add/edit/delete controls #}
+{% block controls %}{% endblock %}
+{% block subtitle %}{% endblock %}
+
+{% block content %}
+    <div class="row mb-3">
+        <div class="col col-md-5">
+            <div class="card">
+                <h5 class="card-header">
+                    Change
+                </h5>
+                <div class="card-body">
+                    <table class="table table-hover attr-table">
+                        <tr>
+                            <th scope="row">Time</th>
+                            <td>
+                                {{ object.time|annotated_date }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row">User</th>
+                            <td>
+                                {{ object.user }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Action</th>
+                            <td>
+                                {% with badge=object.get_action_badge %}
+                                    {% badge badge.display bg_color=badge.color %}
+                                {% endwith %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Platform</th>
+                            <td>
+                                {% with badge=object.get_platform_badge %}
+                                    {% badge badge.display bg_color=badge.color %}
+                                {% endwith %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Object Type</th>
+                            <td>
+                                {% with badge=object.get_type_badge %}
+                                    {% badge badge.display bg_color=badge.color %}
+                                {% endwith %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Object</th>
+                            <td>
+                                {{ object.changed_object }}
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col col-md-7">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="d-inline">Difference</h5>
+                </div>
+                <div class="card-body">
+                    <pre class="change-diff">{{ object.changes|json }}</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

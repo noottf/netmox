@@ -1,4 +1,5 @@
 import django_tables2 as tables
+from django.conf import settings
 
 from netbox.tables import NetBoxTable, ChoiceFieldColumn, ActionsColumn
 from . import models
@@ -20,6 +21,11 @@ class ProxmoxConnectionTable(NetBoxTable):
 
 
 class NetmoxObjectChangeTable(NetBoxTable):
+    time = tables.DateTimeColumn(
+        linkify=True,
+        format=settings.SHORT_DATETIME_FORMAT
+    )
+
     connection = tables.Column(
         linkify=True
     )

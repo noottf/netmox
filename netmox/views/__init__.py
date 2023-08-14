@@ -26,3 +26,8 @@ class QemuReferenceDeleteView(generic.ObjectDeleteView):
 class NetmoxObjectChangeListView(generic.ObjectListView):
     queryset = NetmoxObjectChange.objects.all()
     table = NetmoxObjectChangeTable
+
+
+class NetmoxObjectChangeView(generic.ObjectView):
+    queryset = NetmoxObjectChange.objects.all()
+    template_name = 'netmox/netmoxobjectchange.html'

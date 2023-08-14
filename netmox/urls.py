@@ -3,7 +3,7 @@ from netbox.views.generic import ObjectChangeLogView
 
 from netmox.models import ProxmoxConnection
 from netmox.views import NetmoxObjectChangeListView, QemuReferenceEditView, \
-    QemuReferenceDeleteView, LxcReferenceEditView, LxcReferenceDeleteView
+    QemuReferenceDeleteView, LxcReferenceEditView, LxcReferenceDeleteView, NetmoxObjectChangeView
 from netmox.views.proxmoxconnection import ProxmoxConnectionView, ProxmoxConnectionListView, \
     ProxmoxConnectionEditView, ProxmoxConnectionDeleteView, ProxmoxConnectionComparisonView, \
     ProxmoxConnectionJobsView, proxmoxconnection_create_job_view
@@ -162,7 +162,10 @@ urlpatterns = [
          name='qemureference_delete'),
 
     # Changes
-    path('history',
+    path('history/',
          NetmoxObjectChangeListView.as_view(),
-         name='history'),
+         name='netmoxobjectchange_list'),
+    path('history/<int:pk>/',
+         NetmoxObjectChangeView.as_view(),
+         name='netmoxobjectchange')
 ]
