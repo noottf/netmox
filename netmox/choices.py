@@ -30,16 +30,6 @@ class ChoiceBadgeInfo:
         return self.__dict__
 
 
-class ProxmoxVirtualMachineTypeChoices(ChoiceSet):
-    TYPE_QEMU = 'qemu'
-    TYPE_LXC = 'lxc'
-
-    CHOICES = [
-        (TYPE_QEMU, 'QEMU', 'orange'),
-        (TYPE_LXC, 'LXC', 'yellow'),
-    ]
-
-
 class ProxmoxVirtualMachineStatusChoices(ChoiceSet):
     STATUS_RUNNING = 'running'
     STATUS_STOPPED = 'stopped'
@@ -62,7 +52,7 @@ class ProxmoxNodeStatusChoices(ChoiceSet):
     ]
 
 
-class Issue(ChoiceSet):
+class ComparisonIssueChoices(ChoiceSet):
     ISSUE_NONE = "none"
     ISSUE_MISMATCH = "mismatch"
     ISSUE_PROXMOX_MISSING = "proxmox_missing"
@@ -72,8 +62,20 @@ class Issue(ChoiceSet):
         (ISSUE_NONE, 'No Issue', 'green'),
         (ISSUE_MISMATCH, 'Mismatch', 'orange'),
         (ISSUE_PROXMOX_MISSING, 'Missing on Proxmox', 'red'),
-        (ISSUE_NETBOX_MISSING, 'Missing on Netbox', 'red'),
+        (ISSUE_NETBOX_MISSING, 'Missing on NetBox', 'red'),
     ]
+
+
+class SynchronizationActionChoices(ChoiceSet):
+    ACTION_NONE = "none"
+    ACTION_UPDATE_NETBOX = "netbox"
+    ACTION_UPDATE_PROXMOX = "proxmox"
+
+    CHOICES = (
+        (ACTION_NONE, 'No action', "gray"),
+        (ACTION_UPDATE_NETBOX, 'Update NetBox', "blue"),
+        (ACTION_UPDATE_PROXMOX, 'Update Proxmox', "yellow"),
+    )
 
 
 class NetmoxObjectChangeTypeChoices(ChoiceSet):

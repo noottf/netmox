@@ -1,9 +1,12 @@
+from django.http import HttpResponse
 from django.views.decorators.http import require_POST
 from requests import RequestException
+from rest_framework.request import Request
 
 from core.models import Job
 from netbox.views import generic
 from netmox.forms import ProxmoxConnectionForm
+from netmox.jobs import enqueue
 from netmox.models import ProxmoxConnection
 from netmox.proxmox_api import version
 from netmox.synchronization.nodes import compare_node_lists
@@ -70,27 +73,9 @@ class ProxmoxConnectionJobsView(generic.ObjectView):
         return {}
 
 
-def dummy():
-    print("test2")
-
-
-# @require_POST
 def proxmoxconnection_create_job_view(request, connection_pk: int):
-    print("test")
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
 
-    job = Job.enqueue(
-        func=dummy,
-        instance=connection,
-        name="Netmox Synchronization",
-        user=request.user,
-        schedule_at=None,
-        interval=None,
+    job = enqueue(connection, request)
 
-        # run_script,
-        #
-        # data=form.cleaned_data,
-        # request=copy_safe_request(request),
-        # job_timeout=script.job_timeout,
-        # commit=form.cleaned_data.pop('_commit')
-    )
+    return HttpResponse("success") # todo

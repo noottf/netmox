@@ -1,6 +1,6 @@
 from typing import List, Optional, Dict
 
-from netmox.choices import Issue
+from netmox.choices import ComparisonIssueChoices
 from netmox.models import ProxmoxConnection, QemuReference
 from netmox.proxmox_api import url_to_proxmox_qemu_ui
 from netmox.proxmox_api.nodes import get_proxmox_qemu
@@ -16,7 +16,7 @@ from netmox.synchronization.qemu.properties.status import QemuStatusComparer
 
 class QemuComparison:
     vmid: int
-    issue: Issue
+    issue: ComparisonIssueChoices
     netbox_instance: Optional[QemuReference]
     proxmox_instance: Optional[ProxmoxQemu]
     netbox_url: Optional[str]
@@ -37,13 +37,13 @@ class QemuComparison:
         all_properties_are_matches = all(value.is_match for key, value in self.properties.items())
 
         if self.netbox_instance is None:
-            self.issue = Issue.ISSUE_NETBOX_MISSING
+            self.issue = ComparisonIssueChoices.ISSUE_NETBOX_MISSING
         elif self.proxmox_instance is None:
-            self.issue = Issue.ISSUE_PROXMOX_MISSING
+            self.issue = ComparisonIssueChoices.ISSUE_PROXMOX_MISSING
         elif not all_properties_are_matches:
-            self.issue = Issue.ISSUE_MISMATCH
+            self.issue = ComparisonIssueChoices.ISSUE_MISMATCH
         else:
-            self.issue = Issue.ISSUE_NONE
+            self.issue = ComparisonIssueChoices.ISSUE_NONE
 
 
 qemu_property_comparers: List[QemuPropertyComparer] = [

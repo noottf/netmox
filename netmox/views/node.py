@@ -57,8 +57,6 @@ def node_comparison_bulk_update_proxmox_view(request, connection_pk: int, node_n
 @require_POST
 def node_comparison_update_netbox_view(request, connection_pk: int, node_name: str, key: str, value: str):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
-    comparer: NodePropertyComparer = get_node_property_comparer_by_id(key)
-    comparer.update_netbox(connection, node_name, value)
     context = {}  # todo
     return render(request, 'netmox/inc/node_comparison.html', context)
 

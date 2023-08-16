@@ -1,7 +1,7 @@
 from typing import List, Optional, Dict
 
 from dcim.models import Device
-from netmox.choices import Issue
+from netmox.choices import ComparisonIssueChoices
 from netmox.models import ProxmoxConnection, LxcReference, QemuReference
 from netmox.proxmox_api import nodes, url_to_proxmox_node_ui
 from netmox.proxmox_api.nodes import ProxmoxNode, get_lxc_list_for_node, get_qemu_list_for_node
@@ -13,7 +13,7 @@ from netmox.synchronization.nodes.properties.status import NodeStatusComparer
 
 class NodeComparison:
     name: str
-    issue: Issue
+    issue: ComparisonIssueChoices
     netbox_instance: Optional[Device]
     proxmox_instance: Optional[ProxmoxNode]
     netbox_url: Optional[str]
@@ -44,13 +44,13 @@ class NodeComparison:
         all_properties_are_matches = all(value.is_match for key, value in self.properties.items())
 
         if netbox_instance is None:
-            self.issue = Issue.ISSUE_NETBOX_MISSING
+            self.issue = ComparisonIssueChoices.ISSUE_NETBOX_MISSING
         elif proxmox_instance is None:
-            self.issue = Issue.ISSUE_PROXMOX_MISSING
+            self.issue = ComparisonIssueChoices.ISSUE_PROXMOX_MISSING
         elif not all_properties_are_matches:
-            self.issue = Issue.ISSUE_MISMATCH
+            self.issue = ComparisonIssueChoices.ISSUE_MISMATCH
         else:
-            self.issue = Issue.ISSUE_NONE
+            self.issue = ComparisonIssueChoices.ISSUE_NONE
 
 
 node_property_comparers: List[NodePropertyComparer] = [

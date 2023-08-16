@@ -6,6 +6,7 @@
                 <tr>
                     <th>Name</th>
                     <th>Host</th>
+                    <th>User</th>
                     <th></th>
                 </tr>
                 {% for proxmoxconnection in object.proxmoxconnection_set.all %}
@@ -15,6 +16,9 @@
                         </td>
                         <td>
                             {{ proxmoxconnection.host|placeholder }}
+                        </td>
+                        <td>
+                            {{ proxmoxconnection.user|placeholder }}
                         </td>
                         <td class="text-end noprint">
                             <a href="{% url 'plugins:netmox:proxmoxconnection_edit' pk=proxmoxconnection.pk %}?return_url={{ object.get_absolute_url }}"
