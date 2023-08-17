@@ -1,9 +1,6 @@
 from django.http import HttpResponse
-from django.views.decorators.http import require_POST
 from requests import RequestException
-from rest_framework.request import Request
 
-from core.models import Job
 from netbox.views import generic
 from netmox.forms import ProxmoxConnectionForm
 from netmox.jobs import enqueue
@@ -76,6 +73,8 @@ class ProxmoxConnectionJobsView(generic.ObjectView):
 def proxmoxconnection_create_job_view(request, connection_pk: int):
     connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
 
-    job = enqueue(connection, request)
+    config = {}
+
+    job = enqueue(connection, request, config)
 
     return HttpResponse("success") # todo
