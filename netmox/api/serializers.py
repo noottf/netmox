@@ -1,3 +1,4 @@
+from dcim.api.nested_serializers import NestedDeviceRoleSerializer, NestedDeviceTypeSerializer
 from netbox.api.fields import ChoiceField
 from netmox.api.nested_serializers import NestedProxmoxConnectionSerializer
 from virtualization.api.nested_serializers import NestedVirtualMachineSerializer, NestedClusterSerializer
@@ -13,11 +14,13 @@ from netmox.choices import NetmoxObjectChangeTypeChoices, NetmoxObjectChangeActi
 
 class ProxmoxConnectionSerializer(NetBoxModelSerializer):
     cluster = NestedClusterSerializer
+    device_role = NestedDeviceRoleSerializer
+    device_type = NestedDeviceTypeSerializer
 
     class Meta:
         model = models.ProxmoxConnection
-        fields = ('id', 'name', 'cluster', 'user', 'realm', 'token_name', 'token_value', 'verify_ssl',
-                  'tags', 'custom_fields', 'created', 'last_updated')
+        fields = ('id', 'name', 'cluster', 'user', 'realm', 'token_name', 'token_value', 'verify_ssl', 'device_type',
+                  'device_role', 'tags', 'custom_fields', 'created', 'last_updated')
 
 
 class LxcReferenceSerializer(NetBoxModelSerializer):

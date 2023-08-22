@@ -85,8 +85,8 @@ class NetmoxObjectChangeTypeChoices(ChoiceSet):
 
     CHOICES = [
         (TYPE_QEMU, 'QEMU', 'white'),
-        (TYPE_LXC, 'LXC', 'white'),
-        (TYPE_NODE, 'Node', 'white'),
+        (TYPE_LXC, 'LXC', 'yellow'),
+        (TYPE_NODE, 'Node', 'orange'),
     ]
 
 
@@ -96,9 +96,9 @@ class NetmoxObjectChangeActionChoices(ChoiceSet):
     ACTION_DELETE = 'delete'
 
     CHOICES = (
-        (ACTION_CREATE, 'Create', "blue"),
-        (ACTION_UPDATE, 'Update', "yellow"),
-        (ACTION_DELETE, 'Delete', "red"),
+        (ACTION_CREATE, 'Created', "green"),
+        (ACTION_UPDATE, 'Updated', "blue"),
+        (ACTION_DELETE, 'Deleted', "red"),
     )
 
 

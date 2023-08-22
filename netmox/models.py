@@ -6,6 +6,7 @@ from django.contrib.auth.models import User
 from netbox.models import NetBoxModel
 from utilities.querysets import RestrictedQuerySet
 from virtualization.models import Cluster, VirtualMachine
+from dcim.models import DeviceRole, DeviceType
 
 from netmox.choices import NetmoxObjectChangeTypeChoices, NetmoxObjectChangeActionChoices, \
     NetmoxObjectChangePlatformChoices, get_badge_info
@@ -48,14 +49,24 @@ class ProxmoxConnection(NetBoxModel):
         max_length=200,
         verbose_name="API Token Value"
     )
+    verify_ssl = models.BooleanField(
+        default=True,
+        verbose_name="Verify SSL"
+    )
     cluster = models.ForeignKey(
         to=Cluster,
         on_delete=models.CASCADE,
         verbose_name="Cluster"
     )
-    verify_ssl = models.BooleanField(
-        default=True,
-        verbose_name="Verify SSL"
+    device_role = models.ForeignKey(
+        to=DeviceRole,
+        on_delete=models.PROTECT,
+        verbose_name="Device Role"
+    )
+    device_type = models.ForeignKey(
+        to=DeviceType,
+        on_delete=models.PROTECT,
+        verbose_name="Device Type"
     )
 
     def get_absolute_url(self):
@@ -251,6 +262,15 @@ class NetmoxObjectChange(models.Model):
 
     def get_type_badge(self):
         return get_badge_info(NetmoxObjectChangeTypeChoices, self.changed_object_type)
+
+    def get_action_color(self):
+        return NetmoxObjectChangeActionChoices.colors.get(self.action)
+
+    def get_platform_color(self):
+        return NetmoxObjectChangePlatformChoices.colors.get(self.platform)
+
+    def get_changed_object_type_color(self):
+        return NetmoxObjectChangeTypeChoices.colors.get(self.changed_object_type)
 
     def __str__(self):
         try:

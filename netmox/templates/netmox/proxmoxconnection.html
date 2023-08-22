@@ -20,6 +20,14 @@
                             <td>{{ object.cluster|linkify|placeholder }}</td>
                         </tr>
                         <tr>
+                            <th scope="row">Device Type</th>
+                            <td>{{ object.device_type|linkify|placeholder }}</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Device Role</th>
+                            <td>{{ object.device_role|linkify|placeholder }}</td>
+                        </tr>
+                        <tr>
                             <th scope="row">Host</th>
                             <td><a href="{{ object.host }}">{{ object.host|placeholder }}</a></td>
                         </tr>

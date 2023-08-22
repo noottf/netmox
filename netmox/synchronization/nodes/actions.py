@@ -8,8 +8,8 @@ from netmox.synchronization.nodes import get_node_property_comparer_by_id, node_
 
 
 def create_netbox_node(user: User, connection: ProxmoxConnection, node_name: str):
-    device = Device(cluster=connection.cluster, site=connection.cluster.site, name=node_name)
-    device.save()
+    Device.objects.create(cluster=connection.cluster, site=connection.cluster.site, name=node_name,
+                          device_role=connection.device_role, device_type=connection.device_type)
 
     changes = {}
 
