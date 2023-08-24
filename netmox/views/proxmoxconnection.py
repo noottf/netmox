@@ -1,14 +1,20 @@
-from django.http import HttpResponse
+from django.contrib.contenttypes.models import ContentType
+from django.contrib import messages
+from django.shortcuts import render, redirect
+from django.views import View
 from requests import RequestException
 
+from utilities.rqworker import get_workers_for_queue
+from utilities.views import register_model_view, ViewTab
+from core.models import Job
+
 from netbox.views import generic
-from netmox.forms import ProxmoxConnectionForm
+from netmox.forms import ProxmoxConnectionForm, NetmoxJobForm
 from netmox.jobs import enqueue
 from netmox.models import ProxmoxConnection
 from netmox.proxmox_api import version
 from netmox.synchronization.nodes import compare_node_lists
 from netmox.tables import ProxmoxConnectionTable
-from utilities.views import register_model_view, ViewTab
 
 
 class ProxmoxConnectionView(generic.ObjectView):
@@ -58,8 +64,8 @@ class ProxmoxConnectionComparisonView(generic.ObjectView):
         }
 
 
-@register_model_view(ProxmoxConnection, name='jobs', path='jobs')
-class ProxmoxConnectionJobsView(generic.ObjectView):
+@register_model_view(ProxmoxConnection, name='job', path='job')
+class ProxmoxConnectionJobListView(generic.ObjectView):
     queryset = ProxmoxConnection.objects.all()
     template_name = 'netmox/proxmoxconnection_jobs.html'
     tab = ViewTab(
@@ -67,14 +73,46 @@ class ProxmoxConnectionJobsView(generic.ObjectView):
     )
 
     def get_extra_context(self, request, instance: ProxmoxConnection):
-        return {}
+        object_type = ContentType.objects.get(app_label='netmox', model='proxmoxconnection')
+        jobs = Job.objects.filter(
+            object_type=object_type,
+            object_id=instance.pk,
+        )
+        return {
+            "jobs": jobs,
+        }
 
 
-def proxmoxconnection_create_job_view(request, connection_pk: int):
-    connection: ProxmoxConnection = ProxmoxConnection.objects.get(pk=connection_pk)
 
-    config = {}
+class ProxmoxConnectionJobEditView(View):
 
-    job = enqueue(connection, request, config)
+    def get(self, request, pk):
+        connection = ProxmoxConnection.objects.get(pk=pk)
+        form = NetmoxJobForm()
 
-    return HttpResponse("success") # todo
+        return render(request, 'netmox/proxmoxconnection_job.html', {
+            'connection': connection,
+            'form': form,
+        })
+
+    def post(self, request, pk):
+        connection = ProxmoxConnection.objects.get(pk=pk)
+        form = NetmoxJobForm(request.POST)
+
+        # Allow execution only if RQ worker process is running
+        if not get_workers_for_queue('default'):
+            messages.error(request, "Unable to run script: RQ worker process not running.")
+
+        elif form.is_valid():
+            schedule_at = form.cleaned_data.pop("schedule_at")
+            interval = form.cleaned_data.pop("interval")
+            _ = form.cleaned_data.pop("tags")  # todo, don't include tags in form data
+            config = form.cleaned_data
+            enqueue(connection, request, config, schedule_at, interval)
+
+            return redirect('extras:script_result', job_pk=1)
+
+        return render(request, 'netmox/proxmoxconnection_job.html', {
+            'connection': connection,
+            'form': form,
+        })

@@ -1,24 +1,37 @@
 import logging
 import traceback
+from dataclasses import dataclass
 from datetime import timedelta
 
 from django.db import transaction
 from core.choices import JobStatusChoices
 from core.models import Job
 from extras.choices import LogLevelChoices
-from extras.context_managers import change_logging
 from extras.signals import clear_webhooks
-from utilities.exceptions import AbortTransaction, AbortScript
+from utilities.exceptions import AbortScript
 from utilities.utils import copy_safe_request
 
-from netmox.choices import ComparisonIssueChoices
+from netmox.choices import ComparisonIssueChoices, SynchronizationActionChoices
 from netmox.models import ProxmoxConnection
 from netmox.synchronization.nodes import compare_node_lists
-from netmox.synchronization.nodes.actions import create_netbox_node, delete_netbox_node, bulk_update_netbox_node
+import netmox.synchronization.nodes.actions as node_actions
 from netmox.synchronization.lxc import LxcComparison
-from netmox.synchronization.lxc.actions import create_netbox_lxc, delete_netbox_lxc, bulk_update_netbox_lxc
+import netmox.synchronization.lxc.actions as lxc_actions
 from netmox.synchronization.qemu import QemuComparison
-from netmox.synchronization.qemu.actions import create_netbox_qemu, delete_netbox_qemu, bulk_update_netbox_qemu
+import netmox.synchronization.qemu.actions as qemu_actions
+
+
+@dataclass
+class ScriptConfig:
+    on_lxc_mismatch: SynchronizationActionChoices
+    on_lxc_netbox_only: SynchronizationActionChoices
+    on_lxc_proxmox_only: SynchronizationActionChoices
+    on_node_mismatch: SynchronizationActionChoices
+    on_node_netbox_only: SynchronizationActionChoices
+    on_node_proxmox_only: SynchronizationActionChoices
+    on_qemu_mismatch: SynchronizationActionChoices
+    on_qemu_netbox_only: SynchronizationActionChoices
+    on_qemu_proxmox_only: SynchronizationActionChoices
 
 
 class Script:
@@ -50,8 +63,11 @@ class Script:
         }
 
     def synchronize(self):
+        config = ScriptConfig(**self.config)
+
         node_comparisons = compare_node_lists(self.conn)
-        self.log_info(f"{len(node_comparisons)} nodes found. Synchronizing:")
+        self.log_info(f"{len(node_comparisons)} nodes found.")
+        self.log_info("Synchronizing...")
 
         for node_comparison in node_comparisons:
             node_name = node_comparison.name
@@ -59,23 +75,29 @@ class Script:
 
             try:
                 if node_comparison.issue == ComparisonIssueChoices.ISSUE_NETBOX_MISSING:
-                    if True:  # todo
+                    if config.on_node_proxmox_only == SynchronizationActionChoices.ACTION_UPDATE_NETBOX:
                         self.log_info("Creating node on NetBox.")
-                        create_netbox_node(self.job.user, self.conn, node_name)
+                        node_actions.create_netbox_node(self.job.user, self.conn, node_name)
+                    else:
+                        self.log_info("Ignored.")
                 elif node_comparison.issue == ComparisonIssueChoices.ISSUE_PROXMOX_MISSING:
-                    if True:  # todo
+                    if config.on_node_netbox_only == SynchronizationActionChoices.ACTION_UPDATE_NETBOX:
                         self.log_info("Deleting node on NetBox.")
-                        delete_netbox_node(self.job.user, self.conn, node_name)
+                        node_actions.delete_netbox_node(self.job.user, self.conn, node_name)
+                    else:
+                        self.log_info("Ignored.")
                 elif node_comparison.issue == ComparisonIssueChoices.ISSUE_MISMATCH:
-                    if True:  # todo
+                    if config.on_node_mismatch == SynchronizationActionChoices.ACTION_UPDATE_NETBOX:
                         self.log_info("Updating node on NetBox.")
-                        bulk_update_netbox_node(self.job.user, self.conn, node_name)
+                        node_actions.bulk_update_netbox_node(self.job.user, self.conn, node_name)
+                    else:
+                        self.log_info("Ignored.")
             except Exception as e:
                 self.log_warning(f"Could not update node '{node_name}' due to exception '{e}'.")
                 self.log_warning(traceback.format_exc())
 
-            self.log_info(
-                f"{len(node_comparison.lxc_vmids)} LXC containers on node '{node_name}' found. Synchronizing:")
+            self.log_info(f"{len(node_comparison.lxc_vmids)} LXC containers on node '{node_name}' found.")
+            self.log_info("Synchronizing...")
             for vmid in node_comparison.lxc_vmids:
 
                 lxc_comparison = LxcComparison(self.conn, node_name, vmid)
@@ -83,23 +105,38 @@ class Script:
 
                 try:
                     if lxc_comparison.issue == ComparisonIssueChoices.ISSUE_NETBOX_MISSING:
-                        if True:  # todo
+                        if config.on_lxc_proxmox_only == SynchronizationActionChoices.ACTION_UPDATE_NETBOX:
                             self.log_info("Creating LXC on NetBox.")
-                            create_netbox_lxc(self.job.user, self.conn, node_name, vmid)
+                            lxc_actions.create_netbox_lxc(self.job.user, self.conn, node_name, vmid)
+                        elif config.on_lxc_proxmox_only == SynchronizationActionChoices.ACTION_UPDATE_PROXMOX:
+                            self.log_info("Deleting LXC on Proxmox VE.")
+                            lxc_actions.delete_proxmox_lxc(self.job.user, self.conn, node_name, vmid)
+                        else:
+                            self.log_info("Ignored.")
                     elif lxc_comparison.issue == ComparisonIssueChoices.ISSUE_PROXMOX_MISSING:
-                        if True:  # todo
+                        if config.on_lxc_netbox_only == SynchronizationActionChoices.ACTION_UPDATE_NETBOX:
                             self.log_info("Deleting LXC on NetBox.")
-                            delete_netbox_lxc(self.job.user, self.conn, node_name, vmid)
+                            lxc_actions.delete_netbox_lxc(self.job.user, self.conn, node_name, vmid)
+                        elif config.on_lxc_netbox_only == SynchronizationActionChoices.ACTION_UPDATE_PROXMOX:
+                            self.log_info("Creating LXC on Proxmox VE.")
+                            lxc_actions.create_proxmox_lxc(self.job.user, self.conn, node_name, vmid)
+                        else:
+                            self.log_info("Ignored.")
                     elif lxc_comparison.issue == ComparisonIssueChoices.ISSUE_MISMATCH:
-                        if True:  # todo
+                        if config.on_lxc_mismatch == SynchronizationActionChoices.ACTION_UPDATE_NETBOX:
                             self.log_info("Updating LXC on NetBox.")
-                            bulk_update_netbox_lxc(self.job.user, self.conn, node_name, vmid)
+                            lxc_actions.bulk_update_netbox_lxc(self.job.user, self.conn, node_name, vmid)
+                        elif config.on_lxc_mismatch == SynchronizationActionChoices.ACTION_UPDATE_PROXMOX:
+                            self.log_info("Updating LXC on Proxmox VE.")
+                            lxc_actions.bulk_update_proxmox_lxc(self.job.user, self.conn, node_name, vmid)
+                        else:
+                            self.log_info("Ignored.")
                 except Exception as e:
                     self.log_warning(f"Could not update LXC '{vmid}' due to exception '{e}'.")
                     self.log_warning(traceback.format_exc())
 
-            self.log_info(
-                f"{len(node_comparison.qemu_vmids)} QEMU virtual machines on node '{node_name}' found. Synchronizing:")
+            self.log_info(f"{len(node_comparison.qemu_vmids)} QEMU virtual machines on node '{node_name}' found.")
+            self.log_info("Synchronizing...")
             for vmid in node_comparison.qemu_vmids:
 
                 qemu_comparison = QemuComparison(self.conn, node_name, vmid)
@@ -107,17 +144,32 @@ class Script:
 
                 try:
                     if qemu_comparison.issue == ComparisonIssueChoices.ISSUE_NETBOX_MISSING:
-                        if True:  # todo
+                        if config.on_qemu_proxmox_only == SynchronizationActionChoices.ACTION_UPDATE_NETBOX:
                             self.log_info("Creating QEMU on NetBox.")
-                            create_netbox_qemu(self.job.user, self.conn, node_name, vmid)
+                            qemu_actions.create_netbox_qemu(self.job.user, self.conn, node_name, vmid)
+                        elif config.on_qemu_proxmox_only == SynchronizationActionChoices.ACTION_UPDATE_PROXMOX:
+                            self.log_info("Deleting QEMU on Proxmox VE.")
+                            qemu_actions.delete_proxmox_qemu(self.job.user, self.conn, node_name, vmid)
+                        else:
+                            self.log_info("Ignored.")
                     elif qemu_comparison.issue == ComparisonIssueChoices.ISSUE_PROXMOX_MISSING:
-                        if True:  # todo
+                        if config.on_qemu_netbox_only == SynchronizationActionChoices.ACTION_UPDATE_NETBOX:
                             self.log_info("Deleting QEMU on NetBox.")
-                            delete_netbox_qemu(self.job.user, self.conn, node_name, vmid)
+                            qemu_actions.delete_netbox_qemu(self.job.user, self.conn, node_name, vmid)
+                        elif config.on_qemu_netbox_only == SynchronizationActionChoices.ACTION_UPDATE_PROXMOX:
+                            self.log_info("Creating QEMU on Proxmox VE.")
+                            qemu_actions.create_proxmox_qemu(self.job.user, self.conn, node_name, vmid)
+                        else:
+                            self.log_info("Ignored.")
                     elif qemu_comparison.issue == ComparisonIssueChoices.ISSUE_MISMATCH:
-                        if True:  # todo
+                        if config.on_qemu_mismatch == SynchronizationActionChoices.ACTION_UPDATE_NETBOX:
                             self.log_info("Updating QEMU on NetBox.")
-                            bulk_update_netbox_qemu(self.job.user, self.conn, node_name, vmid)
+                            qemu_actions.bulk_update_netbox_qemu(self.job.user, self.conn, node_name, vmid)
+                        elif config.on_qemu_mismatch == SynchronizationActionChoices.ACTION_UPDATE_PROXMOX:
+                            self.log_info("Updating QEMU on Proxmox VE.")
+                            qemu_actions.bulk_update_proxmox_qemu(self.job.user, self.conn, node_name, vmid)
+                        else:
+                            self.log_info("Ignored.")
                 except Exception as e:
                     self.log_warning(f"Could not update QEMU '{vmid}' due to exception '{e}'.")
                     self.log_warning(traceback.format_exc())
@@ -125,7 +177,7 @@ class Script:
         self.log_success("Synchronization complete.")
 
 
-def enqueue(connection: ProxmoxConnection, request, config, schedule_at=None, interval=None, commit=True):
+def enqueue(connection: ProxmoxConnection, request, config, schedule_at=None, interval=None):
     data = {
         "config": config,
         "log": [],
@@ -140,13 +192,12 @@ def enqueue(connection: ProxmoxConnection, request, config, schedule_at=None, in
         interval=interval,
         data=data,
         request=copy_safe_request(request),
-        commit=commit
     )
 
     return job
 
 
-def run(data, request, job, commit=True, **kwargs):
+def run(data, request, job):
     job.start()
 
     conn = ProxmoxConnection.objects.get(pk=job.object_id)
@@ -155,41 +206,26 @@ def run(data, request, job, commit=True, **kwargs):
     script = Script(conn, job, config)
 
     logger = logging.getLogger(f"netmox.jobs.script")
-    logger.info(f"Running Netmox job (commit={commit})")
 
-    def _run():
-        try:
-            try:
-                with transaction.atomic():
-                    # script.output = script.run(data=data, commit=commit)
-                    script.synchronize()
-                    if not commit:
-                        raise AbortTransaction()
-            except AbortTransaction:
-                script.log_info("Database changes have been reverted automatically.")
-                clear_webhooks.send(request)
-            job.data = script.get_data()
-            job.terminate()
-        except Exception as e:
-            if type(e) is AbortScript:
-                script.log_failure(f"Script aborted with error: {e}")
-                logger.error(f"Script aborted with error: {e}")
-            else:
-                stacktrace = traceback.format_exc()
-                script.log_failure(f"An exception occurred: `{type(e).__name__}: {e}`\n```\n{stacktrace}\n```")
-                logger.error(f"Exception raised during script execution: {e}")
-            script.log_info("Database changes have been reverted due to error.")
-            job.data = script.get_data()
-            job.terminate(status=JobStatusChoices.STATUS_ERRORED)
-            clear_webhooks.send(request)
+    try:
+        with transaction.atomic():
+            script.synchronize()
+        job.data = script.get_data()
+        job.terminate()
+    except Exception as e:
+        if type(e) is AbortScript:
+            script.log_failure(f"Script aborted with error: {e}")
+            logger.error(f"Script aborted with error: {e}")
+        else:
+            stacktrace = traceback.format_exc()
+            script.log_failure(f"An exception occurred: `{type(e).__name__}: {e}`\n```\n{stacktrace}\n```")
+            logger.error(f"Exception raised during script execution: {e}")
+        script.log_info("Database changes have been reverted due to error.")
+        job.data = script.get_data()
+        job.terminate(status=JobStatusChoices.STATUS_ERRORED)
+        clear_webhooks.send(request)
 
-        logger.info(f"Script completed in {job.duration}")
-
-    if commit:
-        with change_logging(request):
-            _run()
-    else:
-        _run()
+    logger.info(f"Script completed in {job.duration}")
 
     # Schedule the next job if an interval has been set
     if job.interval:
@@ -201,7 +237,6 @@ def run(data, request, job, commit=True, **kwargs):
             user=job.user,
             schedule_at=new_scheduled_time,
             interval=job.interval,
-            data={"config": config, "log":[]},
+            data={"config": config, "log": []},
             request=request,
-            commit=commit
         )

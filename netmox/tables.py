@@ -1,7 +1,8 @@
 import django_tables2 as tables
 from django.conf import settings
 
-from netbox.tables import NetBoxTable, ChoiceFieldColumn, ActionsColumn
+from core.models import Job
+from netbox.tables import NetBoxTable, ChoiceFieldColumn, ActionsColumn, columns
 from . import models
 
 
@@ -47,3 +48,31 @@ class NetmoxObjectChangeTable(NetBoxTable):
         fields = ('pk', 'id', 'time', 'user', 'connection', 'action', 'platform', 'changed_object_type',
                   'changed_object')
         default_columns = ('time', 'user', 'connection', 'action', 'platform', 'changed_object_type', 'changed_object')
+
+
+class NetmoxJobTable(NetBoxTable):
+    id = tables.Column(
+        linkify=True
+    )
+    object = tables.Column(
+        linkify=True
+    )
+    status = columns.ChoiceFieldColumn()
+    created = columns.DateTimeColumn()
+    scheduled = columns.DateTimeColumn()
+    interval = columns.DurationColumn()
+    started = columns.DateTimeColumn()
+    completed = columns.DateTimeColumn()
+    actions = columns.ActionsColumn(
+        actions=('delete',)
+    )
+
+    class Meta(NetBoxTable.Meta):
+        model = Job
+        fields = (
+            'pk', 'id', 'object_type', 'object', 'name', 'status', 'created', 'scheduled', 'interval', 'started',
+            'completed', 'user', 'job_id',
+        )
+        default_columns = (
+            'pk', 'id', 'object_type', 'object', 'name', 'status', 'created', 'started', 'completed', 'user',
+        )

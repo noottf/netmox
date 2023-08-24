@@ -6,7 +6,7 @@ from netmox.views import NetmoxObjectChangeListView, QemuReferenceEditView, \
     QemuReferenceDeleteView, LxcReferenceEditView, LxcReferenceDeleteView, NetmoxObjectChangeView
 from netmox.views.proxmoxconnection import ProxmoxConnectionView, ProxmoxConnectionListView, \
     ProxmoxConnectionEditView, ProxmoxConnectionDeleteView, ProxmoxConnectionComparisonView, \
-    ProxmoxConnectionJobsView, proxmoxconnection_create_job_view
+    ProxmoxConnectionJobListView, ProxmoxConnectionJobEditView
 from netmox.views.node import node_comparison_display_view, node_comparison_create_netbox_view, \
     node_comparison_create_proxmox_view, node_comparison_bulk_update_netbox_view, \
     node_comparison_bulk_update_proxmox_view, node_comparison_update_netbox_view, node_comparison_update_proxmox_view, \
@@ -45,12 +45,11 @@ urlpatterns = [
          ProxmoxConnectionComparisonView.as_view(),
          name='proxmoxconnection_comparison'),
     path('connections/<int:pk>/jobs/',
-         ProxmoxConnectionJobsView.as_view(),
-         name='proxmoxconnection_jobs'),
-
-    path('htmx/connections/<int:connection_pk>/jobs/enqueue/',
-         proxmoxconnection_create_job_view,
-         name='proxmoxconnection_jobs_enqueue'),
+         ProxmoxConnectionJobListView.as_view(),
+         name='proxmoxconnection_job'),
+    path('connections/<int:pk>/jobs/add/',
+         ProxmoxConnectionJobEditView.as_view(),
+         name='proxmoxconnection_job_add'),
 
     # Node comparison
     path('htmx/connections/<int:connection_pk>/node/<str:node_name>/',

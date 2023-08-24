@@ -1,0 +1,8 @@
+{% extends 'generic/object_edit.html' %}
+{% load helpers %}
+{% load form_helpers %}
+{% load log_levels %}
+
+{% block title %}
+    {% if object.pk %}Editing Netmox Job {{ object }} for {{ connection }}{% else %}Add a new Netmox Job for  {{ connection }}{% endif %}
+{% endblock title %}

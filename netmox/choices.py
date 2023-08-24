@@ -77,6 +77,10 @@ class SynchronizationActionChoices(ChoiceSet):
         (ACTION_UPDATE_PROXMOX, 'Update Proxmox', "yellow"),
     )
 
+    @classmethod
+    def as_django_choices(cls):
+        return ((a, b) for (a, b, _) in cls.CHOICES)
+
 
 class NetmoxObjectChangeTypeChoices(ChoiceSet):
     TYPE_QEMU = 'qemu'

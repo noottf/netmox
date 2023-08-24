@@ -12,17 +12,48 @@
 
 {% block content %}
     <div id="netmox" class="row mb-3" data-hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
-        <div class="col col-md12">
+        <div class="col col-m6">
             <div class="card">
-                <h5 class="card-header">Comparison</h5>
+                <h5 class="card-header">Jobs</h5>
+                <div class="card-body">
+                    {% if jobs.count > 0 %}
+                        <table class="table table-hover attr-table">
+                            <tr>
+                                <th>Name</th>
+                                <th></th>
+                            </tr>
+                            {% for job in jobs.all %}
+                                <tr>
+                                    <td>
+                                        {{ job|linkify|placeholder }}
+                                    </td>
+                                    <td class="text-end noprint">
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </table>
+                    {% else %}
+                        <div class="text-muted">None</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col col-m6">
+            <div class="card">
+                <h5 class="card-header">Jobs</h5>
                 <div class="card-body">
                     <button type="submit"
-                            data-hx-post="{% url 'plugins:netmox:proxmoxconnection_jobs_enqueue' connection_pk=object.pk %}"
+                           {#  data-hx-post="{% url 'plugins:netmox:proxmoxconnection_jobs_enqueue' connection_pk=object.pk %}"  #}
                             class="btn btn-primary btn-sm"
                     >
                         <i class="mdi mdi-pencil" aria-hidden="true"></i> Enqueue
                     </button>
                 </div>
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit">Submit</button>
+                </form>
             </div>
         </div>
     </div>
