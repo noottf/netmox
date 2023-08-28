@@ -17,9 +17,9 @@ class ProxmoxConnectionTable(NetBoxTable):
 
     class Meta(NetBoxTable.Meta):
         model = models.ProxmoxConnection
-        fields = ('pk', 'id', 'name', 'cluster', 'host', 'username', 'realm', 'token_name', 'verify_ssl', 'device_type',
+        fields = ('pk', 'id', 'name', 'cluster', 'host', 'user', 'realm', 'token_name', 'verify_ssl', 'device_type',
                   'device_role', 'actions')
-        default_columns = ('name', 'cluster', 'host', 'username', 'realm', 'token_name', 'verify_ssl', 'device_type',
+        default_columns = ('name', 'cluster', 'host', 'user', 'realm', 'token_name', 'verify_ssl', 'device_type',
                            'device_role', 'actions')
 
 

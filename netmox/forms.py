@@ -16,7 +16,7 @@ class ProxmoxConnectionForm(NetBoxModelForm):
     class Meta:
         model = ProxmoxConnection
         fields = ('name', 'cluster', 'host', 'user', 'realm', 'token_name', 'token_value', 'verify_ssl', 'device_type',
-                  'device_role')
+                  'device_role', 'tags')
 
 
 class LxcReferenceForm(NetBoxModelForm):
