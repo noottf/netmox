@@ -8,9 +8,9 @@ from netmox.views.proxmoxconnection import ProxmoxConnectionView, ProxmoxConnect
     ProxmoxConnectionEditView, ProxmoxConnectionDeleteView, ProxmoxConnectionComparisonView, \
     ProxmoxConnectionJobListView, ProxmoxConnectionJobEditView
 from netmox.views.node import node_comparison_display_view, node_comparison_create_netbox_view, \
-    node_comparison_create_proxmox_view, node_comparison_bulk_update_netbox_view, \
+    node_comparison_bulk_update_netbox_view, \
     node_comparison_bulk_update_proxmox_view, node_comparison_update_netbox_view, node_comparison_update_proxmox_view, \
-    node_comparison_remove_netbox_view, node_comparison_remove_proxmox_view
+    node_comparison_remove_netbox_view
 from netmox.views.lxc import lxc_comparison_display_view, lxc_comparison_create_netbox_view, \
     lxc_comparison_create_proxmox_view, lxc_comparison_remove_netbox_view, lxc_comparison_remove_proxmox_view, \
     lxc_comparison_bulk_update_netbox_view, lxc_comparison_bulk_update_proxmox_view, \
@@ -58,25 +58,19 @@ urlpatterns = [
     path('htmx/connections/<int:connection_pk>/node/<str:node_name>/create-netbox/',
          node_comparison_create_netbox_view,
          name='node_comparison_create_netbox'),
-    path('htmx/connections/<int:connection_pk>/node/<str:node_name>/create-proxmox/',
-         node_comparison_create_proxmox_view,
-         name='node_comparison_create_proxmox'),
     path('htmx/connections/<int:connection_pk>/node/<str:node_name>/remove-netbox/',
          node_comparison_remove_netbox_view,
          name='node_comparison_remove_netbox'),
-    path('htmx/connections/<int:connection_pk>/node/<str:node_name>/remove-proxmox/',
-         node_comparison_remove_proxmox_view,
-         name='node_comparison_remove_proxmox'),
     path('htmx/connections/<int:connection_pk>/node/<str:node_name>/bulk-update-netbox/',
          node_comparison_bulk_update_netbox_view,
          name='node_comparison_bulk_update_netbox'),
     path('htmx/connections/<int:connection_pk>/node/<str:node_name>/bulk-update-proxmox/',
          node_comparison_bulk_update_proxmox_view,
          name='node_comparison_bulk_update_proxmox'),
-    path('htmx/connections/<int:connection_pk>/node/<str:node_name>/update-netbox/<str:key>/<str:value>/',
+    path('htmx/connections/<int:connection_pk>/node/<str:node_name>/update-netbox/<str:key>/',
          node_comparison_update_netbox_view,
          name='node_comparison_update_netbox'),
-    path('htmx/connections/<int:connection_pk>/node/<str:node_name>/update-proxmox/<str:key>/<str:value>/',
+    path('htmx/connections/<int:connection_pk>/node/<str:node_name>/update-proxmox/<str:key>/',
          node_comparison_update_proxmox_view,
          name='node_comparison_update_proxmox'),
 

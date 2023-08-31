@@ -3,8 +3,11 @@ from django.contrib.auth.models import User
 from dcim.models import Device
 from netmox.choices import NetmoxObjectChangeActionChoices, NetmoxObjectChangePlatformChoices, \
     NetmoxObjectChangeTypeChoices
-from netmox.models import ProxmoxConnection, NetmoxObjectChange
+from netmox.models import ProxmoxConnection, NetmoxObjectChange, LxcReference, QemuReference
+from netmox.synchronization.lxc.actions import delete_netbox_lxc
 from netmox.synchronization.nodes import get_node_property_comparer_by_id, node_property_comparers
+from netmox.synchronization.qemu.actions import delete_netbox_qemu
+from virtualization.models import VirtualMachine
 
 
 def create_netbox_node(user: User, connection: ProxmoxConnection, node_name: str):
@@ -31,6 +34,15 @@ def create_netbox_node(user: User, connection: ProxmoxConnection, node_name: str
 
 def delete_netbox_node(user: User, connection: ProxmoxConnection, node_name: str):
     device = Device.objects.get(cluster=connection.cluster, name=node_name)
+
+    lxc: LxcReference
+    for lxc in LxcReference.objects.filter(netbox_vm__device=device):
+        delete_netbox_lxc(user, connection, node_name, lxc.proxmox_vmid)
+
+    qemu: QemuReference
+    for qemu in QemuReference.objects.filter(netbox_vm__device=device):
+        delete_netbox_qemu(user, connection, node_name, qemu.proxmox_vmid)
+
     device.delete()
 
     NetmoxObjectChange(

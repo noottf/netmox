@@ -38,24 +38,12 @@
                 >
                     <i class="mdi mdi-pencil" aria-hidden="true"></i> Update NetBox
                 </button>
-                <button type="submit"
-                        data-hx-post="{% url 'plugins:netmox:node_comparison_remove_proxmox' connection_pk=connection_pk node_name=node_comparison.name %}"
-                        class="btn btn-warning btn-sm"
-                >
-                    <i class="mdi mdi-pencil" aria-hidden="true"></i> Update Proxmox
-                </button>
             {% elif node_comparison.issue == "proxmox_missing" %}
                 <button type="submit"
                         data-hx-post="{% url 'plugins:netmox:node_comparison_remove_netbox' connection_pk=connection_pk node_name=node_comparison.name %}"
                         class="btn btn-primary btn-sm"
                 >
                     <i class="mdi mdi-pencil" aria-hidden="true"></i> Update NetBox
-                </button>
-                <button type="submit"
-                        data-hx-post="{% url 'plugins:netmox:node_comparison_create_proxmox' connection_pk=connection_pk node_name=node_comparison.name %}"
-                        class="btn btn-warning btn-sm"
-                >
-                    <i class="mdi mdi-pencil" aria-hidden="true"></i> Update Proxmox
                 </button>
             {% endif %}
             <button type="submit"
