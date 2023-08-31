@@ -4,8 +4,6 @@ from core.models import Job
 from extras.choices import DurationChoices
 from netbox.forms import NetBoxModelForm
 from netmox.choices import SynchronizationActionChoices
-from utilities.forms import BootstrapMixin
-from utilities.forms.fields import DynamicModelChoiceField
 from utilities.forms.widgets import DateTimePicker, NumberWithOptions
 from utilities.utils import local_now
 

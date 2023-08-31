@@ -46,7 +46,7 @@ urlpatterns = [
          name='proxmoxconnection_comparison'),
     path('connections/<int:pk>/jobs/',
          ProxmoxConnectionJobListView.as_view(),
-         name='proxmoxconnection_job'),
+         name='proxmoxconnection_job_list'),
     path('connections/<int:pk>/jobs/add/',
          ProxmoxConnectionJobEditView.as_view(),
          name='proxmoxconnection_job_add'),

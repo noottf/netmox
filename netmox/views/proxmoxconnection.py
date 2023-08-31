@@ -14,7 +14,7 @@ from netmox.jobs import enqueue
 from netmox.models import ProxmoxConnection
 from netmox.proxmox_api import version
 from netmox.synchronization.nodes import compare_node_lists
-from netmox.tables import ProxmoxConnectionTable
+from netmox.tables import ProxmoxConnectionTable, NetmoxJobTable
 
 
 class ProxmoxConnectionView(generic.ObjectView):
@@ -64,6 +64,7 @@ class ProxmoxConnectionComparisonView(generic.ObjectView):
         }
 
 
+"""
 @register_model_view(ProxmoxConnection, name='job', path='job')
 class ProxmoxConnectionJobListView(generic.ObjectView):
     queryset = ProxmoxConnection.objects.all()
@@ -81,11 +82,29 @@ class ProxmoxConnectionJobListView(generic.ObjectView):
         return {
             "jobs": jobs,
         }
+"""
 
+
+@register_model_view(ProxmoxConnection, name='job_list', path='job_list')
+class ProxmoxConnectionJobListView(generic.ObjectChildrenView):
+    queryset = ProxmoxConnection.objects.all()
+    child_model = Job
+    table = NetmoxJobTable
+    template_name = 'netmox/proxmoxconnection_jobs.html'
+    tab = ViewTab(
+        label="Jobs",
+    )
+
+    def get_children(self, request, parent):
+        object_type = ContentType.objects.get(app_label='netmox', model='proxmoxconnection')
+        jobs = Job.objects.filter(
+            object_type=object_type,
+            object_id=parent.pk,
+        )
+        return jobs
 
 
 class ProxmoxConnectionJobEditView(View):
-
     def get(self, request, pk):
         connection = ProxmoxConnection.objects.get(pk=pk)
         form = NetmoxJobForm()
@@ -110,7 +129,7 @@ class ProxmoxConnectionJobEditView(View):
             config = form.cleaned_data
             enqueue(connection, request, config, schedule_at, interval)
 
-            return redirect('extras:script_result', job_pk=1)
+            return redirect('plugins:netmox:proxmoxconnection_job_list', pk=connection.pk)
 
         return render(request, 'netmox/proxmoxconnection_job.html', {
             'connection': connection,
