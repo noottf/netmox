@@ -8,7 +8,7 @@ class NetMoxConfig(PluginConfig):
     min_version = "3.5"
     version = '0.1.0'
     author = 'Thorsten Elias Rausch'
-    author_email = 'thorsten.rausch@it-designers.de'
+    author_email = 'thorsten-elias-rausch@protonmail.com'
     base_url = 'netmox'
 
 
